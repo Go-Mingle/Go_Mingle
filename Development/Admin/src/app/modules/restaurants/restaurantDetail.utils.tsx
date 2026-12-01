@@ -31,7 +31,7 @@ export function fileIcon(ext: string) {
 export function GroupLabel({ title, first }: { title: string; first?: boolean }) {
   return (
     <p
-      className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] mb-3"
+      className="text-xs font-medium text-[var(--color-text-muted)] mb-3"
       style={{ marginTop: first ? 0 : 20 }}
     >
       {title}
@@ -58,9 +58,7 @@ export function FieldCell({
         gridColumn: fullWidth ? '1 / -1' : undefined,
       }}
     >
-      <span className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] mb-1">
-        {label}
-      </span>
+      <span className="block text-xs font-medium text-[var(--color-text-muted)] mb-1">{label}</span>
       <div className="text-sm text-[var(--color-text)]">{value}</div>
     </div>
   )

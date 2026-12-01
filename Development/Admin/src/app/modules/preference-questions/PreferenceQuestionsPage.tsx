@@ -167,7 +167,7 @@ export function PreferenceQuestionsPage() {
                         color: 'var(--color-text-secondary)',
                         fontFamily: 'var(--font-ui)',
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         flexShrink: 0,
                       }}
                     >

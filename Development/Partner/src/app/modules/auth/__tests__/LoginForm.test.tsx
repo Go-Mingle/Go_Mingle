@@ -40,7 +40,7 @@ function stubAuthProvider(overrides: Partial<Record<keyof PartnerAuthProvider, u
 describe('LoginForm', () => {
   it('renders the login step by default with logo and demo credentials', () => {
     renderWithProviders(<LoginForm />)
-    expect(screen.getByText('Welcome back')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     expect(screen.getByText('partner@gomingle.com')).toBeInTheDocument()
     expect(document.querySelector('input[type="email"]')).toBeInTheDocument()
   })
@@ -101,7 +101,7 @@ describe('LoginForm', () => {
     expect(await screen.findByText('Reset password')).toBeInTheDocument()
     // Back to login
     await user.click(screen.getByRole('button', { name: /back to sign in/i }))
-    await waitFor(() => expect(screen.getByText('Welcome back')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument())
   })
 
   it('sends OTP then reaches verify step, and back returns to request-otp', async () => {
@@ -229,7 +229,7 @@ describe('LoginForm', () => {
       await waitFor(() => expect(screen.getByText('Password updated')).toBeInTheDocument())
       await user.click(screen.getByRole('button', { name: /back to sign in/i }))
       // resetToLogin returns to the login step
-      await waitFor(() => expect(screen.getByText('Welcome back')).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument())
     } finally {
       vi.useRealTimers()
     }

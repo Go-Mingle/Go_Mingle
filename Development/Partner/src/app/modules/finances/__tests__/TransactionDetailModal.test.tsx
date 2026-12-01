@@ -40,7 +40,7 @@ describe('TransactionDetailModal', () => {
     expect(screen.queryByText('Transaction details')).not.toBeInTheDocument()
   })
 
-  /** BR-11 field order: Booking ID, Restaurant, Mingler, Date, My Share, GoMingle Share, Loyalty, Total. */
+  /** BR-11 field order: Booking ID, Restaurant, Mingler, Date, My Share, GoMingle share, Loyalty, Total. */
   it('renders every field in the designed order', () => {
     renderModal()
     // AntD portals the Modal to document.body, so query the document.
@@ -52,10 +52,10 @@ describe('TransactionDetailModal', () => {
       'Restaurant',
       'Mingler',
       'Date',
-      'My Share',
-      'GoMingle Share',
-      'Loyalty Deduction',
-      'Total Amount',
+      'My share',
+      'GoMingle share',
+      'Loyalty deduction',
+      'Total amount',
     ])
   })
 
@@ -64,19 +64,19 @@ describe('TransactionDetailModal', () => {
     expect(screen.getByText('BK-10044')).toBeInTheDocument()
     expect(screen.getByText('Olive & Ash')).toBeInTheDocument()
     expect(screen.getByText('Danish Ahmed')).toBeInTheDocument()
-    expect(screen.getByText('2026-05-03')).toBeInTheDocument()
+    expect(screen.getByText('3 May 2026')).toBeInTheDocument()
     expect(screen.getByText('PKR 892')).toBeInTheDocument()
     expect(screen.getByText('PKR 177')).toBeInTheDocument()
     expect(screen.getByText('PKR 1,069')).toBeInTheDocument()
   })
 
   /**
-   * The label is "GoMingle Share" — the Figma renders "GoMingle Share", which
+   * The label is "GoMingle share" — the Figma renders "GoMingle share", which
    * the spec flags as the highest-priority copy fix because it ships in the build.
    */
   it('spells the platform name correctly in the share label', () => {
     renderModal()
-    expect(screen.getByText('GoMingle Share')).toBeInTheDocument()
+    expect(screen.getByText('GoMingle share')).toBeInTheDocument()
     expect(screen.queryByText(/mingle\s?eat/i)).not.toBeInTheDocument()
   })
 

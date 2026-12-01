@@ -9,11 +9,11 @@
     "edit": "Edit",
     "lockedTooltip": "Sent notifications can't be edited or deleted.",
     "cols": {
-      "title": "NOTIFICATION",
-      "audience": "AUDIENCE",
-      "scheduled": "SCHEDULED",
-      "status": "STATUS",
-      "actions": "ACTIONS"
+      "title": "Notification",
+      "audience": "Audience",
+      "scheduled": "Scheduled",
+      "status": "Status",
+      "actions": "Actions"
     },
     "status": {
       "scheduled": "Scheduled",

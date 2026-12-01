@@ -35,8 +35,6 @@ const CARD_STYLE: React.CSSProperties = {
 const LABEL_STYLE: React.CSSProperties = {
   fontSize: 10,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.06em',
   color: 'var(--color-text-subtle)',
   fontFamily: 'var(--font-ui)',
   marginBottom: 3,
@@ -73,7 +71,7 @@ function ChangeLogCardList({ data }: ChangeLogCardListProps) {
           color: 'var(--color-text-secondary)',
           actionKey: action,
         }
-        const formattedTime = timestamp ? dayjs(timestamp).format('DD MMM YYYY · HH:mm') : '—'
+        const formattedTime = timestamp ? dayjs(timestamp).format('D MMM YYYY, h:mm A') : '—'
 
         return (
           <div key={(row.id as string) ?? idx} style={CARD_STYLE}>
@@ -256,7 +254,7 @@ export function ChangeLogPage() {
           style={{
             margin: 0,
             fontSize: isMobile ? 20 : 26,
-            fontWeight: 700,
+            fontWeight: 600,
             color: 'var(--color-text)',
             fontFamily: 'var(--font-ui)',
             lineHeight: 1.2,

@@ -5,8 +5,7 @@ import { meetsPasswordPolicy } from '../../../../shared/utils/passwordStrength'
 import { DESIGNATION_MAX_LENGTH, FULL_NAME_MAX_LENGTH } from '../constants'
 import { ModalFooter } from './FormButtons'
 
-const labelClassName =
-  'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const labelClassName = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface NewUserModalProps {
   open: boolean

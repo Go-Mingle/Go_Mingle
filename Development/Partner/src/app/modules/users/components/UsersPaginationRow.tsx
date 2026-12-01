@@ -22,7 +22,7 @@ export function UsersPaginationRow({
   return (
     <div className="users-pagination flex flex-row flex-nowrap items-center justify-end gap-4 mt-4">
       <span className="text-[13px] text-[var(--color-text-muted)] whitespace-nowrap shrink-0">
-        Showing {startRecord}–{endRecord} of {total.toLocaleString()} results
+        {startRecord}–{endRecord} of {total.toLocaleString()}
       </span>
 
       <div className="shrink-0 leading-[0]">

@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "title": "Categories",
   "subtitle": "Categories drive commission rules. Editing rates updates billing on all current and future bookings.",
   "actions": {
@@ -7,17 +7,17 @@
   },
   "table": {
     "headers": {
-      "category": "CATEGORY",
+      "category": "Category",
       "categoryName": "Category name",
       "commissionPercent": "COMMISSION %",
-      "restaurants": "RESTAURANTS"
+      "restaurants": "Restaurants"
     },
     "search": {
       "categories": "Search categories…"
     }
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {
@@ -27,7 +27,7 @@
     "categoryNamePlaceholder": "e.g. Premium",
     "categoryNameRequired": "Category name is required.",
     "required": "Required.",
-    "groupBookingCommission": "Booking Commission",
+    "groupBookingCommission": "Booking commission",
     "commissionRate": "Commission rate",
     "commissionRatePlaceholder": "e.g. 12",
     "commissionRateHelper": "% of booking bill",

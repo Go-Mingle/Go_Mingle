@@ -1,4 +1,4 @@
-# GoMingle – Design Document
+# GoMingle – Design document
 
 System design of GoMingle as built (release **v0.8.0**, live on Vercel), plus the Mingler app as specified in the Requirement Specification (marked *planned*).
 
@@ -27,7 +27,7 @@ npx -p @mermaid-js/mermaid-cli mmdc -c mermaid-config.json -i 02-erd/erd.mmd -o 
 
 ---
 
-## 1. Architecture
+## 1. architecture
 
 ![Architecture](01-architecture/architecture.png)
 
@@ -53,7 +53,7 @@ npx -p @mermaid-js/mermaid-cli mmdc -c mermaid-config.json -i 02-erd/erd.mmd -o 
   - Amazon RDS, Cognito, S3 + CloudFront, ElastiCache and SES/SNS.
   - The SMTP mail provider and the `DATABASE_URL` setting make these drop-in changes.
 
-## 2. Entity-Relationship Diagram (ERD)
+## 2. Entity-Relationship diagram (ERD)
 
 ![ERD](02-erd/erd.png)
 
@@ -69,7 +69,7 @@ Key rules shown:
 - **Mingler**
   - Today a Mingler is referenced by id and name on bookings and invitees. Its own table arrives with the Mingler app.
 
-## 3. Database schema
+## 3. database schema
 
 Full schema (all tables): `03-schema/schema-full.svg` (best viewed zoomed). The four parts below are easier to read.
 
@@ -96,7 +96,7 @@ Conventions:
 - **Lists and nested data** use `jsonb`.
 - **Source:** `Development/Backend/src/db/schema/*.ts`. Migrations are in `Development/Backend/drizzle/`.
 
-## 4. Class diagram
+## 4. class diagram
 
 ![Class diagram](04-class/class-diagram.png)
 
@@ -108,7 +108,7 @@ The API is split into four layers:
 
 All data access goes through `Database` (Drizzle).
 
-## 5. Use case diagram
+## 5. use case diagram
 
 ![Use case](05-use-case/use-case.png)
 
@@ -116,7 +116,7 @@ All data access goes through `Database` (Drizzle).
 - **Outside systems:** Safepay, the email provider and Google Identity.
 - **Line styles:** dashed use cases belong to the Mingler app, which is not built yet.
 
-## 6. Data Flow Diagrams
+## 6. data flow diagrams
 
 **Level 0 – context**
 
@@ -151,7 +151,7 @@ All data access goes through `Database` (Drizzle).
 | D7 | Change log |
 | D8 | Catalogue & settings |
 
-## 7. Flowcharts
+## 7. flowcharts
 
 **1 – Partner sign-up, profile and approval**
 

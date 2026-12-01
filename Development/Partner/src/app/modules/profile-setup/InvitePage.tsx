@@ -33,7 +33,7 @@ export function InvitePage() {
             weight="fill"
             className="text-[var(--color-error)] mx-auto mb-3"
           />
-          <h1 className="text-[18px] font-bold text-[var(--color-text)] mb-2">
+          <h1 className="text-[18px] font-semibold text-[var(--color-text)] mb-2">
             {t('invite.expiredTitle')}
           </h1>
           <p className="text-[13px] text-[var(--color-text-muted)] mb-5">
@@ -73,7 +73,7 @@ export function InvitePage() {
     <div className="min-h-screen flex items-center justify-center p-6 bg-[var(--color-bg)]">
       <div className="w-full max-w-[420px] bg-[var(--color-card)] rounded-[var(--radius-lg)] p-8 shadow-[var(--shadow-sm)]">
         <GoMingleLogo height={34} />
-        <h1 className="text-[20px] font-bold text-[var(--color-text)] mt-5 mb-1">
+        <h1 className="text-[20px] font-semibold text-[var(--color-text)] mt-5 mb-1">
           {t('invite.title')}
         </h1>
         <p className="text-[13px] text-[var(--color-text-muted)] mb-6">{t('invite.subtitle')}</p>

@@ -69,9 +69,7 @@ export function ChangeNameModal({ open, onClose }: ChangeNameModalProps) {
       >
         <Form.Item
           label={
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
-              {t('email')}
-            </span>
+            <span className="text-xs font-medium text-[var(--color-text-muted)]">{t('email')}</span>
           }
         >
           <Input size="large" value={email} disabled readOnly />
@@ -79,7 +77,7 @@ export function ChangeNameModal({ open, onClose }: ChangeNameModalProps) {
 
         <Form.Item
           label={
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+            <span className="text-xs font-medium text-[var(--color-text-muted)]">
               {t('fullName')}
             </span>
           }

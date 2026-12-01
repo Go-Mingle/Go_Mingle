@@ -14,9 +14,7 @@ export function OverviewField({ IconComp, label, value }: OverviewFieldProps) {
         <IconComp size={16} color="var(--color-text-muted)" />
       </div>
       <div className="flex min-w-0 flex-col">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
-          {label}
-        </span>
+        <span className="text-xs font-medium text-[var(--color-text-muted)]">{label}</span>
         <div className="mt-0.5 text-sm text-[var(--color-text)]">{value}</div>
       </div>
     </div>

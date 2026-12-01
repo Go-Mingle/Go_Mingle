@@ -1,4 +1,4 @@
-# Partner Portal F1 — Frontend Integration
+# Partner Portal F1 — frontend integration
 
 **Branch:** `feat/partner-portal-f1-session` (from `dev`)
 **Spec:** GoMingle MVP · F1 Partner Portal Foundation · v1.1
@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Why this change exists
+## 1. why this change exists
 
 The backend merged **F1 Partner Portal Foundation**, which delivers exactly three things: the `partner_users` table, a GoMingle-Partners Cognito token contract with a per-request guard, and **one** endpoint — `GET /api/v1/partner/session`. It ships inert until DevOps provisions the Cognito pool, so the frontend can be built against the final contract now and go live with no API change.
 
@@ -25,7 +25,7 @@ Before this change, the areas F1 touches were prototype-only:
 
 ---
 
-## 2. The contract we now implement
+## 2. the contract we now implement
 
 ```
 GET /api/v1/partner/session
@@ -60,9 +60,9 @@ There is **no `SUSPENDED` route**, and no suspended screen was built. A suspende
 
 ---
 
-## 3. What was built
+## 3. what was built
 
-### 3.1 Auth layer — `src/shared/auth/` (new)
+### 3.1 auth layer — `src/shared/auth/` (new)
 
 | File                     | Role                                                                                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -88,7 +88,7 @@ The SDK is loaded with a **dynamic `import()` from the async methods only**, so 
 
 `retryPolicy.ts` provides the 503 backoff as per-hook `useQuery` options, because `App.tsx` (which owns the `QueryClient` with `retry: 1`) is a protected file and per-hook options win over client defaults in React Query v5.
 
-### 3.3 Session module — `src/app/modules/session/` (new)
+### 3.3 session module — `src/app/modules/session/` (new)
 
 Standard module shape: `constants.ts` + `types.ts` + `services.ts` at root, hooks in `hooks/`.
 
@@ -98,11 +98,11 @@ Standard module shape: `constants.ts` + `types.ts` + `services.ts` at root, hook
 - `RejectedScreen.tsx` — the missing screen
 - `routePaths.ts` — the single `route → path` map, so it exists exactly once
 
-### 3.4 Global error surface — `src/app/SessionWatcher.tsx` (new)
+### 3.4 global error surface — `src/app/SessionWatcher.tsx` (new)
 
 Mounted as the router's **root layout route**. This placement is deliberate: the antd `contextHolder` must sit above every screen so the toast survives the navigation to `/login`. Mounting it inside `AppShell` would unmount it mid-redirect and the toast would silently never appear.
 
-### 3.5 Routing and guards
+### 3.5 routing and guards
 
 - `PermissionGuard` and `shared/services/permissions.ts` **deleted** — BR-08 forbids a permission matrix. Authorization is restaurant scope plus `isPrimary`
 - `/users` now wrapped in `RequirePrimaryUser`
@@ -110,9 +110,9 @@ Mounted as the router's **root layout route**. This placement is deliberate: the
 
 ---
 
-## 4. Things you should note
+## 4. things you should note
 
-### 4.1 Your two reference modules aren't in this repo
+### 4.1 your two reference modules aren't in this repo
 
 You pointed at the users page and roles & access page as the completed API-integration references. **Neither is usable here**: this repo has no roles module, and its users page does all CRUD against local `useState` arrays with static `message.success/error` calls. The completed implementations live in the sibling admin repo.
 
@@ -124,7 +124,7 @@ void messageApi.error(getApiErrorMessage(err, t('common:errors.genericError')))
 
 plus `HttpError.code`, `getApiErrorMessage(error, fallback)`, mutation hooks owning only `invalidateQueries` with UI feedback delegated to the call site, and the known-code → backend-message → i18n-fallback ladder.
 
-### 4.2 Deviation from the approved plan — `getPartnerRestaurantId()` was kept
+### 4.2 deviation from the approved plan — `getPartnerRestaurantId()` was kept
 
 The plan said delete it and migrate all 13 call sites. **That was not done, on purpose.** Doing so would have dragged several large, currently-untested pages (`ProfileSetupPage` at 462 lines, `RestaurantProfilePage`, `InvitePage`) into the coverage denominator for no F1 benefit — coverage runs with `all: false`, so only files a test imports are counted.
 
@@ -134,7 +134,7 @@ Instead `SessionBoundary` publishes the authoritative id to `restaurantIdCache` 
 
 `RecentDeliveries.test.tsx` breaks on `dev` — the pinned-columns change was merged without its test fix. Your uncommitted local fix was required to get a green suite, so it is committed here **as a separate first commit** to keep the F1 commit clean. Worth knowing that `dev` is currently red on its own.
 
-### 4.4 For DevOps — one item is missing from their list
+### 4.4 for DevOps — one item is missing from their list
 
 `amazon-cognito-identity-js` uses **`USER_SRP_AUTH`** by default. The app client must have that flow enabled, plus **`ALLOW_REFRESH_TOKEN_AUTH`** for silent renewal. Neither appears in the DevOps list as written. Everything else on their list (pool + app client, 2h/7d lifetimes, custom attributes, Secrets Manager, CORS, migration) is unchanged.
 
@@ -142,25 +142,25 @@ Instead `SessionBoundary` publishes the authoritative id to `restaurantIdCache` 
 
 `VITE_ENABLE_MOCKS=true` means production builds intercept `/api/v1/partner/session` with the mock. This was left alone as out of scope, but **it must be flipped before the real backend goes live** or integration failures will be masked.
 
-### 4.6 The 403 trap
+### 4.6 the 403 trap
 
 A mid-session suspension arrives with a still-valid token. If the interceptor treated 403 as retryable or triggered a refresh, it would loop forever. Three named tests assert one request, zero refreshes, and no retry — including the case where the suspension lands on the retry after a successful renewal.
 
-### 4.7 Cover image — parked, as agreed
+### 4.7 cover image — parked, as agreed
 
 Built against `coverImageUrl` as given; `null` plus a placeholder is treated as the normal path, not an edge case. No second field, no extra fetch. The open question for whoever holds the Figma: **does the profile header show a wide banner AND a separate logo/avatar?** If both, a dedicated cover column is needed, because `main_photo_key` also feeds the Admin directory thumbnail and the Mingler restaurant card — a banner-aspect upload would leak into both. Either way it is a J6x item.
 
-### 4.8 Not built, by design
+### 4.8 not built, by design
 
 Signup (J1), the login screen rebuild / forgot-password / change-password (J2), sub-user management (J3), the nine profile tabs and Safepay onboarding (J6A–J6G). The existing prototype flows for these route through the same auth seam, so they become real by swapping the adapter. `RejectedScreen` ships without a decline reason — Admin J9 owns that data and there is no partner-facing endpoint yet.
 
-### 4.9 New dependency
+### 4.9 new dependency
 
 `amazon-cognito-identity-js`. Chosen over hand-rolling `InitiateAuth` because it implements SRP correctly and already covers the `NEW_PASSWORD_REQUIRED`, forgot-password, and change-password flows J2 will need. Dynamically imported, so it does not enter the eager bundle.
 
 ---
 
-## 5. Verification
+## 5. verification
 
 ### Automated
 
@@ -193,7 +193,7 @@ Branches were the binding constraint (only ~3.9 points of headroom against a cha
 
 ---
 
-## 6. File map
+## 6. file map
 
 **New**
 

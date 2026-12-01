@@ -56,7 +56,7 @@ describe('ProfileBanners readiness checklist', () => {
     )
     const box = screen.getByRole('status')
     expect(box).toHaveTextContent('Before you can send for approval')
-    expect(box).toHaveTextContent('Owner Name, Restaurant Phone')
+    expect(box).toHaveTextContent('Owner name, Restaurant phone')
     expect(box).toHaveTextContent(/Add a cover photo/)
     expect(box).not.toHaveTextContent(/payout bank account/)
   })

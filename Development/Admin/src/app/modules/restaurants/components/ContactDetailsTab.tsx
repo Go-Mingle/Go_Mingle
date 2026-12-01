@@ -240,8 +240,6 @@ export function ContactDetailsTab({ contacts }: ContactDetailsTabProps) {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
                       color: 'var(--color-text-muted)',
                       fontFamily: 'var(--font-ui)',
                       marginBottom: 2,
@@ -278,8 +276,6 @@ export function ContactDetailsTab({ contacts }: ContactDetailsTabProps) {
                     style={{
                       fontSize: 11,
                       fontWeight: 600,
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.06em',
                       color: 'var(--color-text-muted)',
                       fontFamily: 'var(--font-ui)',
                       marginBottom: 2,

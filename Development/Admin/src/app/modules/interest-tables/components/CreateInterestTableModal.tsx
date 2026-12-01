@@ -824,7 +824,7 @@ export function CreateInterestTableModal({
                           fontFamily: 'var(--font-ui)',
                         }}
                       >
-                        {dayjs(startDate).format('DD MMM YYYY')} · {timeRange}
+                        {dayjs(startDate).format('D MMM YYYY')} · {timeRange}
                       </div>
                     </div>
                   )}
@@ -1110,8 +1110,6 @@ export function CreateInterestTableModal({
 const SUBLABEL: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.06em',
   color: 'var(--color-text-subtle)',
   fontFamily: 'var(--font-ui)',
   marginBottom: 4,

@@ -9,7 +9,9 @@ import { screenText, settle } from './support/page-checks'
  * API first, then looked for on the screen that displays it.
  */
 /** "2026-11-13" -> "13-11-2026", the portal's usual date format. */
-const dmy = (iso: string) => iso.split('-').reverse().join('-')
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** YYYY-MM-DD as the portals show it, e.g. "1 Dec 2026". */
+const dmy = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split('-'); return `${Number(d)} ${MON[Number(m) - 1]} ${y}` }
 const seed = () => JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'))
 let A = ''
 test.beforeAll(async () => {

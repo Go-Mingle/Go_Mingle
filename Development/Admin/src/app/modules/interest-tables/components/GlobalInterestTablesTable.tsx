@@ -21,8 +21,7 @@ interface Props extends GlobalColumnCallbacks {
   onParamsChange: (partial: Partial<ListAllInterestTablesParams>) => void
 }
 
-const CARD_LABEL =
-  'mb-[3px] font-(--font-ui) text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-subtle)]'
+const CARD_LABEL = 'mb-[3px] font-(--font-ui) text-xs font-medium text-[var(--color-text-subtle)]'
 
 /**
  * Cross-restaurant Interest Tables grid (CR-43). Purpose-built for the master
@@ -138,8 +137,7 @@ export function GlobalInterestTablesTable({
             buildMasterListParams(
               filters,
               sorter as
-                | SorterResult<MasterInterestTableItem>
-                | SorterResult<MasterInterestTableItem>[],
+                SorterResult<MasterInterestTableItem> | SorterResult<MasterInterestTableItem>[],
             ),
           )
         }}

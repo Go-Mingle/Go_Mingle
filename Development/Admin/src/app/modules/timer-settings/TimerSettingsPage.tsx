@@ -24,7 +24,7 @@ export function TimerSettingsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="m-0 font-[var(--font-display)] text-[20px] font-bold text-[var(--color-text)] md:text-[26px]">
+        <h1 className="m-0 font-[var(--font-display)] text-[20px] font-semibold text-[var(--color-text)] md:text-[26px]">
           {t('title')}
         </h1>
         <p className="mt-1 mb-0 max-w-[720px] text-[13px] text-[var(--color-text-muted)]">
@@ -71,7 +71,7 @@ function TimerCard({ timer }: { timer: PlatformTimer }) {
           {timer.source === 'PLATFORM_FIXED' ? t('fixed') : t('perRestaurant')}
         </Tag>
       </div>
-      <div className="text-[26px] font-bold leading-tight text-[var(--color-text)]">
+      <div className="text-[26px] font-semibold leading-tight text-[var(--color-text)]">
         {t(`units.${timer.unit}`, { count: timer.value })}
       </div>
       <p className="m-0 text-[13px] text-[var(--color-text-muted)]">{timer.appliesTo}</p>

@@ -76,7 +76,7 @@ export function InterestTableDetailHeader({
     <span
       style={{
         fontSize: 24,
-        fontWeight: 700,
+        fontWeight: 600,
         color: 'var(--color-text)',
         fontFamily: 'var(--font-ui)',
       }}

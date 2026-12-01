@@ -29,28 +29,28 @@ afterEach(() => {
 describe('ReviewsPagination — desktop', () => {
   it('reports the range and the server total', () => {
     renderPager()
-    expect(screen.getByText('Showing 1–10 of 42 results')).toBeInTheDocument()
+    expect(screen.getByText('1–10 of 42')).toBeInTheDocument()
   })
 
   it('reports the range for a later page', () => {
     renderPager({ currentPage: 3 })
-    expect(screen.getByText('Showing 21–30 of 42 results')).toBeInTheDocument()
+    expect(screen.getByText('21–30 of 42')).toBeInTheDocument()
   })
 
   it('does not overshoot the total on the last, partial page', () => {
     renderPager({ currentPage: 5 })
-    expect(screen.getByText('Showing 41–42 of 42 results')).toBeInTheDocument()
+    expect(screen.getByText('41–42 of 42')).toBeInTheDocument()
   })
 
   /** Reachable when a filter matches nothing but the summary keeps the tab populated. */
   it('starts the range at zero rather than one when nothing matches', () => {
     renderPager({ total: 0 })
-    expect(screen.getByText('Showing 0–0 of 0 results')).toBeInTheDocument()
+    expect(screen.getByText('0–0 of 0')).toBeInTheDocument()
   })
 
   it('groups thousands in the total', () => {
     renderPager({ total: 1234 })
-    expect(screen.getByText(/1,234 results/)).toBeInTheDocument()
+    expect(screen.getByText(/1,234/)).toBeInTheDocument()
   })
 
   it('asks for a new page', async () => {

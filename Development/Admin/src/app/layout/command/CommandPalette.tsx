@@ -360,7 +360,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           >
             <div
               id={`${listId}-${g.id}`}
-              className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.06em] text-[var(--color-text-muted)] uppercase"
+              className="px-3 pt-2 pb-1 text-xs font-medium text-[var(--color-text-muted)]"
             >
               {g.label}
             </div>

@@ -179,7 +179,7 @@ export function FinancesPage() {
         className={`flex flex-wrap items-center justify-between gap-3 min-h-9 ${isMobile ? 'mb-4' : 'mb-6'}`}
       >
         <h1
-          className={`m-0 ${isMobile ? 'text-xl' : 'text-[26px]'} font-bold text-(--color-text) [font-family:var(--font-ui)] leading-tight inline-flex items-center`}
+          className={`m-0 ${isMobile ? 'text-xl' : 'text-[26px]'} font-semibold text-(--color-text) [font-family:var(--font-ui)] leading-tight inline-flex items-center`}
         >
           {t('title')}
         </h1>

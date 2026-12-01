@@ -34,7 +34,7 @@ export function EscrowFlow({ steps }: Readonly<{ steps: FlowStep[] }>) {
             <div className="text-[12px] font-semibold text-[var(--color-text-secondary)]">
               {s.label}
             </div>
-            <div className="text-[20px] font-bold text-[var(--color-text)] leading-tight mt-1 whitespace-nowrap">
+            <div className="text-[20px] font-semibold text-[var(--color-text)] leading-tight mt-1 whitespace-nowrap">
               {s.amount}
             </div>
             <div className="text-[12px] text-[var(--color-text-muted)] mt-1">{s.hint}</div>

@@ -39,7 +39,7 @@ export function PaginationRow({
           flexShrink: 0,
         }}
       >
-        Showing {start}–{end} of {total.toLocaleString()} results
+        {start}–{end} of {total.toLocaleString()}
       </span>
       <span style={{ flexShrink: 0, lineHeight: 0 }}>
         <div className="approval-queue-pagination">

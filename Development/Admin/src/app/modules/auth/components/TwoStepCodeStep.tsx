@@ -43,7 +43,7 @@ export function TwoStepCodeStep({ onBack, onVerify, error, loading }: Props) {
       >
         <ArrowLeft size={14} /> {t('twoStep.back')}
       </button>
-      <h2 className="mb-2 font-[var(--font-display)] text-[22px] font-bold text-[var(--color-text)]">
+      <h2 className="mb-2 font-[var(--font-display)] text-[22px] font-semibold text-[var(--color-text)]">
         {t('twoStep.title')}
       </h2>
       <p className="mb-6 text-[14px] text-[var(--color-text-muted)]">

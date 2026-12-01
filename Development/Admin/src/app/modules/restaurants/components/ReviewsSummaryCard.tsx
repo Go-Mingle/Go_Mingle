@@ -25,7 +25,7 @@ export function ReviewsSummaryCard({ reviews, avgRating, totalReviews }: Reviews
   return (
     <div className="bg-[var(--color-card)] rounded-[var(--radius-lg)] p-6 shadow-[var(--shadow-sm)] mb-4 flex gap-10 flex-wrap items-start">
       <div className="flex flex-col items-center gap-1 min-w-[80px]">
-        <span className="text-[40px] font-extrabold text-[var(--color-text)] leading-none">
+        <span className="text-[40px] font-semibold text-[var(--color-text)] leading-none">
           {avgRating.toFixed(1)}
         </span>
         <StarRating rating={Math.round(avgRating)} size={16} />
@@ -92,13 +92,11 @@ export function ReviewsSummaryCard({ reviews, avgRating, totalReviews }: Reviews
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: 18, fontWeight: 700, color }}>{count}</div>
+              <div style={{ fontSize: 18, fontWeight: 600, color }}>{count}</div>
               <div
                 style={{
                   fontSize: 10,
                   fontWeight: 600,
-                  letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
                   marginTop: 2,
                   color,
                 }}
@@ -112,13 +110,10 @@ export function ReviewsSummaryCard({ reviews, avgRating, totalReviews }: Reviews
               className="rounded-[var(--radius-md)] px-4 py-[10px] text-center min-w-[72px]"
               style={{ background: bg }}
             >
-              <div className="text-[20px] font-bold" style={{ color }}>
+              <div className="text-[20px] font-semibold" style={{ color }}>
                 {count}
               </div>
-              <div
-                className="text-[11px] font-semibold uppercase tracking-[0.04em] mt-0.5"
-                style={{ color }}
-              >
+              <div className="text-xs font-medium mt-0.5" style={{ color }}>
                 {label}
               </div>
             </div>

@@ -119,16 +119,16 @@ describe('formatNotificationDateTime', () => {
 
 describe('formatTableDateTime', () => {
   it('formats a "DD-MM-YYYY HH:mm" timestamp (the real API format) as "DD-MM-YYYY · h:mm A"', () => {
-    expect(formatTableDateTime('16-07-2026 15:44')).toBe('16-07-2026 · 3:44 PM')
+    expect(formatTableDateTime('16-07-2026 15:44')).toBe('16 Jul 2026, 3:44 PM')
   })
 
   it('formats an early-morning time with AM and no leading hour zero', () => {
-    expect(formatTableDateTime('16-07-2026 09:05')).toBe('16-07-2026 · 9:05 AM')
+    expect(formatTableDateTime('16-07-2026 09:05')).toBe('16 Jul 2026, 9:05 AM')
   })
 
   it('formats an ISO timestamp (local time)', () => {
     // Local-time ISO (no Z) so the assertion is timezone-independent.
-    expect(formatTableDateTime('2026-07-16T15:44:00')).toBe('16-07-2026 · 3:44 PM')
+    expect(formatTableDateTime('2026-07-16T15:44:00')).toBe('16 Jul 2026, 3:44 PM')
   })
 
   it('returns an empty string for an unparseable or empty value', () => {
@@ -165,9 +165,9 @@ describe('formatLongDate', () => {
 })
 
 describe('formatShortDate', () => {
-  it('formats both API shapes as "DD-MM-YYYY"', () => {
-    expect(formatShortDate('16-07-2026 15:44')).toBe('16-07-2026')
-    expect(formatShortDate('2026-07-16T15:44:00')).toBe('16-07-2026')
+  it('formats both API shapes as "D MMM YYYY"', () => {
+    expect(formatShortDate('16-07-2026 15:44')).toBe('16 Jul 2026')
+    expect(formatShortDate('2026-07-16T15:44:00')).toBe('16 Jul 2026')
   })
 
   it('returns the em-dash fallback for missing or unparseable values', () => {

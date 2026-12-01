@@ -45,7 +45,7 @@ export function CountBadge({ count, cap = 99, placement = 'inline', label }: Cou
     <span
       className={clsx(
         PLACEMENT_CLASS[placement],
-        'bg-[var(--color-coral)] font-bold leading-none text-white',
+        'bg-[var(--color-coral)] font-semibold leading-none text-white',
       )}
       aria-label={label}
       // Without a label the digits are noise to a screen reader — the surrounding

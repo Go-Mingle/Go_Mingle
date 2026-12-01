@@ -52,7 +52,7 @@ function FinancesPageHeader({
 
   return (
     <div className="flex flex-col items-stretch justify-between gap-3 min-h-9 mb-4 md:mb-6 md:flex-row md:items-center">
-      <h1 className="m-0 inline-flex items-center text-xl font-bold font-(--font-ui) leading-[1.2] text-[var(--color-text)] md:text-[26px]">
+      <h1 className="m-0 inline-flex items-center text-xl font-semibold font-(--font-ui) leading-[1.2] text-[var(--color-text)] md:text-[26px]">
         {t('finances:title')}
       </h1>
       <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">

@@ -18,7 +18,7 @@ export function WebhookCard({ title, sub, titleInfo, right, children }: WebhookC
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <h2 className="text-base font-bold text-[var(--color-text)] font-[var(--font-display)] m-0">
+            <h2 className="text-base font-semibold text-[var(--color-text)] font-[var(--font-display)] m-0">
               {title}
             </h2>
             {titleInfo && (

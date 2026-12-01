@@ -87,7 +87,7 @@ export function RestaurantScheduleTab({ restaurant }: Props) {
                   paddingBottom: 12,
                   borderBottom: '1px solid var(--color-divider)',
                   fontSize: 15,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: 'var(--color-text)',
                   fontFamily: 'var(--font-ui)',
                 }}
@@ -118,8 +118,6 @@ export function RestaurantScheduleTab({ restaurant }: Props) {
                             flexShrink: 0,
                             fontSize: 12,
                             fontWeight: 600,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.04em',
                             color: isOpen
                               ? 'var(--color-text-secondary)'
                               : 'var(--color-text-subtle)',
@@ -185,8 +183,6 @@ export function RestaurantScheduleTab({ restaurant }: Props) {
 const LABEL: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.06em',
   color: 'var(--color-text-subtle)',
   fontFamily: 'var(--font-ui)',
 }

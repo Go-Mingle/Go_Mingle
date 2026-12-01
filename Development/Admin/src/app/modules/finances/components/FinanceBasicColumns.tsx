@@ -122,7 +122,7 @@ function buildBasicColumns(
     filteredValue: dateRangeFilteredValue(queryParams) as unknown as (string | number)[],
     render: (val: string) => (
       <span style={{ ...textStyle.base, color: 'var(--color-text-secondary)' }}>
-        {dayjs(val, API_DATE_FORMAT).format('YYYY-MM-DD')}
+        {dayjs(val, API_DATE_FORMAT).format('D MMM YYYY')}
       </span>
     ),
   }

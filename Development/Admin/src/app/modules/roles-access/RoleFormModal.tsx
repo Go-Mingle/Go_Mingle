@@ -80,7 +80,7 @@ export function RoleFormModal({
         key={mod.key}
         onClick={() => togglePermission(mod.key)}
         className={[
-          'flex items-center gap-2.5 py-2.5 px-3.5 rounded-xl border transition-all duration-150 ease-out select-none cursor-pointer',
+          'flex items-center gap-2.5 py-2.5 px-3.5 rounded-xl border transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] select-none cursor-pointer',
           selected
             ? 'bg-(--color-accent-light) border-accent'
             : 'bg-(--color-page) border-(--color-border)',
@@ -107,7 +107,7 @@ export function RoleFormModal({
   }
 
   const sectionHeading = (label: string) => (
-    <div className="font-(--font-ui) text-[11px] font-bold tracking-widest uppercase text-(--color-text-subtle) mt-4 mb-2.5">
+    <div className="font-(--font-ui) text-xs font-boldst text-(--color-text-subtle) mt-4 mb-2.5">
       {label}
     </div>
   )

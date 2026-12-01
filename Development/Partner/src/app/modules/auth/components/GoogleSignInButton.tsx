@@ -65,9 +65,7 @@ function GoogleButton({ context }: Readonly<GoogleSignInButtonProps>) {
     <div className="mt-5">
       <div className="flex items-center gap-3 mb-5" aria-hidden="true">
         <span className="h-px flex-1 bg-[var(--color-border)]" />
-        <span className="text-[12px] uppercase tracking-[0.08em] text-[var(--color-text-subtle)]">
-          {t('google.or')}
-        </span>
+        <span className="text-[12px] text-[var(--color-text-subtle)]">{t('google.or')}</span>
         <span className="h-px flex-1 bg-[var(--color-border)]" />
       </div>
       <div

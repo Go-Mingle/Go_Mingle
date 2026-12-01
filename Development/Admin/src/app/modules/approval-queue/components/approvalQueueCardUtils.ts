@@ -3,7 +3,7 @@ export const CARD_CLS =
   'bg-(--color-card) border border-(--color-border) rounded-xl shadow-(--shadow-sm) p-4 flex flex-col gap-3'
 
 export const LABEL_CLS =
-  'text-[10px] font-semibold uppercase tracking-[0.06em] text-(--color-text-subtle) [font-family:var(--font-ui)] mb-[3px]'
+  'text-xs font-medium text-(--color-text-subtle) [font-family:var(--font-ui)] mb-[3px]'
 
 export const VALUE_BASE_CLS = 'text-[13px] [font-family:var(--font-ui)]'
 

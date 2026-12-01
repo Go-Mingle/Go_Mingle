@@ -190,7 +190,7 @@ export function LoyaltyPage() {
     <div className="flex flex-col">
       <div className="mb-6">
         <h1
-          className={`${isMobile ? 'text-xl' : 'text-[26px]'} font-bold text-(--color-text) m-0 leading-tight`}
+          className={`${isMobile ? 'text-xl' : 'text-[26px]'} font-semibold text-(--color-text) m-0 leading-tight`}
         >
           {t('title')}
         </h1>

@@ -426,7 +426,7 @@ describe('RestaurantDetailPage — approval-preview mode', () => {
     expect(screen.getByRole('button', { name: /approve/i })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /reject/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /change category/i })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: 'Interest Tables' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: 'Interest tables' })).not.toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Reviews' })).not.toBeInTheDocument()
   })
 
@@ -495,7 +495,7 @@ describe('RestaurantDetailPage — rejection history banner', () => {
     )
     renderDetailPage(RESTAURANT_ID, { asSuperAdmin: true })
 
-    expect(await screen.findByText('Application Declined')).toBeInTheDocument()
+    expect(await screen.findByText('Application declined')).toBeInTheDocument()
     expect(screen.getByText('Incomplete trade licence.')).toBeInTheDocument()
     // The older rejection is grouped under the history section.
     expect(screen.getByText('Rejection history')).toBeInTheDocument()
@@ -525,7 +525,7 @@ describe('RestaurantDetailPage — rejection history banner', () => {
     renderDetailPage(RESTAURANT_ID, { asSuperAdmin: true })
 
     // Decision already taken → no Approve/Reject, and no live-restaurant actions either.
-    expect(await screen.findByText('Application Declined')).toBeInTheDocument()
+    expect(await screen.findByText('Application declined')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /approve/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /reject/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /change category/i })).not.toBeInTheDocument()
@@ -554,7 +554,7 @@ describe('RestaurantDetailPage — rejection history banner', () => {
     )
     renderDetailPage(RESTAURANT_ID, { asSuperAdmin: true })
 
-    expect(await screen.findByText('Application Declined')).toBeInTheDocument()
+    expect(await screen.findByText('Application declined')).toBeInTheDocument()
     expect(screen.getByText('Incomplete trade licence.')).toBeInTheDocument()
     expect(screen.queryByText('Rejection history')).not.toBeInTheDocument()
   })
@@ -572,7 +572,7 @@ describe('RestaurantDetailPage — rejection history banner', () => {
     renderDetailPage(RESTAURANT_ID, { asSuperAdmin: true })
 
     expect(await screen.findByText('Aurelia')).toBeInTheDocument()
-    expect(screen.queryByText('Application Declined')).not.toBeInTheDocument()
+    expect(screen.queryByText('Application declined')).not.toBeInTheDocument()
     expect(state.approvalsHit).toBe(0)
   })
 
@@ -621,7 +621,7 @@ describe('RestaurantDetailPage — rejection history banner', () => {
     await user.click(within(dialog).getByRole('button', { name: /decline application/i }))
 
     // Banner appears once the restaurant refetches to REJECTED.
-    const banner = (await screen.findByText('Application Declined')).closest('div')
+    const banner = (await screen.findByText('Application declined')).closest('div')
       ?.parentElement as HTMLElement
     expect(within(banner).getByText('Missing documents entirely.')).toBeInTheDocument()
   })
@@ -690,10 +690,10 @@ describe('RestaurantDetailPage — tab switching via URL search params', () => {
       'Contacts',
       'Documents',
       'Amenities',
-      'Menu Options',
-      'Table Timings',
-      'Interest Tables',
-      'Photos & Videos',
+      'Menu options',
+      'Table timings',
+      'Interest tables',
+      'Photos & videos',
       'Reviews',
     ])
   })

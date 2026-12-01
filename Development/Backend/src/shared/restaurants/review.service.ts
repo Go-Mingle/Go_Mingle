@@ -45,7 +45,7 @@ export class ReviewService {
     })
     await this.notifications.notifyAdmins({
       type: 'RESTAURANT_APPLICATION_SUBMITTED',
-      title: first ? 'New Restaurant Application' : 'Restaurant Application Resubmitted',
+      title: first ? 'New restaurant application' : 'Restaurant application resubmitted',
       body: `${r.name} (${r.city ?? 'Karachi'}) submitted an application for approval.`,
       deepLink: `/admin/approvals/${r.id}`,
       metadata: { restaurantId: r.id, restaurantName: r.name },

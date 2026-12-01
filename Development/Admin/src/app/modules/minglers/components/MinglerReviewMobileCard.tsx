@@ -49,7 +49,7 @@ export function MinglerReviewMobileCard({
               background: 'var(--color-coral)',
               color: 'var(--color-on-accent)',
               fontSize: 10,
-              fontWeight: 700,
+              fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -76,7 +76,7 @@ export function MinglerReviewMobileCard({
 
       {/* Row 2: date */}
       <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
-        {dayjs(review.date, API_DATE_FORMAT).format('DD MMM YYYY')}
+        {dayjs(review.date, API_DATE_FORMAT).format('D MMM YYYY')}
       </div>
 
       {/* Row 3: review text */}

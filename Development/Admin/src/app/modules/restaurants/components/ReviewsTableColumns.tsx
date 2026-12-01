@@ -76,7 +76,7 @@ export function buildReviewsColumns(
                 background: 'var(--color-coral)',
                 color: 'var(--color-on-accent)',
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

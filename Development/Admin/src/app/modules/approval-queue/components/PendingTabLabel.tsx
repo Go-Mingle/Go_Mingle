@@ -23,7 +23,7 @@ export function PendingTabLabel({ count }: PendingTabLabelProps) {
             background: 'var(--color-coral)',
             color: 'var(--color-on-accent)',
             fontSize: 10,
-            fontWeight: 700,
+            fontWeight: 600,
             borderRadius: 12,
             padding: '1px 7px',
             lineHeight: '18px',

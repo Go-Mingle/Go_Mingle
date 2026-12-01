@@ -87,7 +87,7 @@ export function MinglerHero({
               justifyContent: 'center',
               color: '#fff',
               fontSize: 18,
-              fontWeight: 700,
+              fontWeight: 600,
               fontFamily: 'var(--font-ui)',
               overflow: 'hidden',
             }}
@@ -107,7 +107,7 @@ export function MinglerHero({
               style={{
                 margin: 0,
                 fontSize: 18,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: 'var(--color-text)',
                 fontFamily: 'var(--font-ui)',
                 marginBottom: 4,
@@ -176,7 +176,7 @@ export function MinglerHero({
           justifyContent: 'center',
           color: '#fff',
           fontSize: 20,
-          fontWeight: 700,
+          fontWeight: 600,
           overflow: 'hidden',
         }}
       >
@@ -206,7 +206,7 @@ export function MinglerHero({
             style={{
               margin: 0,
               fontSize: 24,
-              fontWeight: 700,
+              fontWeight: 600,
               color: 'var(--color-text)',
               fontFamily: 'var(--font-ui)',
             }}

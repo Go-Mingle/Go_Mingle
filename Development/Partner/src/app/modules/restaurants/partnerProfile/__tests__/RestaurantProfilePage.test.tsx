@@ -360,9 +360,9 @@ describe('name and location modal', () => {
 describe('Overview tab', () => {
   it('renders the four cards with read-only commission', async () => {
     await renderPage()
-    expect(screen.getByText('Restaurant Details')).toBeInTheDocument()
-    expect(screen.getByText('Location & Address')).toBeInTheDocument()
-    expect(screen.getByText('Owner Details')).toBeInTheDocument()
+    expect(screen.getByText('Restaurant details')).toBeInTheDocument()
+    expect(screen.getByText('Location & address')).toBeInTheDocument()
+    expect(screen.getByText('Owner details')).toBeInTheDocument()
     expect(screen.getByText('Rules')).toBeInTheDocument()
     // Rendered as the design words it, not as a bare percentage.
     expect(screen.getByText(/12% commission/i)).toBeInTheDocument()
@@ -391,7 +391,7 @@ describe('Overview tab', () => {
     await renderPage()
     await userEvent.setup().click(screen.getByRole('button', { name: /edit location & address/i }))
 
-    expect(await screen.findByLabelText('Full Address')).toBeInTheDocument()
+    expect(await screen.findByLabelText('Full address')).toBeInTheDocument()
     expect(screen.queryByLabelText('Latitude')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Longitude')).not.toBeInTheDocument()
   })
@@ -412,7 +412,7 @@ describe('Overview tab', () => {
     await renderPage()
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: /edit owner details/i }))
-    const phone = await screen.findByLabelText('Owner Phone')
+    const phone = await screen.findByLabelText('Owner phone')
     await user.clear(phone)
     await user.type(phone, '0501234567')
     await user.click(screen.getByRole('button', { name: /^save$/i }))
@@ -569,7 +569,7 @@ describe('submit gate', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: /send for approval/i }))
 
     const alert = await screen.findByRole('alert')
-    expect(within(alert).getByText(/^Add: Cuisine Type, Map Location/i)).toBeInTheDocument()
+    expect(within(alert).getByText(/^Add: Cuisine type, Map Location/i)).toBeInTheDocument()
     expect(
       within(alert).getByText(/payout bank account on the payout account tab/i),
     ).toBeInTheDocument()

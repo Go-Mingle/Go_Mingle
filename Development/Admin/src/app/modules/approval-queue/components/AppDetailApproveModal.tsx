@@ -54,7 +54,7 @@ export function AppDetailApproveModal({
         <p className="m-0 mb-4 text-[13px] text-(--color-text-muted) text-center leading-[1.6]">
           {t('approve.modalSubtitle')}
         </p>
-        <label className="block text-xs font-semibold text-(--color-text-muted) mb-1.5 uppercase tracking-[0.06em]">
+        <label className="block text-xs font-medium text-(--color-text-muted) mb-1.5">
           {t('approve.selectCategoryLabel')}
         </label>
         <Select

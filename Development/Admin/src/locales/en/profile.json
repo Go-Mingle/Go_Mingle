@@ -2,7 +2,17 @@
   "viewProfile": "View profile",
   "myProfile": "My profile",
   "editProfile": "Edit profile",
-  "changePassword": "Change password",
+  "changePassword": {
+    "sendOtpInfo": "We'll send a one-time code to {{email}}.",
+    "sendOtp": "Send OTP",
+    "enterOtpInfo": "Enter the 6-digit code sent to your email.",
+    "verify": "Verify",
+    "resendIn": "Resend in {{count}}s",
+    "resendCode": "Resend code",
+    "newPassword": "New password",
+    "repeatNewPassword": "Repeat new password",
+    "saveNewPassword": "Save new password"
+  },
   "resetPassword": "Reset password",
   "deleteAccount": "Delete account",
   "fullName": "Full name",
@@ -25,9 +35,9 @@
   "typeFullName": "Type your full name to confirm deletion",
   "deleteMyAccount": "Delete my account",
   "continue": "Continue",
-  "editProfileTitle": "Edit Profile",
-  "changePasswordTitle": "Change Password",
-  "deleteAccountTitle": "Delete Account",
+  "editProfileTitle": "Edit profile",
+  "changePasswordTitle": "Change password",
+  "deleteAccountTitle": "Delete account",
   "clickToUpload": "Click to upload photo",
   "unsafeFile": "The selected file is unsafe, please upload another.",
   "cancel": "Cancel",
@@ -42,13 +52,13 @@
     "strong": "Strong"
   },
   "actions": {
-    "editProfile": "Edit Profile",
+    "editProfile": "Edit profile",
     "editProfileDesc": "Update your name, email, and profile photo.",
-    "changePassword": "Change Password",
+    "changePassword": "Change password",
     "changePasswordDesc": "Verify via OTP, then set a new secure password.",
-    "deleteAccount": "Delete Account",
+    "deleteAccount": "Delete account",
     "deleteAccountDesc": "Permanently remove your account and all access.",
-    "signOut": "Sign Out",
+    "signOut": "Sign out",
     "signOutDesc": "End your current session and return to login."
   },
   "section": "Account",
@@ -59,16 +69,5 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "deleteMyAccount": "Delete my account"
-  },
-  "changePassword": {
-    "sendOtpInfo": "We'll send a one-time code to {{email}}.",
-    "sendOtp": "Send OTP",
-    "enterOtpInfo": "Enter the 6-digit code sent to your email.",
-    "verify": "Verify",
-    "resendIn": "Resend in {{count}}s",
-    "resendCode": "Resend code",
-    "newPassword": "New password",
-    "repeatNewPassword": "Repeat new password",
-    "saveNewPassword": "Save new password"
   }
 }

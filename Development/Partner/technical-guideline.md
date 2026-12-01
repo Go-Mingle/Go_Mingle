@@ -1,11 +1,11 @@
-# Frontend Engineering Guidelines
+# Frontend engineering guidelines
 
 **Purpose:** All React/TypeScript code MUST follow these guidelines **100%**. Treat every rule as mandatory.
 Backend is already developed in java, we only work on frontend integration part.
 
 ---
 
-## Tools & Frameworks
+## Tools & frameworks
 
 - **Framework:** React 19 with TypeScript
 - **Language:** TypeScript with **strict mode** (`strict: true` in tsconfig)
@@ -25,7 +25,7 @@ Backend is already developed in java, we only work on frontend integration part.
 
 ---
 
-## Project Structure (Reference)
+## Project structure (reference)
 
 Use this structure so modules can be selected and revamped independently. Generated code MUST that fits this layout.
 
@@ -176,9 +176,9 @@ modules/[FeatureName]/
 
 ---
 
-## Code Generation Rules — MUST Ensure
+## Code generation rules — MUST ensure
 
-### 1. Architecture & structure
+### 1. architecture & structure
 
 - **MUST** use the folder structure above (atoms, molecules, modules, pages, layout, configs, locales, routes, shared, styles).
 - **MUST** keep each feature in its own module under `app/modules/[Feature]/` with components (feature molecules), hooks, services, types.
@@ -187,7 +187,7 @@ modules/[FeatureName]/
 - **MUST** lazy-load page components via `React.lazy()` and wrap with `<Suspense>`.
 - **MUST** use a single router (e.g. React Router) with route definitions in `routes/`.
 
-### 2. Component size
+### 2. component size
 
 - **MUST** keep every component file under **200 lines**. If a file grows beyond that, split into smaller components or extract hooks/utils.
 - **MUST** place each component in its own file (one component per file for non-trivial components).
@@ -208,7 +208,7 @@ modules/[FeatureName]/
 - **MUST** type all event handlers (e.g. `React.ChangeEvent<HTMLInputElement>`, not `e: any`).
 - **MUST** type form values (e.g. `ApplyLeaveFormValues`) and API responses; do not use `values: any` or `stats: any`.
 
-### 5. Styling — Tailwind, no inline
+### 5. styling — Tailwind, no inline
 
 - **MUST** use Tailwind CSS classes for layout, spacing, colors, typography. Do not use inline `style={{}}` for these.
 - **MUST NOT** use inline styles for structural layout (e.g. `display: 'flex'`, `gap`, `padding`, `width`) — use Tailwind classes (e.g. `flex`, `gap-4`, `p-4`, `w-full`) or Ant Design layout components.
@@ -216,7 +216,7 @@ modules/[FeatureName]/
 - **MUST** use Ant Design's **Row**, **Col**, and **Flex** for grids and flex layouts; use responsive breakpoint props (`xs`, `sm`, `md`, `lg`) on `Col` for responsive behavior.
 - **MUST** use responsive Tailwind classes (`sm:`, `md:`, `lg:`) where custom responsive behavior is needed beyond Antd grid.
 
-### 6. Performance — memoization & lazy loading
+### 6. performance — memoization & lazy loading
 
 - **MUST** use `React.lazy()` for all page-level components (e.g. EmployeeDashboard, ManagerDashboard, HRDashboard) and wrap with `<Suspense fallback={...}>`.
 - **MUST** use `useCallback` for handlers passed to child components or used in dependency arrays but in react 19 it handling automatically so if not required then not use.
@@ -224,7 +224,7 @@ modules/[FeatureName]/
 - **MUST** use React Query (`useQuery`/`useMutation`) for server state; do not rely only on local useState + useEffect for data fetching.
 - **MUST** consider `React.memo` for list items or heavy presentational components that receive stable props.
 
-### 7. Responsiveness — Antd grid & breakpoints
+### 7. responsiveness — antd grid & breakpoints
 
 - **MUST** use Ant Design **Row** and **Col** for all grid layouts (stat cards, filter bars, form rows, card grids). Do not replace with raw `div` + inline flex.
 - **MUST** set responsive breakpoint props on **Col** (e.g. `xs={24} sm={12} lg={6}`) so layouts adapt to screen size; do not use only fixed `span={12}` for multi-column layouts.
@@ -233,7 +233,7 @@ modules/[FeatureName]/
 - **MUST** use Ant Design **Flex** when a flex layout is needed without a full grid (e.g. `Flex vertical gap={16}`).
 - **MUST** ensure no hardcoded pixel widths break layout on small screens (e.g. avoid fixed `width: 900px` without a max-width or responsive alternative).
 
-### 8. Testing
+### 8. testing
 
 - **MUST** add unit tests for all services (e.g. leaveService, formatting utils) and for shared molecules and feature molecules (e.g. StatCard, StatusTag).
 - **MUST** place tests next to the code (`*.test.ts` / `*.test.tsx`) or in `__tests__/` inside the module.
@@ -242,7 +242,7 @@ modules/[FeatureName]/
 - MUST Not have error and failing tests
 - MUST to Cover all acceptance criteria for the user story
 
-### 9. Other mandatory practices
+### 9. other mandatory practices
 
 - **MUST** use i18next `t()` for every user-facing string; no hardcoded English in JSX.
 - **MUST** use a single date library (e.g. dayjs); do not mix moment, date-fns, and dayjs in the same module.
@@ -250,12 +250,12 @@ modules/[FeatureName]/
 - **MUST** provide loading and error states (e.g. Spin, Alert, ErrorBoundary) for async flows.
 - **MUST** keep mock data in `mocks/data/` or `services/mockData.ts` and access it via services only; do not embed large mock arrays inside component files.
 
-### 10. Security guidelines:
+### 10. security guidelines:
 
 - MUST OWASP compliant over 8.5
 - Accessibility: MUST accessibility complient, ensuring the web app complies with standards like WCAG (Web Content Accessibility Guidelines) for users with disabilities.
 
-### 11. Performance optimization:
+### 11. performance optimization:
 
 - MUST check the web performance and lighthouse score should be over 80%
 - MUST keep the application performance on every page through react profiler or any other tool with web standerds to give the seemless user experience

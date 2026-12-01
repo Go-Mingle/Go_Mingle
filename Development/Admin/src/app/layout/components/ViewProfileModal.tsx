@@ -36,12 +36,12 @@ export function ViewProfileModal({
             backgroundColor: 'var(--color-accent)',
             color: 'var(--color-on-accent)',
             fontSize: 20,
-            fontWeight: 700,
+            fontWeight: 600,
           }}
         >
           {initials}
         </Avatar>
-        <p className="text-[18px] font-bold text-[var(--color-text)] mt-3 mb-0">
+        <p className="text-[18px] font-semibold text-[var(--color-text)] mt-3 mb-0">
           {userName ?? '—'}
         </p>
         <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-0">{userRole ?? '—'}</p>
@@ -58,9 +58,7 @@ export function ViewProfileModal({
             borderBottom: idx < arr.length - 1 ? '1px solid var(--color-divider)' : 'none',
           }}
         >
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
-            {label}
-          </span>
+          <span className="text-xs font-medium text-[var(--color-text-muted)]">{label}</span>
           <span className="text-[13px] text-[var(--color-text-secondary)]">{value}</span>
         </div>
       ))}

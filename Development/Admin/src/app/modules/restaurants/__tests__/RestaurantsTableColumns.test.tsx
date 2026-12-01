@@ -340,15 +340,15 @@ describe('restaurantJoinedColumn', () => {
 
   it('renders formatted joined date for each row', () => {
     renderJoined(rows)
-    expect(screen.getByText('15-01-2024')).toBeInTheDocument()
-    expect(screen.getByText('20-03-2024')).toBeInTheDocument()
+    expect(screen.getByText('15 Jan 2024')).toBeInTheDocument()
+    expect(screen.getByText('20 Mar 2024')).toBeInTheDocument()
   })
 
   // The API returns joinedAt as a display-style "DD-MM-YYYY HH:mm" string, which
   // a bare dayjs() cannot parse — the column used to render "Invalid Date".
   it('formats a non-ISO "DD-MM-YYYY HH:mm" joinedDate instead of showing "Invalid Date"', () => {
     renderJoined([{ ...rows[0], joinedDate: '13-08-2026 11:21' }])
-    expect(screen.getByText('13-08-2026')).toBeInTheDocument()
+    expect(screen.getByText('13 Aug 2026')).toBeInTheDocument()
     expect(screen.queryByText('Invalid Date')).not.toBeInTheDocument()
   })
 

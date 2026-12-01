@@ -75,7 +75,7 @@ describe('InterestTablesPage (master list)', () => {
     await waitFor(() => expect(screen.getByText('Alpha Dinner')).toBeInTheDocument())
     expect(screen.getByText('Bravo Brunch')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /new interest table/i })).toBeInTheDocument()
-    expect(screen.getAllByText('RESTAURANT').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Restaurant').length).toBeGreaterThan(0)
     expect(screen.getByText('Aurelia')).toBeInTheDocument()
     expect(screen.getByText('Bistro Nord')).toBeInTheDocument()
   })
@@ -95,14 +95,14 @@ describe('InterestTablesPage (master list)', () => {
   it('renders the pre-formatted date and time without ISO parsing', async () => {
     mockList([baseRow({ startDate: '12-07-2026', startTime: '20:00' })])
     renderWithProviders(<InterestTablesPage />)
-    expect(await screen.findByText('12-07-2026 · 8:00 PM')).toBeInTheDocument()
+    expect(await screen.findByText('12 Jul 2026, 8:00 PM')).toBeInTheDocument()
   })
 
   it('renders "Self Captain" when the row has no promingler', async () => {
     mockList([baseRow({ promingler: null })])
     renderWithProviders(<InterestTablesPage />)
     await screen.findByText('Alpha Dinner')
-    expect(screen.getByText('Self Captain')).toBeInTheDocument()
+    expect(screen.getByText('Self captain')).toBeInTheDocument()
   })
 
   it('renders a bare promingler name as plain text (no mingler id to link to)', async () => {
@@ -235,7 +235,7 @@ describe('InterestTablesPage (master list)', () => {
     renderWithProviders(<InterestTablesPage />)
     await screen.findByText('Alpha Dinner')
 
-    await userEvent.click(screen.getAllByText('MAX GUESTS')[0])
+    await userEvent.click(screen.getAllByText('Max guests')[0])
     await waitFor(() => expect(lastListUrl!.searchParams.get('sortBy')).toBe('maxGuests'))
     expect(lastListUrl!.searchParams.get('sortOrder')).toBe('asc')
   })
@@ -264,7 +264,7 @@ describe('InterestTablesPage (master list)', () => {
   it('shows the record range for the current page', async () => {
     mockList([baseRow()], 42)
     renderWithProviders(<InterestTablesPage />)
-    expect(await screen.findByText(/Showing 1–10 of 42 results/)).toBeInTheDocument()
+    expect(await screen.findByText(/1–10 of 42/)).toBeInTheDocument()
   })
 
   it('shows a zero range when the list is empty but filtered', async () => {

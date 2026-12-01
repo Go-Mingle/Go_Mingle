@@ -276,7 +276,7 @@ describe('InvitedTab — the per-row cancel cell', () => {
     // Scoped to the table: "Invited" is also the tab's own label.
     const table = await screen.findByRole('table')
     expect(within(table).getByText('Invited')).toBeInTheDocument()
-    expect(within(table).getByText('Table Booked')).toBeInTheDocument()
+    expect(within(table).getByText('Table booked')).toBeInTheDocument()
     expect(within(table).getByText('Cancelled')).toBeInTheDocument()
   })
 
@@ -373,7 +373,7 @@ describe('the detail page on mobile', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 
-  it('explains a Table Booked row on a mobile card too', async () => {
+  it('explains a Table booked row on a mobile card too', async () => {
     setMobile()
     renderDetail('it-1', 'invited')
 

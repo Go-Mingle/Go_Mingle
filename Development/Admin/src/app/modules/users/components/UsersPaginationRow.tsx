@@ -40,7 +40,7 @@ export function UsersPaginationRow({
           flexShrink: 0,
         }}
       >
-        Showing {startRecord}–{endRecord} of {total.toLocaleString()} results
+        {startRecord}–{endRecord} of {total.toLocaleString()}
       </span>
 
       <div style={{ flexShrink: 0, lineHeight: 0 }}>

@@ -23,7 +23,7 @@ import { PartnerInterestTableDetailPage } from '../components/PartnerInterestTab
  * Driven through the real hooks and MSW rather than a stubbed controller.
  *
  * The behaviours worth protecting on this page are all integration-shaped — the
- * Invited tab appearing only for an Invite Only table, the × obeying both
+ * Invited tab appearing only for an Invite only table, the × obeying both
  * `cancellable` and the ACTIVE gate, a Draft id rendering "not found" — and a stub
  * would let them pass while the wiring was wrong.
  */
@@ -128,7 +128,7 @@ describe('detail page — the header is read-only (BR-02)', () => {
 })
 
 describe('detail page — the Invited tab gate (BR-06)', () => {
-  it('shows the Invited tab for an Invite Only table', async () => {
+  it('shows the Invited tab for an Invite only table', async () => {
     await renderLoaded()
 
     expect(await screen.findByRole('tab', { name: 'Invited' })).toBeInTheDocument()
@@ -146,7 +146,7 @@ describe('detail page — the Invited tab gate (BR-06)', () => {
   it('always shows the other three tabs', async () => {
     await renderLoaded('it-open')
 
-    for (const name of ['Overview', 'Bookings', 'Menu Options']) {
+    for (const name of ['Overview', 'Bookings', 'Menu options']) {
       expect(await screen.findByRole('tab', { name })).toBeInTheDocument()
     }
   })
@@ -160,7 +160,7 @@ describe('detail page — Overview', () => {
     expect(screen.getByText('Terrace')).toBeInTheDocument()
     // 120 minutes as 2h, and seatsLeft straight from the server.
     expect(screen.getByText('2h')).toBeInTheDocument()
-    expect(screen.getByText('Seats Left')).toBeInTheDocument()
+    expect(screen.getByText('Seats left')).toBeInTheDocument()
   })
 
   it('renders the pre-formatted date verbatim', async () => {
@@ -323,7 +323,7 @@ describe('detail page — Invited (US-04)', () => {
     expect(screen.queryByLabelText(/cancel the invite for osama hashmi/i)).not.toBeInTheDocument()
   })
 
-  it('explains why a Table Booked row has no cancel action', async () => {
+  it('explains why a Table booked row has no cancel action', async () => {
     await renderLoaded('it-1', 'invited')
 
     // Without this the missing × just looks broken.
@@ -355,7 +355,7 @@ describe('detail page — Invited (US-04)', () => {
   })
 })
 
-describe('detail page — Menu Options', () => {
+describe('detail page — Menu options', () => {
   it('lists the assigned combos read-only', async () => {
     await renderLoaded('it-1', 'combos')
 

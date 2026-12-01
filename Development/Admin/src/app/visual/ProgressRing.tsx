@@ -37,7 +37,7 @@ export function ProgressRing({ value, max, size = 64, label, children }: Readonl
         />
       </svg>
       <span
-        className="absolute inset-0 flex items-center justify-center text-[13px] font-bold text-[var(--color-text)]"
+        className="absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-[var(--color-text)]"
         aria-hidden="true"
       >
         {children ?? `${Math.round(share * 100)}%`}

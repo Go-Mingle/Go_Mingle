@@ -103,7 +103,7 @@ export function SecurityPage() {
     <div className="mx-auto flex max-w-[880px] flex-col gap-5">
       {holder}
       <div>
-        <h1 className="m-0 text-[20px] font-bold text-[var(--color-text)] md:text-[26px]">
+        <h1 className="m-0 text-[20px] font-semibold text-[var(--color-text)] md:text-[26px]">
           {t('title')}
         </h1>
         <p className="m-0 mt-1 text-[14px] text-[var(--color-text-muted)]">{t('subtitle')}</p>

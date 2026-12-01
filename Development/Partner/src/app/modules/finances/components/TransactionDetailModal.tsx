@@ -21,7 +21,7 @@ interface TransactionDetailModalProps {
  * the row's two numbers would be wrong because loyalty is part of the total.
  *
  * Field order is fixed by BR-11: Booking ID, Restaurant, Mingler, Date, My Share,
- * GoMingle Share (teal), Loyalty Deduction, Total Amount (bold).
+ * GoMingle share (teal), Loyalty Deduction, Total Amount (bold).
  */
 export function TransactionDetailModal({
   open,

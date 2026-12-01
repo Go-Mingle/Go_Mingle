@@ -12,7 +12,7 @@ export function PageHeader({ title, subtitle, action, className }: PageHeaderPro
   return (
     <div className={clsx('flex items-start justify-between flex-wrap gap-3 mb-6', className)}>
       <div>
-        <h1 className="text-[20px] md:text-[26px] font-bold text-[var(--color-text)] leading-[1.2] mt-0 mb-0 font-[var(--font-display)]">
+        <h1 className="text-[20px] md:text-[26px] font-semibold text-[var(--color-text)] leading-[1.2] mt-0 mb-0 font-[var(--font-display)]">
           {title}
         </h1>
         {subtitle && (

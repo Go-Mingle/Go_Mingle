@@ -1,10 +1,10 @@
 {
-  "section": "ONBOARDING",
+  "section": "Onboarding",
   "title": "Approval queue",
   "subtitle": "Each application requires a category before approval. Welcome emails are sent automatically.",
   "tabs": {
-    "pending": "Pending Approval",
-    "rejected": "Rejected Requests"
+    "pending": "Pending approval",
+    "rejected": "Rejected requests"
   },
   "table": {
     "headers": {
@@ -15,7 +15,7 @@
       "city": "City",
       "submitted": "Submitted",
       "files": "Files",
-      "rejectedOn": "Rejected On",
+      "rejectedOn": "Rejected on",
       "reason": "Reason",
       "status": "Status"
     },
@@ -44,7 +44,7 @@
     "cancel": "Cancel"
   },
   "rejectionNotice": {
-    "title": "Application Rejected",
+    "title": "Application rejected",
     "reasonLabel": "Reason"
   },
   "documents": {
@@ -63,8 +63,8 @@
     "owner": "Owner",
     "city": "City",
     "submitted": "Submitted",
-    "rejectedOn": "Rejected On",
-    "rejectionReason": "Rejection Reason",
+    "rejectedOn": "Rejected on",
+    "rejectionReason": "Rejection reason",
     "pending": "Pending",
     "approved": "Approved",
     "rejected": "Rejected"
@@ -89,7 +89,7 @@
     "seatsCount": "{{count}} seats",
     "notFoundTitle": "Application not found",
     "notFoundDesc": "This application could not be found. It may have been removed or already actioned.",
-    "declinedTitle": "Application Declined",
+    "declinedTitle": "Application declined",
     "declinedOn": "Declined on {{date}}",
     "rejectedBy": "by {{name}}",
     "rejectionHistory": "Rejection history",
@@ -103,38 +103,38 @@
       "overview": "Overview",
       "menu": "Menu",
       "documents": "Documents",
-      "media": "Photos & Videos",
-      "contacts": "Contact Details"
+      "media": "Photos & videos",
+      "contacts": "Contact details"
     },
     "sections": {
-      "applicationDetails": "Application Details",
-      "businessLegal": "Business & Legal",
-      "contactInfo": "Contact Information",
-      "restaurantDetails": "Restaurant Details",
-      "locationAddress": "Location & Address"
+      "applicationDetails": "Application details",
+      "businessLegal": "Business & legal",
+      "contactInfo": "Contact information",
+      "restaurantDetails": "Restaurant details",
+      "locationAddress": "Location & address"
     },
     "fields": {
-      "cuisineType": "Cuisine Type",
+      "cuisineType": "Cuisine type",
       "city": "City",
       "address": "Address",
       "tradeLicenceNo": "Trade Licence No.",
-      "licenceExpiry": "Licence Expiry",
+      "licenceExpiry": "Licence expiry",
       "businessRegNo": "Business Reg. No.",
       "ownerContact": "Owner / Contact",
-      "emailAddress": "Email Address",
-      "phoneNumber": "Phone Number",
+      "emailAddress": "Email address",
+      "phoneNumber": "Phone number",
       "category": "Category",
       "seatingCapacity": "Seating capacity",
       "averageBill": "Average bill",
       "operatingHours": "Operating hours",
       "website": "Website",
-      "mingleFriendly": "Mingle Friendly",
+      "mingleFriendly": "Mingle friendly",
       "fullAddress": "Full address",
       "areaDistrict": "Area / District"
     }
   },
   "approve": {
-    "modalTitle": "Approve Application",
+    "modalTitle": "Approve application",
     "modalSubtitle": "Assign a category to approve this application.",
     "selectCategoryLabel": "Select category",
     "selectCategoryPlaceholderShort": "— Select a category —",
@@ -144,16 +144,16 @@
     "noCategoriesGuard": "No active categories exist. Create a category first before approving.",
     "noCategories": "No active categories exist. Please create a category before approving.",
     "invalidCategory": "The selected category is invalid. Please choose another.",
-    "confirmApproval": "Approve Application",
-    "title": "Approve Application",
+    "confirmApproval": "Approve application",
+    "title": "Approve application",
     "cancel": "Cancel"
   },
   "decline": {
-    "title": "Decline Application",
+    "title": "Decline application",
     "subtitle": "Provide a reason for declining this application.",
     "reasonLabel": "Reason for declining *",
     "placeholder": "Explain why this application is being declined. The applicant will receive this message via email.",
-    "confirmDecline": "Decline Application",
+    "confirmDecline": "Decline application",
     "cancel": "Cancel"
   },
   "bulk": {

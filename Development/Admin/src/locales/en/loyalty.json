@@ -1,5 +1,5 @@
 {
-  "section": "LOYALTY",
+  "section": "Loyalty",
   "title": "Loyalty configuration",
   "subtitle": "Set how minglers earn and redeem points. Each rate has its own save button.",
   "rangeHint": "Enter a whole number from 1 to {{max}}.",

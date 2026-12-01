@@ -17,7 +17,7 @@ export const userStatusColours: Record<string, { bg: string }> = {
 
 /** Small caps label inside a filter dropdown. */
 export const FILTER_LABEL_CLASS =
-  'mb-2 block font-(--font-ui) text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+  'mb-2 block font-(--font-ui) text-xs font-medium text-[var(--color-text-muted)]'
 
 /**
  * Every column affordance below is wrapped in a *named* span.

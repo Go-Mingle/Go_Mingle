@@ -10,7 +10,7 @@ import type { EatingPreference, InviteStatus, ProminglerKind } from './types'
  * are rendered exactly as received.
  *
  * This is deliberately not a `dayjs` pass-through. The rest of the portal writes
- * `dayjs(value).format('DD-MM-YYYY')`, which assumes an ISO input: given
+ * `dayjs(value).format('D MMM YYYY')`, which assumes an ISO input: given
  * `"28-04-2026"` it produces **`Invalid Date`**, because dayjs reads the leading
  * `28` as a month. Reparsing would also risk a timezone shift moving a booking to
  * the wrong day. Same convention as `financesFormat.formatLedgerDate`.
@@ -79,20 +79,16 @@ export function prominglerBadge(kind: ProminglerKind | null | undefined): {
  * Availability mode as a readable label.
  *
  * The wire value is an admin-owned enum whose members are not pinned by the spec,
- * so anything unrecognised is title-cased rather than dropped — showing
- * `Available Now` for a value we know and `Some New Mode` for one we do not beats
+ * so anything unrecognised is sentence-cased rather than dropped — showing
+ * `Available now` for a value we know and `Some new mode` for one we do not beats
  * showing an em dash for a mode that exists.
  */
 export function displayAvailabilityMode(mode: string | null | undefined): string {
   const raw = mode?.trim()
   if (!raw) return EM_DASH
 
-  return raw
-    .toLowerCase()
-    .split(/[\s_]+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
+  const words = raw.toLowerCase().split(/[\s_]+/).filter(Boolean).join(' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 const INVITE_STATUS_VARIANTS: Record<InviteStatus, StatusVariant> = {

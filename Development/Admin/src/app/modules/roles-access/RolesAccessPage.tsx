@@ -23,8 +23,7 @@ import { getApiErrorMessage } from '../../../shared/utils/apiError'
 
 // ── card class constants ──────────────────────────────────────
 const CARD_CLS = 'bg-[var(--color-card)] rounded-xl p-4 flex flex-col gap-3'
-const LABEL_CLS =
-  'text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-subtle)] font-(--font-ui) mb-[3px]'
+const LABEL_CLS = 'text-xs font-medium text-[var(--color-text-subtle)] font-(--font-ui) mb-[3px]'
 const ACTION_BTN_CLS =
   'flex-1 h-[34px] px-[14px] rounded-xl text-xs font-semibold font-(--font-ui) inline-flex items-center justify-center gap-[6px] cursor-pointer'
 
@@ -265,7 +264,7 @@ export function RolesAccessPage() {
       {/* Page header */}
       <div className="flex items-center justify-between mb-6 gap-3">
         <h1
-          className={`m-0 font-bold text-[var(--color-text)] font-(--font-ui) leading-tight ${isMobile ? 'text-xl' : 'text-[26px]'}`}
+          className={`m-0 font-semibold text-[var(--color-text)] font-(--font-ui) leading-tight ${isMobile ? 'text-xl' : 'text-[26px]'}`}
         >
           {t('title')}
         </h1>
@@ -346,7 +345,9 @@ export function RolesAccessPage() {
           onCancel={() => setDeleteTarget(null)}
           footer={null}
           closable
-          title={<span className="text-lg font-bold font-(--font-ui)">{t('delete.title')}</span>}
+          title={
+            <span className="text-lg font-semibold font-(--font-ui)">{t('delete.title')}</span>
+          }
           width={420}
           destroyOnClose
           centered

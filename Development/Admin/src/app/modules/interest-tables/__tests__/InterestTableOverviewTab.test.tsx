@@ -42,7 +42,7 @@ describe('InterestTableOverviewTab — date fields', () => {
     renderWithProviders(
       <InterestTableOverviewTab table={makeTable({ created: '2026-07-01T10:00:00' })} />,
     )
-    expect(screen.getByText('01 Jul 2026')).toBeInTheDocument()
+    expect(screen.getByText('1 Jul 2026')).toBeInTheDocument()
   })
 
   it('renders a dash instead of "Invalid Date" for a missing created timestamp', () => {

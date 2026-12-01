@@ -138,28 +138,28 @@ describe('OverviewTab — submit-gate markers', () => {
   it('marks only the cards that own a reported gap', () => {
     renderTab(new Set<OverviewCard>(['details', 'owner']))
 
-    expect(within(cardFor('Restaurant Details')).getByText(/needs attention/i)).toBeInTheDocument()
-    expect(within(cardFor('Owner Details')).getByText(/needs attention/i)).toBeInTheDocument()
-    expect(within(cardFor('Location & Address')).queryByText(/needs attention/i)).toBeNull()
+    expect(within(cardFor('Restaurant details')).getByText(/needs attention/i)).toBeInTheDocument()
+    expect(within(cardFor('Owner details')).getByText(/needs attention/i)).toBeInTheDocument()
+    expect(within(cardFor('Location & address')).queryByText(/needs attention/i)).toBeNull()
     // Rules holds no mandatory-for-submission field, so it can never be marked.
     expect(within(cardFor('Rules')).queryByText(/needs attention/i)).toBeNull()
   })
 
   it('marks the location card for a missing map position', () => {
     renderTab(new Set<OverviewCard>(['location']))
-    expect(within(cardFor('Location & Address')).getByText(/needs attention/i)).toBeInTheDocument()
+    expect(within(cardFor('Location & address')).getByText(/needs attention/i)).toBeInTheDocument()
   })
 
   it('gives the marked card the warning border', () => {
     renderTab(new Set<OverviewCard>(['details']))
-    expect(cardFor('Restaurant Details').className).toContain('--color-warning-border')
+    expect(cardFor('Restaurant details').className).toContain('--color-warning-border')
     expect(cardFor('Rules').className).not.toContain('--color-warning-border')
   })
 
   /** The marker is an annotation, not a replacement — the card still works. */
   it('leaves the marked card otherwise intact', () => {
     renderTab(new Set<OverviewCard>(['details']))
-    const card = cardFor('Restaurant Details')
+    const card = cardFor('Restaurant details')
 
     expect(within(card).getByText(/no restaurant details yet/i)).toBeInTheDocument()
     expect(within(card).getByRole('button', { name: /add details/i })).toBeInTheDocument()
@@ -224,19 +224,19 @@ describe('OverviewTab — field presentation', () => {
     for (const label of [
       'Description',
       'Commission',
-      'Cuisine Type',
-      'Full Address',
+      'Cuisine type',
+      'Full address',
       'Area / District',
       'City',
-      'Restaurant Phone',
-      'Restaurant Email',
+      'Restaurant phone',
+      'Restaurant email',
       'Website',
-      'Owner Name',
-      'Owner Email',
-      'Owner Phone',
-      'House Rules',
-      'Dress Code',
-      'Alcohol Served',
+      'Owner name',
+      'Owner email',
+      'Owner phone',
+      'House rules',
+      'Dress code',
+      'Alcohol served',
     ]) {
       expect(fieldRow(label).querySelector('svg')).toBeTruthy()
     }
@@ -329,8 +329,8 @@ describe('OverviewTab — field presentation', () => {
   it('groups the stored E.164 phones for display', () => {
     renderPopulated()
 
-    expect(within(fieldRow('Restaurant Phone')).getByText('+92 300 123 4567')).toBeInTheDocument()
-    expect(within(fieldRow('Owner Phone')).getByText('+92 300 987 6543')).toBeInTheDocument()
+    expect(within(fieldRow('Restaurant phone')).getByText('+92 300 123 4567')).toBeInTheDocument()
+    expect(within(fieldRow('Owner phone')).getByText('+92 300 987 6543')).toBeInTheDocument()
   })
 
   it('shows the commission as a percentage once assigned', () => {
@@ -350,7 +350,7 @@ describe('OverviewTab — field presentation', () => {
 
   /**
    * Removed by product decision, against BR-05 ("Category and Commission …
-   * both display on the Overview Restaurant Details area"), BR-06 and AC-04.1.
+   * both display on the Overview Restaurant details area"), BR-06 and AC-04.1.
    * Pinned so it cannot drift back in unnoticed.
    */
   it('does not show Category at all', () => {
@@ -360,7 +360,7 @@ describe('OverviewTab — field presentation', () => {
 
   it('tags alcohol yes/no rather than printing bare text', () => {
     renderPopulated()
-    expect(within(fieldRow('Alcohol Served')).getByText('Yes')).toBeInTheDocument()
+    expect(within(fieldRow('Alcohol served')).getByText('Yes')).toBeInTheDocument()
   })
 
   it('tags alcohol as No when the partner said so', () => {
@@ -369,7 +369,7 @@ describe('OverviewTab — field presentation', () => {
       rules: { ...POPULATED.rules, servesAlcohol: false },
     } as PartnerRestaurantProfile)
 
-    expect(within(fieldRow('Alcohol Served')).getByText('No')).toBeInTheDocument()
+    expect(within(fieldRow('Alcohol served')).getByText('No')).toBeInTheDocument()
   })
 
   it('preserves the line breaks a partner typed into the description', () => {
@@ -392,10 +392,10 @@ describe('OverviewTab — field presentation', () => {
     } as PartnerRestaurantProfile)
 
     expect(within(fieldRow('Description')).getByLabelText('Not provided')).toBeInTheDocument()
-    expect(within(fieldRow('Cuisine Type')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Cuisine type')).getByLabelText('Not provided')).toBeInTheDocument()
     expect(within(fieldRow('City')).getByLabelText('Not provided')).toBeInTheDocument()
-    expect(within(fieldRow('Owner Name')).getByLabelText('Not provided')).toBeInTheDocument()
-    expect(within(fieldRow('Alcohol Served')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Owner name')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Alcohol served')).getByLabelText('Not provided')).toBeInTheDocument()
     expect(screen.queryByText('Not provided')).not.toBeInTheDocument()
   })
 
@@ -406,7 +406,7 @@ describe('OverviewTab — field presentation', () => {
     } as PartnerRestaurantProfile)
 
     expect(screen.queryByRole('link', { name: /view on map/i })).not.toBeInTheDocument()
-    expect(within(fieldRow('Full Address')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Full address')).getByLabelText('Not provided')).toBeInTheDocument()
   })
 
   it('dashes an absent email and website rather than linking them', () => {
@@ -417,9 +417,9 @@ describe('OverviewTab — field presentation', () => {
     } as PartnerRestaurantProfile)
 
     expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
-    expect(within(fieldRow('Restaurant Email')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Restaurant email')).getByLabelText('Not provided')).toBeInTheDocument()
     expect(within(fieldRow('Website')).getByLabelText('Not provided')).toBeInTheDocument()
-    expect(within(fieldRow('Owner Email')).getByLabelText('Not provided')).toBeInTheDocument()
+    expect(within(fieldRow('Owner email')).getByLabelText('Not provided')).toBeInTheDocument()
   })
 
   it('offers the edit pencil per filled card, and only while editable', () => {
@@ -440,7 +440,7 @@ describe('OverviewTab — field presentation', () => {
     const cards = cardsStub(true)
     renderWithProviders(<OverviewTab profile={POPULATED} cards={cards} />)
 
-    fireEvent.click(within(cardFor('Owner Details')).getByRole('button', { name: /^edit /i }))
+    fireEvent.click(within(cardFor('Owner details')).getByRole('button', { name: /^edit /i }))
 
     expect(cards.openCardModal).toHaveBeenCalledWith('owner')
   })

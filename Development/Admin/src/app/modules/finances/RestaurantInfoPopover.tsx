@@ -10,7 +10,7 @@ export interface RestaurantInfo {
 
 export const RestaurantInfoPopover: React.FC<{ info: RestaurantInfo }> = ({ info }) => (
   <div className="py-1 min-w-60">
-    <div className="text-[15px] font-bold text-(--color-text) pb-3 mb-3 border-b border-(--color-divider)">
+    <div className="text-[15px] font-semibold text-(--color-text) pb-3 mb-3 border-b border-(--color-divider)">
       {info.name}
     </div>
     <div

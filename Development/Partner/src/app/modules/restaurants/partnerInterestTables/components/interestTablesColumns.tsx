@@ -128,7 +128,7 @@ export function buildInterestTablesColumns({
 function TableThumb({ name, imageUrl }: { name: string; imageUrl: string | null }) {
   if (!imageUrl) {
     return (
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-accent-light)] text-[12px] font-bold text-[var(--color-accent)]">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-accent-light)] text-[12px] font-semibold text-[var(--color-accent)]">
         {name.trim().charAt(0).toUpperCase() || '?'}
       </span>
     )

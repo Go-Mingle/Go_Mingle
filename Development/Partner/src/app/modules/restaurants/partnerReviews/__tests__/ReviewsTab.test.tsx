@@ -179,7 +179,7 @@ describe('ReviewsTab — states', () => {
 
   it('drops the pager when nothing matches', () => {
     renderTab({ items: [], total: 0, hasFilters: true, ratingFilter: [1] })
-    expect(screen.queryByText(/of 0 results/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/of 0/i)).not.toBeInTheDocument()
   })
 
   /** The card list has no header, but the search box and sort control above it do the job. */
@@ -207,7 +207,7 @@ describe('ReviewsTab — states', () => {
     renderTab({ ratingFilter: [5], total: 3, hasFilters: true })
 
     expect(screen.getByText('8 reviews')).toBeInTheDocument()
-    expect(screen.getByText(/of 3 results/i)).toBeInTheDocument()
+    expect(screen.getByText(/of 3/i)).toBeInTheDocument()
   })
 })
 
@@ -654,7 +654,7 @@ describe('ReviewsTab — the details modal', () => {
         mingler: { minglerId: 'm-5', name: 'Yasmeen Iqbal' },
         interestTable: { name: 'Brunch Club', topic: 'Brunch' },
         rating: 4,
-        date: '08 Apr 2026',
+        date: '8 Apr 2026',
         text: null,
         photos: [],
         bookingId: 'b-5',

@@ -93,7 +93,7 @@ function SummaryCards({ summary }: { summary: EscrowSummary }) {
             <div className="text-[12px] font-semibold text-(--color-text-secondary)">
               {t(`escrow.summary.${key}`)}
             </div>
-            <div className="text-[20px] font-bold text-(--color-text) leading-tight mt-1 tabular-nums whitespace-nowrap">
+            <div className="text-[20px] font-semibold text-(--color-text) leading-tight mt-1 tabular-nums whitespace-nowrap">
               {amount(value)}
             </div>
             <div className="text-[12px] text-(--color-text-muted) mt-1">{hint}</div>
@@ -314,7 +314,7 @@ export function EscrowPage() {
         <ArrowLeft size={14} /> {t('escrow.back')}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="m-0 text-[26px] font-bold text-(--color-text) [font-family:var(--font-ui)] leading-tight">
+        <h1 className="m-0 text-[26px] font-semibold text-(--color-text) [font-family:var(--font-ui)] leading-tight">
           {t('escrow.title')}
         </h1>
         <AppButton variant="primary" onClick={() => setTestOpen(true)} disabled={!data}>

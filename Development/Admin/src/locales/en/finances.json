@@ -1,9 +1,9 @@
 {
-  "section": "FINANCES",
+  "section": "Finances",
   "title": "Finances",
   "subtitle": "What GoMingle has earned. Mingler payments are held in Safepay escrow and released to restaurants after each event.",
   "summary": {
-    "overallRevenue": "Overall Revenue",
+    "overallRevenue": "Overall revenue",
     "payments": "{{count}} payments",
     "commissionsLabel": "Commissions",
     "ofRevenue": "{{pct}}% of revenue",
@@ -12,23 +12,23 @@
   },
   "table": {
     "headers": {
-      "bookingId": "BOOKING ID",
-      "restaurant": "RESTAURANT",
-      "mingler": "MINGLER",
-      "interestTable": "INTEREST TABLE",
-      "combo": "COMBO",
-      "date": "DATE",
-      "type": "TYPE",
-      "totalAmount": "TOTAL AMOUNT",
-      "partnerShare": "PARTNER'S SHARE",
-      "gomingleShare": "GOMINGLE SHARE",
-      "loyaltyUsed": "LOYALTY POINTS USED",
+      "bookingId": "Booking ID",
+      "restaurant": "Restaurant",
+      "mingler": "Mingler",
+      "interestTable": "Interest table",
+      "combo": "Combo",
+      "date": "Date",
+      "type": "Type",
+      "totalAmount": "Total amount",
+      "partnerShare": "Partner's share",
+      "gomingleShare": "GoMingle share",
+      "loyaltyUsed": "Loyalty points used",
       "vat": "VAT",
       "tip": "TIP"
     }
   },
   "types": {
-    "bookingCommission": "Booking Commission",
+    "bookingCommission": "Booking commission",
     "penalty": "Penalty"
   },
   "detail": {
@@ -36,29 +36,29 @@
     "bookingId": "Booking ID",
     "restaurant": "Restaurant",
     "mingler": "Mingler",
-    "interestTable": "Interest Table",
+    "interestTable": "Interest table",
     "date": "Date",
     "type": "Type",
-    "totalAmount": "Total Amount",
+    "totalAmount": "Total amount",
     "partnerShare": "Partner's Share",
-    "gomingleShare": "GoMingle Share",
-    "loyaltyUsed": "Loyalty Points Used",
+    "gomingleShare": "GoMingle share",
+    "loyaltyUsed": "Loyalty points used",
     "close": "Close",
     "vat": "VAT 5%",
     "tip": "Tip",
-    "loyaltyDeduction": "Loyalty Deduction",
-    "loyaltyRedeemed": "Loyalty Redeemed"
+    "loyaltyDeduction": "Loyalty deduction",
+    "loyaltyRedeemed": "Loyalty redeemed"
   },
   "periods": {
     "today": "Today",
-    "thisWeek": "This Week",
-    "thisMonth": "This Month",
-    "allTime": "All Time",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "allTime": "All time",
     "lastYear": "Last 1 Year",
     "last6Months": "Last 6 Months"
   },
   "popover": {
-    "restaurantInfo": "Restaurant Info",
+    "restaurantInfo": "Restaurant info",
     "category": "Category",
     "city": "City",
     "joined": "Joined",
@@ -76,11 +76,11 @@
   "card": {
     "bookingId": "Booking ID",
     "date": "Date",
-    "totalAmount": "Total Amount",
+    "totalAmount": "Total amount",
     "viewDetails": "View details"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results"
+    "showing": "{{start}}–{{end}} of {{total}}"
   },
   "emptyState": {
     "title": "All caught up",
@@ -102,16 +102,16 @@
   },
   "tabs": {
     "bookings": "Bookings",
-    "interestTables": "Interest Tables"
+    "interestTables": "Interest tables"
   },
   "breakdown": {
-    "interestTable": "INTEREST TABLE",
-    "bookings": "BOOKINGS",
-    "partnerShare": "PARTNER'S SHARE",
-    "gomingleShare": "GOMINGLE SHARE",
+    "interestTable": "Interest table",
+    "bookings": "Bookings",
+    "partnerShare": "Partner's share",
+    "gomingleShare": "GoMingle share",
     "vat": "VAT",
     "tip": "TIP",
-    "total": "TOTAL",
+    "total": "Total",
     "bookingsCount": "{{count}} bookings",
     "detailTitle": "Interest table financials",
     "interestTableLabel": "Interest table",
@@ -120,7 +120,7 @@
   "escrowButton": "Escrow & payouts",
   "escrow": {
     "title": "Escrow & payouts",
-    "back": "Back to Finances",
+    "back": "Back to finances",
     "summary": {
       "authorized": "Held on cards",
       "inEscrow": "In escrow",
@@ -144,13 +144,13 @@
       "VOIDED": "Voided"
     },
     "col": {
-      "booking": "BOOKING",
-      "restaurant": "RESTAURANT",
-      "mingler": "MINGLER",
-      "amount": "AMOUNT",
-      "status": "STATUS",
-      "payout": "PAYOUT",
-      "actions": "ACTIONS"
+      "booking": "Booking",
+      "restaurant": "Restaurant",
+      "mingler": "Mingler",
+      "amount": "Amount",
+      "status": "Status",
+      "payout": "Payout",
+      "actions": "Actions"
     },
     "guests_one": "{{count}} guest",
     "guests_other": "{{count}} guests",

@@ -39,7 +39,7 @@ interface Props {
   onSubmit: () => void
 }
 
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 const VALUE = 'font-(--font-ui) text-sm font-medium text-[var(--color-text-secondary)]'
 
 /**

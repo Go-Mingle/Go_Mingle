@@ -2,8 +2,7 @@ import { Form, Grid, Input } from 'antd'
 import { Envelope as Mail, Lock, WarningCircle } from '@phosphor-icons/react'
 import { emailValidatorRule } from '../../../../shared/utils/email'
 
-const labelClass =
-  'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const labelClass = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface LoginStepProps {
   loading: boolean
@@ -31,7 +30,7 @@ export function LoginStep({
 
   return (
     <>
-      <h1 className="text-[24px] font-bold text-[var(--color-text)] mb-1 font-[var(--font-display)]">
+      <h1 className="text-[24px] font-semibold text-[var(--color-text)] mb-1 font-[var(--font-display)]">
         {t('welcomeBack')}
       </h1>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-6">{t('portalSubtitle')}</p>

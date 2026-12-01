@@ -37,7 +37,7 @@ export function PendingCardList({ data, onApprove, onReject, onView }: PendingCa
           <Flex align="flex-start" gap={12}>
             <div
               style={{ background: getAvatarColor(app.name) }}
-              className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-white text-[13px] font-bold [font-family:var(--font-ui)]"
+              className="w-10 h-10 rounded-xl shrink-0 flex items-center justify-center text-white text-[13px] font-semibold [font-family:var(--font-ui)]"
             >
               {getInitials(app.name)}
             </div>

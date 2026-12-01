@@ -333,14 +333,14 @@ describe('UsersPage — desktop pagination handlers', () => {
     renderWithProviders(<UsersPage />)
     await screen.findByText('User0')
     const user = userEvent.setup()
-    // Initially 10 per page → "Showing 1–10 of 30 results".
-    expect(screen.getByText(/showing 1–10 of 30 results/i)).toBeInTheDocument()
+    // Initially 10 per page → "1–10 of 30 results".
+    expect(screen.getByText(/1–10 of 30/i)).toBeInTheDocument()
     const combos = screen.getAllByRole('combobox')
     await user.click(combos[combos.length - 1])
     const fiftyOpt = await screen.findAllByText('50 / page')
     await user.click(fiftyOpt[fiftyOpt.length - 1])
-    // onPageSizeChange(50) widens the window → "Showing 1–30 of 30 results".
-    expect(await screen.findByText(/showing 1–30 of 30 results/i)).toBeInTheDocument()
+    // onPageSizeChange(50) widens the window → "1–30 of 30 results".
+    expect(await screen.findByText(/1–30 of 30/i)).toBeInTheDocument()
   })
 })
 

@@ -24,7 +24,7 @@ export function InterestsPageHeader({ onNew }: InterestsPageHeaderProps) {
         style={{
           margin: 0,
           fontSize: isMobile ? 20 : 26,
-          fontWeight: 700,
+          fontWeight: 600,
           color: 'var(--color-text)',
           fontFamily: 'var(--font-ui)',
           lineHeight: 1.2,

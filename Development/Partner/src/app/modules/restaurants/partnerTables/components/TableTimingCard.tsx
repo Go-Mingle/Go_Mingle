@@ -41,7 +41,7 @@ export function TableTimingCard({ table, editable, onEdit, onDelete, onToggleVis
 
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <h3 className="text-sm md:text-base font-bold text-[var(--color-text)] m-0 truncate">
+          <h3 className="text-sm md:text-base font-semibold text-[var(--color-text)] m-0 truncate">
             {table.name}
           </h3>
         </div>
@@ -55,7 +55,7 @@ export function TableTimingCard({ table, editable, onEdit, onDelete, onToggleVis
         )}
       </div>
 
-      <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)] mb-3">
+      <div className="text-xs font-medium text-[var(--color-text-muted)] mb-3">
         {t('restaurants:partnerTables.timingsLabel')}
       </div>
 
@@ -154,7 +154,7 @@ function TableTimingDays({ availability }: { availability: PartnerTable['availab
         return (
           <div key={day} className="flex items-start gap-3 min-h-[28px]">
             <span
-              className={`w-11 shrink-0 pt-[5px] text-xs font-semibold uppercase tracking-[0.04em] font-(--font-ui) ${
+              className={`w-11 shrink-0 pt-[5px] text-xs font-medium font-(--font-ui) ${
                 isOpen ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-subtle)]'
               }`}
             >

@@ -81,7 +81,7 @@ const dateRow: InterestTable[] = [
 describe('InterestTablesTable (desktop)', () => {
   it('maps the created field into the "DD-MM-YYYY · h:mm A" Date & Time format', () => {
     renderWithProviders(<InterestTablesTable pagedData={dateRow} onView={vi.fn()} />)
-    expect(screen.getByText('16-07-2026 · 3:44 PM')).toBeInTheDocument()
+    expect(screen.getByText('16 Jul 2026, 3:44 PM')).toBeInTheDocument()
     // No "Invalid Date" leaks through for a non-ISO created value.
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
   })
@@ -320,7 +320,7 @@ describe('InterestTablesTable (mobile)', () => {
   it('maps the created field into the formatted Date & Time in mobile cards', () => {
     setMobile(true)
     renderWithProviders(<InterestTablesTable pagedData={dateRow} onView={vi.fn()} />)
-    expect(screen.getByText('16-07-2026 · 3:44 PM')).toBeInTheDocument()
+    expect(screen.getByText('16 Jul 2026, 3:44 PM')).toBeInTheDocument()
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
     setMobile(false)
   })

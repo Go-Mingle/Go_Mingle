@@ -15,7 +15,7 @@ export function EmailPreview({ email, loading, error }: Readonly<EmailPreviewPro
     <div className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-xl border border-(--color-border) bg-(--color-page)">
       <div className="flex items-center justify-between gap-2 border-b border-(--color-border) bg-(--color-card) px-4 py-3">
         <div className="min-w-0">
-          <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-(--color-text-subtle)">
+          <p className="m-0 text-xs font-medium text-(--color-text-subtle)">
             {t('editor.preview')}
           </p>
           <p className="m-0 mt-0.5 truncate text-[13px] text-(--color-text)">

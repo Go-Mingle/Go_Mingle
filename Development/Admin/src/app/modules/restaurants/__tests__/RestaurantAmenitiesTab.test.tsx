@@ -16,7 +16,7 @@ describe('RestaurantAmenitiesTab', () => {
       { id: 'a2', name: 'Wi-Fi free', iconUrl: 'WifiHigh' },
     ]
     renderWithProviders(<RestaurantAmenitiesTab amenities={amenities} />)
-    expect(screen.getByText('Assigned Amenities')).toBeInTheDocument()
+    expect(screen.getByText('Assigned amenities')).toBeInTheDocument()
     expect(screen.getByText('Outdoor terrace')).toBeInTheDocument()
     expect(screen.getByText('Wi-Fi free')).toBeInTheDocument()
   })

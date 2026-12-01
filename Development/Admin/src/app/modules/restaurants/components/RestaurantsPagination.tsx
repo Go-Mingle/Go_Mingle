@@ -39,7 +39,7 @@ export function RestaurantsPagination({
           flexShrink: 0,
         }}
       >
-        Showing {startRecord}–{endRecord} of {total.toLocaleString()} results
+        {startRecord}–{endRecord} of {total.toLocaleString()}
       </span>
 
       <span style={{ flexShrink: 0, lineHeight: 0 }}>

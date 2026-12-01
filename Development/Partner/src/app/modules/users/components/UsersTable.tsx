@@ -135,7 +135,7 @@ function buildUserColumns(
       // Blank for a user who has never logged in (BR-13).
       render: (v?: string) => (
         <span className="font-(--font-ui) text-[14px] font-medium text-[var(--color-text-secondary)]">
-          {v ? dayjs(v).format('DD-MM-YYYY') : '—'}
+          {v ? dayjs(v).format('D MMM YYYY') : '—'}
         </span>
       ),
     },

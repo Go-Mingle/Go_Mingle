@@ -17,8 +17,7 @@ export const S_COLORS = [
 export const S_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong']
 
 // Canonical form-field label (was a shared CSSProperties object). Tailwind-only.
-export const labelClass =
-  'block mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+export const labelClass = 'block mb-1.5 text-xs font-medium text-[var(--color-text-muted)]'
 
 /** "Hira Mansoor" -> "HM". Used by the topbar avatar. */
 export function initialsOf(fullName: string): string {

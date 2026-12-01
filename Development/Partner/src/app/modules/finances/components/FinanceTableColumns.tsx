@@ -110,8 +110,7 @@ export function buildFinanceColumns(
       // Marks the funnel active while a custom range is applied, whichever
       // control set it — the period select and this calendar are one filter.
       filteredValue: active.range ? [active.range.from] : null,
-      // Rendered as received: YYYY-MM-DD in Asia/Karachi, not the portal's usual
-      // DD-MM-YYYY, so it never goes through a shared date helper (BR-09).
+      // YYYY-MM-DD in Asia/Karachi, rewritten as text without a Date (BR-09).
       render: (value: string) => plainCell(formatLedgerDate(value)),
     },
     {

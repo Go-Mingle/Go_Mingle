@@ -4,7 +4,7 @@ import { MapPin, Warning } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { parseMapLink } from '../mapLink'
 
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface MapLinkInputProps {
   latitude: string

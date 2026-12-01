@@ -31,9 +31,9 @@
   background-color: var(--color-table-head) !important;
   color: var(--color-text-muted) !important;
   font-size: var(--table-header-font-size) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.07em !important;
-  text-transform: uppercase !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
   border-bottom: 1px solid var(--color-border) !important;
   padding: 10px var(--table-cell-padding-h) !important;
   font-family: var(--font-ui) !important;
@@ -325,7 +325,7 @@
 }
 .ant-modal .ant-modal-title {
   font-size: 18px !important;
-  font-weight: 700 !important;
+  font-weight: 600 !important;
   color: var(--color-text) !important;
   font-family: var(--font-ui) !important;
 }
@@ -497,10 +497,10 @@
 .restaurant-contacts-table .ant-table-wrapper .ant-table .ant-table-thead > tr > th {
   background: var(--color-table-head-alt) !important;
   color: var(--color-text-muted) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
   padding: 14px 16px !important;
   border-bottom: 1px solid var(--color-border) !important;
   white-space: nowrap;
@@ -544,10 +544,10 @@
 .app-contacts-table .ant-table-thead > tr > th {
   background: var(--color-table-head-alt) !important;
   color: var(--color-text-muted) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.06em !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
   border-bottom: 1px solid var(--color-border) !important;
   white-space: nowrap;
 }
@@ -955,13 +955,13 @@ tr.ant-table-measure-row {
   display: none !important;
   content: '' !important;
 }
-/* Labels: all-caps, matching the login screen (EMAIL / PASSWORD) */
+/* Labels: sentence case, matching the login screen (Email / Password) */
 .app-form .ant-form-item-label > label {
   height: auto !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.08em !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
   color: var(--color-text-muted) !important;
 }
 /* Single-line inputs + affix wrappers → 40px, 8px radius (textarea excluded) */
@@ -1081,4 +1081,20 @@ a:focus-visible,
    on the dark card, so lift it in dark mode. */
 :root[data-theme='dark'] .ant-empty-image svg {
   filter: brightness(1.9) saturate(0.8);
+}
+
+/* Column tools stay out of the way: the search and filter icons appear when the
+   header is hovered or focused, or when a filter is active; idle sort arrows are
+   dimmed so the header row reads as labels first. */
+.ant-table-thead > tr > th .ant-table-filter-trigger:not(.active) {
+  opacity: 0;
+  transition: opacity 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+.ant-table-thead > tr > th:hover .ant-table-filter-trigger,
+.ant-table-thead > tr > th:focus-within .ant-table-filter-trigger,
+.ant-table-thead > tr > th .ant-table-filter-trigger.active {
+  opacity: 1;
+}
+.ant-table-thead > tr > th .ant-table-column-sorter:not(:has(.active)) {
+  opacity: 0.5;
 }

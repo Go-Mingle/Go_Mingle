@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AppButton } from '../../../atoms/AppButton'
 import { BEARER_TOKEN_MAX_LENGTH, ENDPOINT_URL_MAX_LENGTH } from '../constants'
 
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 const MONO = 'font-[ui-monospace,SFMono-Regular,Menlo,monospace]'
 // Read-only method/scheme word shown before the field value; matches the field
 // font (13.5px mono, weight 500) in the muted colour so it reads as one control.

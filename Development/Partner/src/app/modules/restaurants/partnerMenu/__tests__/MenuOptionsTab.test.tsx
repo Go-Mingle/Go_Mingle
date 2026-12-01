@@ -137,7 +137,7 @@ describe('MenuOptionsTab — states', () => {
 
   it('renders the PDF section alongside the grid', () => {
     renderTab()
-    expect(screen.getByText('Restaurant Menu')).toBeInTheDocument()
+    expect(screen.getByText('Restaurant menu')).toBeInTheDocument()
   })
 })
 
@@ -449,7 +449,7 @@ describe('MenuOptionsTab — the form modal', () => {
     })
     const user = userEvent.setup()
 
-    await user.click(screen.getByRole('button', { name: 'Add Section' }))
+    await user.click(screen.getByRole('button', { name: 'Add section' }))
     expect(c.addSection).toHaveBeenCalled()
 
     await user.click(screen.getAllByRole('button', { name: 'Remove section' })[1])

@@ -57,9 +57,9 @@ describe('StatusBadge', () => {
   // one badge component rather than a prototype fork with off-token colours.
   it.each([
     ['confirmed', 'Confirmed'],
-    ['coming-soon', 'Coming Soon'],
+    ['coming-soon', 'Coming soon'],
     ['invited', 'Invited'],
-    ['table-booked', 'Table Booked'],
+    ['table-booked', 'Table booked'],
   ] as const)('renders the %s badge', (variant, label) => {
     render(<StatusBadge variant={variant} />)
     expect(screen.getByText(label)).toBeTruthy()

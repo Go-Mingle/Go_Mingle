@@ -21,7 +21,7 @@ import {
 const CARD_CLS = 'bg-(--color-card) rounded-xl p-4 flex flex-col gap-3'
 
 const LABEL_CLS =
-  'text-[10px] font-semibold uppercase tracking-[0.06em] text-(--color-text-subtle) [font-family:var(--font-ui)] mb-[3px]'
+  'text-xs font-medium text-(--color-text-subtle) [font-family:var(--font-ui)] mb-[3px]'
 
 const VALUE_BASE_CLS =
   'text-[13px] font-medium text-(--color-text-secondary) [font-family:var(--font-ui)]'

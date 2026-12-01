@@ -147,7 +147,7 @@ export function EmailTemplatesPage() {
             <div>
               <h2
                 id={`group-${audience}`}
-                className="m-0 text-[16px] font-bold text-(--color-text) [font-family:var(--font-display)]"
+                className="m-0 text-[16px] font-semibold text-(--color-text) [font-family:var(--font-display)]"
               >
                 {t(`groups.${audience}`)}
               </h2>

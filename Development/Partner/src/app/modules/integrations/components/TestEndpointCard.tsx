@@ -7,7 +7,7 @@ import { AppButton } from '../../../atoms/AppButton'
 import { WEBHOOK_STREAMS } from '../webhookMeta'
 import type { WebhookEventType } from '../types'
 
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface TestEndpointCardProps {
   canTest: boolean

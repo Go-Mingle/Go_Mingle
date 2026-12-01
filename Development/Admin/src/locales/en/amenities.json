@@ -5,8 +5,8 @@
   },
   "table": {
     "headers": {
-      "amenity": "AMENITY",
-      "count": "COUNT"
+      "amenity": "Amenity",
+      "count": "Count"
     },
     "search": {
       "amenities": "Search amenities…"
@@ -17,7 +17,7 @@
     "search": "Search"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {

@@ -183,7 +183,7 @@ button:focus-visible,
    cell padding collapses and unclassed tables render cramped. */
 :root {
   --table-cell-padding-h: 16px;
-  --table-header-font-size: 11px;
+  --table-header-font-size: 12px;
   --table-body-font-size: 14px;
 }
 

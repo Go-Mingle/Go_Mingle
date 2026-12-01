@@ -47,7 +47,7 @@ describe('RejectedTable', () => {
     expect(screen.getByRole('columnheader', { name: 'Owner' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'City' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Submitted' })).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Rejected On' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Rejected on' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Reason' })).toBeInTheDocument()
   })
 

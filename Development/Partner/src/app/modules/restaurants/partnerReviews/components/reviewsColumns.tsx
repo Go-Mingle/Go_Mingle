@@ -229,7 +229,7 @@ function MinglerCell({
     <div className="flex items-center gap-2.5">
       <span
         aria-hidden
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-coral)] text-[11px] font-bold text-(--color-on-accent)"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-coral)] text-[11px] font-semibold text-(--color-on-accent)"
       >
         {minglerInitials(review.mingler.name)}
       </span>
@@ -348,7 +348,7 @@ function BookingIconCell({
           event.stopPropagation()
           onOpen(bookingId)
         }}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[var(--color-text-muted)] transition-all duration-150 ease-out hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]"
       >
         <Receipt size={17} weight="regular" />
       </button>

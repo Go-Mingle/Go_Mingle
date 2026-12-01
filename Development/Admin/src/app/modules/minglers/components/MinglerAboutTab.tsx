@@ -195,7 +195,7 @@ export function MinglerAboutTab({ identity }: MinglerAboutTabProps) {
         style={{
           fontFamily: 'var(--font-ui)',
           fontSize: 16,
-          fontWeight: 700,
+          fontWeight: 600,
           color: 'var(--color-text)',
           margin: 0,
           marginBottom: 12,

@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "title": "Users",
   "subtitle": "People who hold an admin login. Each must be tied to exactly one role.",
   "actions": {
@@ -11,10 +11,10 @@
   },
   "table": {
     "headers": {
-      "name": "NAME",
-      "role": "ROLE",
-      "status": "STATUS",
-      "lastActive": "LAST ACTIVE",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "lastActive": "Last active",
       "twoStep": "Two-step"
     },
     "roleDeleted": "Role deleted",
@@ -27,7 +27,7 @@
   },
   "card": {
     "email": "Email",
-    "lastActive": "Last Active",
+    "lastActive": "Last active",
     "active": "Active",
     "suspended": "Suspended"
   },
@@ -90,9 +90,9 @@
   },
   "roles": {
     "superAdmin": "Super Admin",
-    "operationsManager": "Operations Manager",
-    "financeManager": "Finance Manager",
-    "contentReviewer": "Content Reviewer"
+    "operationsManager": "Operations manager",
+    "financeManager": "Finance manager",
+    "contentReviewer": "Content reviewer"
   },
   "tooltips": {
     "edit": "Edit",

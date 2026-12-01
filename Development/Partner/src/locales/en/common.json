@@ -18,31 +18,31 @@
     "dashboard": "Dashboard",
     "users": "Users",
     "overview": "Overview",
-    "restaurantProfile": "Restaurant Profile",
+    "restaurantProfile": "Restaurant profile",
     "contacts": "Contacts",
     "documents": "Documents",
     "amenities": "Amenities",
-    "menuOptions": "Menu Options",
-    "tableTimings": "Table Timings",
-    "interestTables": "Interest Tables",
-    "photosVideos": "Photos & Videos",
+    "menuOptions": "Menu options",
+    "tableTimings": "Table timings",
+    "interestTables": "Interest tables",
+    "photosVideos": "Photos & videos",
     "reviews": "Reviews",
     "finances": "Finances",
     "payouts": "Payouts",
     "notifications": "Notifications",
     "integrations": "Integrations",
-    "restaurant": "RESTAURANT",
-    "configure": "CONFIGURE",
-    "manage": "MANAGE",
-    "superAdmin": "SUPER ADMIN"
+    "restaurant": "Restaurant",
+    "configure": "Configure",
+    "manage": "Manage",
+    "superAdmin": "Super admin"
   },
   "topbar": {
-    "portalLabel": "PARTNER PORTAL",
+    "portalLabel": "Partner portal",
     "superAdmin": "Super Admin",
     "welcomeBack": "Welcome back",
     "signedInAs": "Signed in as",
     "viewProfile": "View profile",
-    "viewEditProfile": "View & Edit Profile",
+    "viewEditProfile": "View & edit profile",
     "changePassword": "Change password",
     "signOut": "Sign out",
     "signOutTitle": "Sign out?",
@@ -51,7 +51,8 @@
     "switchToLight": "Switch to light mode",
     "theme": "Theme",
     "themeLight": "Light theme",
-    "themeDark": "Dark theme"
+    "themeDark": "Dark theme",
+    "context": "Partner Portal"
   },
   "buttons": {
     "save": "Save",
@@ -100,21 +101,21 @@
     "completed": "Completed",
     "cancelled": "Cancelled",
     "confirmed": "Confirmed",
-    "comingSoon": "Coming Soon",
+    "comingSoon": "Coming soon",
     "invited": "Invited",
-    "tableBooked": "Table Booked",
+    "tableBooked": "Table booked",
     "paid": "Paid",
     "flagged": "Flagged",
     "verified": "Verified",
     "all": "All",
     "inactive": "Inactive",
-    "mingleFriendly": "Mingle Friendly"
+    "mingleFriendly": "Mingle friendly"
   },
   "setupGate": {
     "profileSetup": {
       "title": "Finish setting up your restaurant",
       "body": "This section unlocks once your restaurant profile is approved. Complete your profile and submit it for approval to continue.",
-      "cta": "Go to Restaurant Profile"
+      "cta": "Go to restaurant profile"
     },
     "underReview": {
       "title": "Your application is under review",
@@ -141,9 +142,9 @@
     "preview": "Preview",
     "download": "Download",
     "today": "Today",
-    "thisWeek": "This Week",
-    "thisMonth": "This Month",
-    "allTime": "All Time",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "allTime": "All time",
     "lastYear": "Last 1 Year",
     "last6Months": "Last 6 Months",
     "pkr": "PKR",
@@ -176,7 +177,7 @@
     "name": {
       "draft": "Draft",
       "pending": "Pending",
-      "coming_soon": "Coming Soon",
+      "coming_soon": "Coming soon",
       "confirmed": "Confirmed",
       "completed": "Completed",
       "cancelled": "Cancelled"

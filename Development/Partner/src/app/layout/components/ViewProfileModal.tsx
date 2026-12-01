@@ -33,11 +33,11 @@ export function ViewProfileModal({
       <div className="text-center py-2 pb-4">
         <Avatar
           size={64}
-          className="bg-[var(--color-accent)] text-(--color-on-accent) text-[20px] font-bold"
+          className="bg-[var(--color-accent)] text-(--color-on-accent) text-[20px] font-semibold"
         >
           {initials}
         </Avatar>
-        <p className="text-[18px] font-bold text-[var(--color-text)] mt-3 mb-0">
+        <p className="text-[18px] font-semibold text-[var(--color-text)] mt-3 mb-0">
           {userName ?? '—'}
         </p>
         <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-0">{userRole ?? '—'}</p>
@@ -54,9 +54,7 @@ export function ViewProfileModal({
             idx < arr.length - 1 && 'border-b border-[var(--color-divider)]',
           )}
         >
-          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
-            {label}
-          </span>
+          <span className="text-xs font-medium text-[var(--color-text-muted)]">{label}</span>
           <span className="text-[13px] text-[var(--color-text-secondary)]">{value}</span>
         </div>
       ))}

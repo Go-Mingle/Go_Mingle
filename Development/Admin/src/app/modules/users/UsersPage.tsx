@@ -34,8 +34,7 @@ import { usersService } from './services'
 
 const CARD_CLS = 'bg-(--color-card) rounded-xl p-4 flex flex-col gap-3'
 
-const LABEL_CLS =
-  'text-[10px] font-semibold uppercase tracking-[0.06em] text-(--color-text-subtle) mb-[3px]'
+const LABEL_CLS = 'text-xs font-medium text-(--color-text-subtle) mb-[3px]'
 
 const VALUE_BASE_CLS = 'text-[13px]'
 
@@ -102,7 +101,7 @@ function UsersCardList({ data, onEdit, onReset, onDelete }: UsersCardListProps) 
               <Col xs={12} sm={12} md={12} lg={12}>
                 <div className={LABEL_CLS}>{t('card.lastActive')}</div>
                 <div className={`${VALUE_BASE_CLS} text-(--color-text-muted)`}>
-                  {lastActive ? dayjs(lastActive).format('YYYY-MM-DD') : '—'}
+                  {lastActive ? dayjs(lastActive).format('D MMM YYYY') : '—'}
                 </div>
               </Col>
             </Row>
@@ -374,7 +373,7 @@ export function UsersPage() {
       {modalHolder}
       <Flex align="center" justify="space-between" gap={12} className="mb-6">
         <h1
-          className={`m-0 ${isMobile ? 'text-xl' : 'text-[26px]'} font-bold text-(--color-text) leading-tight`}
+          className={`m-0 ${isMobile ? 'text-xl' : 'text-[26px]'} font-semibold text-(--color-text) leading-tight`}
         >
           {t('title')}
         </h1>

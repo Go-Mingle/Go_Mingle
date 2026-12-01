@@ -22,7 +22,7 @@ export function WebhookStatusHeader({
     <div className="mb-6">
       {/* Title + status toggle share one row on both breakpoints. */}
       <div className="flex items-start justify-between gap-3">
-        <h1 className="m-0 leading-tight font-bold text-[var(--color-text)] font-[var(--font-display)] text-[20px] md:text-[26px]">
+        <h1 className="m-0 leading-tight font-semibold text-[var(--color-text)] font-[var(--font-display)] text-[20px] md:text-[26px]">
           {t('title')}
         </h1>
         <div className="inline-flex items-center gap-2.5 h-10 px-3.5 rounded-[12px] bg-[var(--color-card)] shrink-0 border-[1.5px] border-solid border-[var(--color-border-strong)]">

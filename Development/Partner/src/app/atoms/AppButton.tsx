@@ -55,7 +55,7 @@ export function AppButton({
       disabled={disabled}
       className={clsx(
         'app-btn inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg min-w-0',
-        'font-(--font-ui) text-[13px] whitespace-nowrap transition-all duration-150 ease-out',
+        'font-(--font-ui) text-[13px] whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)]',
         'cursor-pointer disabled:cursor-not-allowed disabled:opacity-50',
         fillContainer && 'flex-1',
         VARIANT_BASE[variant],

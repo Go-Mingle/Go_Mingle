@@ -19,8 +19,6 @@ export const S_LABELS = ['', 'Weak', 'Fair', 'Good', 'Strong']
 export const labelStyle: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.08em',
   color: 'var(--color-text-muted)',
   display: 'block',
   marginBottom: 6,

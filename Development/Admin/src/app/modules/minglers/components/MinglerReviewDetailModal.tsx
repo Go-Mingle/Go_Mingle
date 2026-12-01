@@ -89,7 +89,7 @@ export function MinglerReviewDetailModal({
                   background: 'var(--color-coral)',
                   color: 'var(--color-on-accent)',
                   fontSize: 11,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -120,7 +120,7 @@ export function MinglerReviewDetailModal({
               {review.restaurantName}
             </span>
             <span style={{ color: 'var(--color-text-muted)' }}>
-              {dayjs(review.date, API_DATE_FORMAT).format('DD MMM YYYY')}
+              {dayjs(review.date, API_DATE_FORMAT).format('D MMM YYYY')}
             </span>
           </Flex>
 

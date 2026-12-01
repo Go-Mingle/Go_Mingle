@@ -132,7 +132,7 @@ export function TwoStepSetupModal({ open, email, onClose, onDone }: Props) {
                 </p>
               </div>
               <div className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-hover-neutral)] p-4">
-                <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+                <div className="mb-1 text-[12px] font-medium text-[var(--color-text-muted)]">
                   {t('setup.keyLabel')}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">

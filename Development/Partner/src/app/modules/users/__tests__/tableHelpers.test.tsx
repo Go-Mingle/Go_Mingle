@@ -17,7 +17,7 @@ const BUTTONS = { reset: 'Reset', submit: 'Search' }
 describe('users tableHelpers', () => {
   it('exports constants', () => {
     expect(userStatusColours.active.bg).toBeTruthy()
-    expect(FILTER_LABEL_CLASS).toContain('uppercase')
+    expect(FILTER_LABEL_CLASS).not.toContain('uppercase')
   })
 
   /**
@@ -26,8 +26,8 @@ describe('users tableHelpers', () => {
    */
   it('names the sort affordance in every state and keeps antd’s class', () => {
     ;(['ascend', 'descend', null] as const).forEach((sortOrder) => {
-      const { container, unmount } = render(<>{tableSortIcon('Sort by NAME')({ sortOrder })}</>)
-      expect(screen.getByRole('img', { name: 'Sort by NAME' })).toBeInTheDocument()
+      const { container, unmount } = render(<>{tableSortIcon('Sort by Name')({ sortOrder })}</>)
+      expect(screen.getByRole('img', { name: 'Sort by Name' })).toBeInTheDocument()
       expect(container.querySelector('.ant-table-column-sorter')).toBeInTheDocument()
       expect(container.querySelector('svg')).toBeInTheDocument()
       unmount()
@@ -35,9 +35,9 @@ describe('users tableHelpers', () => {
   })
 
   it.each([
-    ['search', searchFilterIcon, 'Search by NAME'],
-    ['date', dateFilterIcon, 'Filter by LAST ACTIVE'],
-    ['status', statusFilterIcon, 'Filter by STATUS'],
+    ['search', searchFilterIcon, 'Search by Name'],
+    ['date', dateFilterIcon, 'Filter by Last active'],
+    ['status', statusFilterIcon, 'Filter by Status'],
   ])('names the %s filter affordance in both states', (_label, factory, name) => {
     ;[true, false].forEach((filtered) => {
       const { container, unmount } = render(<>{factory(name)(filtered)}</>)
@@ -51,7 +51,7 @@ describe('users tableHelpers', () => {
     const D = searchFilterDropdown({
       ...BUTTONS,
       placeholder: 'Search…',
-      fieldLabel: 'Search by NAME',
+      fieldLabel: 'Search by Name',
     })
 
     function renderDropdown(overrides: Partial<Parameters<typeof D>[0]> = {}) {
@@ -67,7 +67,7 @@ describe('users tableHelpers', () => {
 
     it('exposes the field by accessible name, not just placeholder', () => {
       renderDropdown()
-      expect(screen.getByRole('textbox', { name: 'Search by NAME' })).toBeInTheDocument()
+      expect(screen.getByRole('textbox', { name: 'Search by Name' })).toBeInTheDocument()
       expect(screen.getByPlaceholderText('Search…')).toBeInTheDocument()
     })
 
@@ -81,7 +81,7 @@ describe('users tableHelpers', () => {
       const { props } = renderDropdown()
       const user = userEvent.setup()
 
-      await user.type(screen.getByRole('textbox', { name: 'Search by NAME' }), 'a')
+      await user.type(screen.getByRole('textbox', { name: 'Search by Name' }), 'a')
       expect(props.setSelectedKeys).toHaveBeenCalledWith(['a'])
 
       await user.keyboard('{Enter}')
@@ -101,7 +101,7 @@ describe('users tableHelpers', () => {
 
     it('clearing emits empty', async () => {
       const { props } = renderDropdown({ selectedKeys: ['x'] })
-      await userEvent.setup().clear(screen.getByRole('textbox', { name: 'Search by NAME' }))
+      await userEvent.setup().clear(screen.getByRole('textbox', { name: 'Search by Name' }))
       expect(props.setSelectedKeys).toHaveBeenLastCalledWith([])
     })
   })
@@ -110,7 +110,7 @@ describe('users tableHelpers', () => {
     const D = dateRangeFilterDropdown({
       reset: 'Reset',
       submit: 'Apply',
-      fieldLabel: 'Filter by LAST ACTIVE',
+      fieldLabel: 'Filter by Last active',
       fromPlaceholder: 'From',
       toPlaceholder: 'To',
     })
@@ -128,7 +128,7 @@ describe('users tableHelpers', () => {
 
     it('labels the picker and both ends of the range', () => {
       renderDropdown()
-      expect(screen.getByText('Filter by LAST ACTIVE')).toBeInTheDocument()
+      expect(screen.getByText('Filter by Last active')).toBeInTheDocument()
       expect(screen.getByPlaceholderText('From')).toBeInTheDocument()
       expect(screen.getByPlaceholderText('To')).toBeInTheDocument()
     })

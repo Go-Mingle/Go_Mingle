@@ -96,8 +96,7 @@ export const buildRestaurantNameColumn = (t: TFunction): ColumnType<Restaurant> 
               justifyContent: 'center',
               color: '#fff',
               fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.03em',
+              fontWeight: 600,
               fontFamily: 'var(--font-ui)',
             }}
           >
