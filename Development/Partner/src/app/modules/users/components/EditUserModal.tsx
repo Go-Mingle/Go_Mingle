@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { DESIGNATION_MAX_LENGTH, FULL_NAME_MAX_LENGTH } from '../constants'
 import { ModalFooter } from './FormButtons'
 
-const LABEL_CLASS =
-  'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL_CLASS = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface EditUserModalProps {
   open: boolean

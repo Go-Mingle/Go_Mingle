@@ -9,8 +9,7 @@ import {
 } from '../../../../shared/utils/passwordStrength'
 import { AuthFormError } from './AuthFormError'
 
-const labelClass =
-  'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const labelClass = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface NewPasswordStepProps {
   newPw: string
@@ -42,7 +41,7 @@ export function NewPasswordStep({
   const pwStrength = getStrength(newPw)
   return (
     <>
-      <h2 className="text-[22px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h2 className="text-[22px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('newPassword.title')}
       </h2>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-6">{t('newPassword.subtitle')}</p>
@@ -133,7 +132,7 @@ export function SuccessStep({ onBack }: SuccessStepProps) {
       <div className="w-16 h-16 rounded-full flex items-center justify-center mb-5 bg-[var(--color-success-bg)]">
         <CheckCircle2 size={32} className="text-[var(--color-success)]" />
       </div>
-      <h2 className="text-[22px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h2 className="text-[22px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('success.title')}
       </h2>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-7 max-w-[320px]">

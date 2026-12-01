@@ -327,7 +327,7 @@
 
 ## SA1 – Dashboard
 
-> ⚠️ **Note:** Dashboard removed from scope per v5 documentation.
+> **Note:** Dashboard removed from scope per v5 documentation.
 
 **As an** Admin or Super Admin user,
 **I want to** see a live overview of platform activity and receive notifications about key platform events from the portal header,
@@ -1424,7 +1424,7 @@ Use this section to track implementation status after running an automated code 
 | SA0.2 | Forgot Password           | -                     |                            |
 | SA0.3 | My Profile                | -                     |                            |
 | SA0.4 | Sign Out                  | -                     |                            |
-| SA1   | Dashboard                 | ⚠️ Removed from scope | Per v5 docs                |
+| SA1   | Dashboard                 | Removed from scope | Per v5 docs                |
 | SA2   | Roles and Access          | -                     |                            |
 | SA3   | Users                     | -                     |                            |
 | SA4   | Categories                | -                     |                            |
@@ -1441,9 +1441,9 @@ Use this section to track implementation status after running an automated code 
 **Status Key:**
 
 - `- ` = Not yet audited
-- `✅` = Complete — fully implemented
-- `⚠️` = Partial — exists but missing something
-- `❌` = Missing — not implemented at all
+- `Done` = Complete — fully implemented
+- `Partial` = Partial — exists but missing something
+- `Missing` = Missing — not implemented at all
 
 ---
 

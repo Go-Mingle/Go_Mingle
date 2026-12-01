@@ -51,7 +51,7 @@ export function TableTimingFormModal({ c }: { c: TableTimingsTabController }) {
         <div>
           <label
             htmlFor="table-name"
-            className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] mb-1.5 block"
+            className="text-xs font-medium text-[var(--color-text-muted)] mb-1.5 block"
           >
             {t('restaurants:partnerTables.form.name')}
           </label>
@@ -69,7 +69,7 @@ export function TableTimingFormModal({ c }: { c: TableTimingsTabController }) {
         {/* Anything the server reported that belongs to no single input. */}
         {c.errors.general && <p className={FIELD_ERROR}>{c.errors.general}</p>}
 
-        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)] mb-2 mt-4">
+        <div className="text-xs font-medium text-[var(--color-text-muted)] mb-2 mt-4">
           {t('restaurants:partnerTables.timingsLabel')}
         </div>
 

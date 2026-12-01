@@ -40,10 +40,10 @@ export function MenuOptionCard({ option, editable, onEdit, onDelete, onToggleVis
 
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="m-0 truncate text-sm font-bold text-[var(--color-text)] md:text-base">
+          <h3 className="m-0 truncate text-sm font-semibold text-[var(--color-text)] md:text-base">
             {option.name}
           </h3>
-          <div className="mt-1 text-[12px] font-bold text-[var(--color-accent)] md:text-[15px]">
+          <div className="mt-1 text-[12px] font-semibold text-[var(--color-accent)] md:text-[15px]">
             {t('restaurants:partnerMenu.price', { price: option.pricePkr.toLocaleString() })}
           </div>
         </div>

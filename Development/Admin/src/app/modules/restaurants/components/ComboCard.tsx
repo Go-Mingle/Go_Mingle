@@ -17,10 +17,10 @@ export function ComboCard({ item, priceLabel }: ComboCardProps) {
     <div className="bg-[var(--color-card)] rounded-xl shadow-[var(--shadow-sm)] flex flex-col h-full p-5">
       {/* Header — name + price */}
       <div className="flex items-baseline justify-between gap-3 pb-3.5 mb-3.5 border-b border-[var(--color-divider)]">
-        <span className="text-[17px] font-bold text-[var(--color-text)] leading-tight">
+        <span className="text-[17px] font-semibold text-[var(--color-text)] leading-tight">
           {item.name}
         </span>
-        <span className="text-[15px] font-bold text-[var(--color-accent)] whitespace-nowrap">
+        <span className="text-[15px] font-semibold text-[var(--color-accent)] whitespace-nowrap">
           {priceLabel}
         </span>
       </div>

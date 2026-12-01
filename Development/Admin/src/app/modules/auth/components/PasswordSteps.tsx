@@ -3,8 +3,7 @@ import { Lock, CheckCircle as CheckCircle2 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { getStrength, STRENGTH_COLORS } from '../../../../shared/utils/passwordStrength'
 
-const labelClass =
-  'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const labelClass = 'text-xs font-medium text-[var(--color-text-muted)]'
 
 interface NewPasswordStepProps {
   newPw: string
@@ -35,7 +34,7 @@ export function NewPasswordStep({
   const pwStrength = getStrength(newPw)
   return (
     <>
-      <h2 className="text-[22px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h2 className="text-[22px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('newPassword.title')}
       </h2>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-6">{t('newPassword.subtitle')}</p>
@@ -119,7 +118,7 @@ export function SuccessStep({ onBack }: SuccessStepProps) {
       >
         <CheckCircle2 size={32} style={{ color: 'var(--color-success)' }} />
       </div>
-      <h2 className="text-[22px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h2 className="text-[22px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('success.title')}
       </h2>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-7 max-w-[320px]">

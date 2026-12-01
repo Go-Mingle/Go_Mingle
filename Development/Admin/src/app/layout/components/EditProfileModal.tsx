@@ -104,7 +104,7 @@ export function EditProfileModal({
                   backgroundColor: 'var(--color-accent)',
                   color: 'var(--color-on-accent)',
                   fontSize: 26,
-                  fontWeight: 700,
+                  fontWeight: 600,
                 }}
               >
                 {!previewUrl && initials}

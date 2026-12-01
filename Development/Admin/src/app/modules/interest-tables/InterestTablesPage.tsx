@@ -189,7 +189,7 @@ export function InterestTablesPage() {
       {contextHolder}
 
       <div className="mb-6 flex flex-col justify-between gap-3 md:flex-row md:items-center">
-        <h1 className="m-0 text-[20px] font-bold leading-tight text-[var(--color-text)] font-[var(--font-display)] md:text-[26px]">
+        <h1 className="m-0 text-[20px] font-semibold leading-tight text-[var(--color-text)] font-[var(--font-display)] md:text-[26px]">
           {t('title')}
         </h1>
         <AppButton

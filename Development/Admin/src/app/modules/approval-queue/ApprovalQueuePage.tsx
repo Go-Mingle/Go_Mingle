@@ -132,7 +132,7 @@ export function ApprovalQueuePage() {
       {contextHolder}
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="m-0 text-[20px] md:text-[26px] font-bold text-(--color-text) font-(--font-ui)">
+        <h1 className="m-0 text-[20px] md:text-[26px] font-semibold text-(--color-text) font-(--font-ui)">
           {t('title')}
         </h1>
         {screens.md && (

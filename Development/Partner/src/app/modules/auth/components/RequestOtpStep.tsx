@@ -31,7 +31,7 @@ export function RequestOtpStep({
       >
         <ArrowLeft size={14} /> {t('resetPassword.backToSignIn')}
       </button>
-      <h2 className="text-[22px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h2 className="text-[22px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('resetPassword.title')}
       </h2>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-6">

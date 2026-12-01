@@ -8,7 +8,7 @@ import { UserMenuDropdown } from './UserMenuDropdown'
 import { TopbarModals } from './TopbarModals'
 import { ThemeToggle } from '../atoms/ThemeToggle'
 import { CommandPaletteTrigger } from './command/CommandPaletteTrigger'
-import { useAppDispatch, useAppSelector } from '../../shared/store/hooks'
+import { useAppDispatch } from '../../shared/store/hooks'
 import { toggleDrawer } from '../../shared/store/uiSlice'
 
 export function Topbar() {
@@ -16,8 +16,6 @@ export function Topbar() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const screens = Grid.useBreakpoint()
-  const user = useAppSelector((s) => s.auth.user)
-  const displayName = user?.name ?? 'Super Admin'
 
   const [changeOpen, setChangeOpen] = useState(false)
   const [bellOpen, setBellOpen] = useState(false)
@@ -36,9 +34,9 @@ export function Topbar() {
           </button>
         )}
 
-        {/* Welcome label — hidden on small viewports */}
-        <span className="hidden sm:block text-sm font-semibold text-[var(--color-text)]">
-          {t('topbar.welcomeBack', { name: displayName })}
+        {/* Context label — hidden on small viewports */}
+        <span className="hidden sm:block text-sm font-medium text-[var(--color-text-secondary)]">
+          {t('topbar.context')}
         </span>
       </div>
 

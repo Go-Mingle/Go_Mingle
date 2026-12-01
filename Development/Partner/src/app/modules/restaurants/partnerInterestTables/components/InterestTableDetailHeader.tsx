@@ -51,7 +51,7 @@ export function InterestTableDetailHeader({
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="m-0 truncate text-base font-bold text-[var(--color-text)] md:text-lg">
+              <h1 className="m-0 truncate text-base font-semibold text-[var(--color-text)] md:text-lg">
                 {table.name}
               </h1>
               <LifecycleBadge status={table.status} />

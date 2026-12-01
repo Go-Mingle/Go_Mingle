@@ -29,8 +29,6 @@ export function OverviewField({ IconComp, label, value }: OverviewFieldProps) {
           style={{
             fontSize: 11,
             fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.06em',
             color: 'var(--color-text-muted)',
           }}
         >

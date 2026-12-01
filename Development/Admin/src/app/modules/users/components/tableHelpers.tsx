@@ -17,8 +17,6 @@ export const userStatusColours: Record<string, { bg: string }> = {
 export const LABEL_STYLE: CSSProperties = {
   fontSize: 11,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.08em',
   color: 'var(--color-text-muted)',
 }
 

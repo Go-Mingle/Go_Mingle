@@ -50,7 +50,7 @@ export function ReviewStatusScreen() {
             <Clock size={24} className="text-[var(--color-accent)]" weight="fill" />
           </div>
           <div>
-            <h1 className="text-[19px] font-bold text-[var(--color-text)] m-0">
+            <h1 className="text-[19px] font-semibold text-[var(--color-text)] m-0">
               {t('review.title')}
             </h1>
             <LabelTag>{t('review.badge')}</LabelTag>
@@ -62,7 +62,7 @@ export function ReviewStatusScreen() {
 
         {/* Demo-only admin decision simulator (real decision comes from the admin panel). */}
         <div className="mt-6 pt-5 border-t border-[var(--color-border)]">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)] m-0">
+          <p className="text-[12px] font-medium text-[var(--color-text-muted)] m-0">
             {t('review.simulateTitle')}
           </p>
           <p className="text-[12px] text-[var(--color-text-subtle)] mt-1 mb-3">

@@ -27,7 +27,7 @@ const OVERLAY_BTN =
 // Plain icon trigger. Hover restyle applies at md+ only (touch has no hover).
 const ICON_BTN =
   'w-8 h-8 inline-flex items-center justify-center rounded-lg shrink-0 cursor-pointer border-none bg-transparent ' +
-  'text-[var(--color-text-muted)] transition-all duration-150 ease-out'
+  'text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)]'
 const ICON_HOVER_NEUTRAL =
   'md:hover:bg-[var(--color-hover-neutral)] md:hover:text-[var(--color-text)]'
 const ICON_HOVER_DANGER = 'md:hover:bg-[var(--color-error-bg)] md:hover:text-[var(--color-error)]'

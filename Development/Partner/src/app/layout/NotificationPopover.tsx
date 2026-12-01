@@ -122,7 +122,7 @@ function PopoverContent({
     <div className="w-[min(360px,calc(100vw_-_90px))] max-w-full">
       <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3.5">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-[var(--color-text)]">
+          <span className="text-sm font-semibold text-[var(--color-text)]">
             {t('notifications:title')}
           </span>
           {/* Absent at zero, not a "0" (BR-09). */}

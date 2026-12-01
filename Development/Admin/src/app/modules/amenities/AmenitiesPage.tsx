@@ -386,7 +386,7 @@ export function AmenitiesPage() {
                   e.stopPropagation()
                   handleOpenEdit(record)
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-all duration-150 ease-out hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]"
+                className="w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]"
               >
                 <PencilSimple size={17} weight="regular" />
               </div>
@@ -398,7 +398,7 @@ export function AmenitiesPage() {
                   e.stopPropagation()
                   setDeleteTarget(record)
                 }}
-                className="w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-all duration-150 ease-out hover:bg-[var(--color-error-bg)] hover:text-[var(--color-error)]"
+                className="w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--color-error-bg)] hover:text-[var(--color-error)]"
               >
                 <Trash size={17} weight="regular" />
               </div>
@@ -424,7 +424,7 @@ export function AmenitiesPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h1
-          className={`${isMobile ? 'text-xl' : 'text-[26px]'} font-bold text-[var(--color-text)] m-0 font-[var(--font-ui)] leading-tight`}
+          className={`${isMobile ? 'text-xl' : 'text-[26px]'} font-semibold text-[var(--color-text)] m-0 font-[var(--font-ui)] leading-tight`}
         >
           {t('title')}
         </h1>

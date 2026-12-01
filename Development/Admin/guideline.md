@@ -31,9 +31,9 @@
 
 ---
 
-## Architectural Principles
+## Architectural principles
 
-### Module-First Architecture
+### Module-First architecture
 
 Each business domain is a self-contained module. The central router loads modules lazily and never contains business logic. Each module owns its internal routing, components, services, store slice, types, and constants.
 
@@ -41,7 +41,7 @@ Each business domain is a self-contained module. The central router loads module
 - **No domain logic in shared/ui.** The shared UI layer is a component library, not a feature. It must remain domain-agnostic.
 - **Modules are independently scalable.** A new developer can build a module end-to-end without reading any other module's code.
 
-### Atomic Design Mapping
+### Atomic Design mapping
 
 | Atomic Layer | Location | What Belongs Here |
 |---|---|---|
@@ -55,7 +55,7 @@ Each business domain is a self-contained module. The central router loads module
 
 ---
 
-## Project Folder Structure
+## Project folder structure
 
 ```
 src/
@@ -95,13 +95,13 @@ Never skip levels. A Page must not call a service directly. A component must not
 
 ---
 
-## Theme System — Technical Implementation
+## Theme system — technical implementation
 
 The design system details (colours, tokens, what differs between the Admin Panel, Partner Portal, and Mobile App surfaces) live in `design.md`. This section covers only the implementation pattern.
 
 The Admin Panel runs in **light mode only**. There is no user-facing theme toggle. The theme attribute is set once at app mount and does not change.
 
-### App Mount
+### App mount
 
 In `App.tsx`, set the theme attribute synchronously before the component tree renders to prevent any flash of unstyled content:
 
@@ -109,7 +109,7 @@ In `App.tsx`, set the theme attribute synchronously before the component tree re
 document.documentElement.dataset.theme = 'light'  // Admin Panel — always light
 ```
 
-### CSS Variable Definitions — `src/index.css`
+### CSS variable definitions — `src/index.css`
 
 All surface-sensitive colour tokens are defined as CSS custom properties in a single block, since the Admin Panel has only one theme:
 
@@ -136,11 +136,11 @@ Never define component colours anywhere other than `src/index.css`.
 
 ---
 
-## Responsive Implementation
+## Responsive implementation
 
 Responsive layout behaviour per breakpoint is defined in `design.md`. This section covers the implementation rules that apply in code.
 
-### Tailwind Breakpoint Mapping
+### Tailwind breakpoint mapping
 
 | Tailwind Prefix | Width | Platform Tier |
 |---|---|---|
@@ -150,7 +150,7 @@ Responsive layout behaviour per breakpoint is defined in `design.md`. This secti
 | `xl:` | ≥ 1280px | Desktop (standard target) |
 | `2xl:` | ≥ 1536px | Desktop-LG |
 
-### Implementation Rules
+### Implementation rules
 
 - Write mobile-first CSS — apply the mobile layout without a prefix, then layer `md:` and `lg:` overrides progressively.
 - Data table column visibility at smaller breakpoints is controlled by Tailwind responsive hidden classes (`hidden lg:table-cell`), not JavaScript.
@@ -158,7 +158,7 @@ Responsive layout behaviour per breakpoint is defined in `design.md`. This secti
 - The `<ScreenSizePrompt />` component lives in `src/shared/ui/patterns/ScreenSizePrompt.tsx`.
 - Modal dialogs switch to a bottom-sheet layout at `< md` — built into the shared `Modal` primitive.
 
-### Responsive Testing Requirements
+### Responsive testing requirements
 
 Before marking any module complete, verify these viewport widths in the browser:
 1. `1440px` — primary target, full layout, all table columns visible
@@ -171,7 +171,7 @@ Before marking any module complete, verify these viewport widths in the browser:
 
 ## Conventions
 
-### Component Rules
+### Component rules
 
 - Functional components with TypeScript interfaces only — no class components
 - All props must have explicit TypeScript interfaces
@@ -183,7 +183,7 @@ Before marking any module complete, verify these viewport widths in the browser:
 - All modal overlays via the shared `Modal` primitive — never implement overlay logic inline
 - Avoid inline CSS — use Tailwind utilities
 
-### Naming Conventions
+### Naming conventions
 
 - Files: `PascalCase.tsx` for components, `camelCase.ts` for utilities and hooks
 - Hooks: always prefixed with `use`
@@ -191,14 +191,14 @@ Before marking any module complete, verify these viewport widths in the browser:
 - Constants: `SCREAMING_SNAKE_CASE` for true constants
 - Route paths: kebab-case — `/dashboard`, `/restaurant-management`, `/finance`, `/change-log`
 
-### CSS / Styling Rules
+### CSS / styling rules
 
 - All surface-sensitive colours via CSS variables — see `design.md` for the complete token list
 - Tailwind utility classes for spacing, layout, flex, grid — not inline `style={{}}`
 - Never use arbitrary Tailwind values for colours that exist in the CSS variable system
 - `@theme` block in `src/index.css` is the only place to extend Tailwind tokens — no `tailwind.config.js` (Tailwind v4)
 
-### Figma Mapping
+### Figma mapping
 
 Every component added to `src/shared/ui/` must have a matching node in the project's Figma design system file. After adding a new shared component:
 
@@ -207,7 +207,7 @@ Every component added to `src/shared/ui/` must have a matching node in the proje
 
 ---
 
-## Module Build Status
+## Module build status
 
 Update this list as modules are completed. Mark each with `[x]` when done.
 
@@ -219,14 +219,14 @@ Update this list as modules are completed. Mark each with `[x]` when done.
 - [ ] UI Composites — Modal, DataTable, SearchBar
 - [ ] UI Patterns — Sidebar, Topbar, PageLayout, ErrorState, ScreenSizePrompt
 
-### Super Admin Modules
+### Super Admin modules
 
 - [ ] SA0 — Authentication (Login, Session Management)
 - [ ] SA1 — Role and Access Management (Roles, Admin User provisioning)
 - [ ] SA2 — Change Log (Platform-wide audit trail with filters)
 - [ ] SA3 — Category Management (Commission category CRUD)
 
-### Admin Modules
+### Admin modules
 
 - [ ] A0 — Dashboard (Live platform metrics, role-gated navigation)
 - [ ] A1 — Restaurant Management (Onboarding approvals, account lifecycle)
@@ -236,9 +236,9 @@ Update this list as modules are completed. Mark each with `[x]` when done.
 
 ---
 
-## Best Practices
+## Best practices
 
-### Code Quality
+### Code quality
 
 - **Lint and format**: Zero ESLint warnings or errors. Prettier enforced on every save and on commit via Husky.
 - **TypeScript strict mode**: No `any`, no escape hatches, no non-null assertions without an explanatory comment.
@@ -246,7 +246,7 @@ Update this list as modules are completed. Mark each with `[x]` when done.
 - **Component size**: If a component exceeds ~150 lines, split it. Pages compose components and should not contain significant JSX.
 - **Comment complex logic**: Any non-obvious logic should have an inline comment explaining the intent — not what the code does, but why.
 
-### Testing & Coverage
+### Testing & coverage
 
 - Unit test coverage target: **≥ 80%** per module, measured by Vitest.
 - Tests are written in the same sprint as the feature — never deferred.
@@ -270,14 +270,14 @@ Update this list as modules are completed. Mark each with `[x]` when done.
 - React Query handles caching and background refetching — do not add a secondary manual cache.
 - Support server-side pagination, sorting, and filtering for all data table modules (Restaurant list, User list, Change Log, Payout Oversight).
 
-### API & Data
+### API & data
 
 - All API calls go through `src/shared/services/` or a module's own `services/` folder.
 - Hey API generates typed React Query hooks from the Swagger spec — use generated types.
 - Mock data lives in `src/data/mock/` and is accessed only via MSW handlers.
 - Support pagination, sorting, and filtering at the API layer from the first implementation.
 
-### Collaboration & Workflow
+### Collaboration & workflow
 
 - **Branching**: `feature/{module-name}` for module builds, `fix/{description}` for bug fixes, `chore/{description}` for tooling.
 - **Pull Requests**: every PR requires at least one peer review before merge; verify the layout at 1440px, 1024px, and 768px before approving.
@@ -286,7 +286,7 @@ Update this list as modules are completed. Mark each with `[x]` when done.
 
 ---
 
-## Expected Outcomes
+## Expected outcomes
 
 By the end of the project, the codebase must satisfy all of the following:
 

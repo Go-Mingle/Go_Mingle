@@ -27,9 +27,7 @@ export function NumberField({
   return (
     <div>
       <div className="flex items-center gap-1.5 mb-1.5">
-        <label className="text-xs font-semibold uppercase tracking-[0.06em] text-(--color-text-muted)">
-          {label}
-        </label>
+        <label className="text-xs font-medium text-(--color-text-muted)">{label}</label>
         <Tooltip title={hint} placement="top">
           <Info
             size={14}

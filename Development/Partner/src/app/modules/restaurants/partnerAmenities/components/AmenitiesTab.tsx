@@ -77,7 +77,7 @@ export function AmenitiesTab({ c }: { c: Amenities }) {
 
       <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-card)]">
         <div className="border-b border-[var(--color-border)] bg-[var(--color-hover-neutral)] px-5 py-3">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+          <span className="text-xs font-medium text-[var(--color-text-muted)]">
             {t('restaurants:partnerAmenities.columnHeader')}
           </span>
         </div>

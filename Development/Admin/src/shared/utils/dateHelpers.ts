@@ -93,7 +93,7 @@ export function formatNotificationDateTime(isoString: string): string {
  */
 export function formatTableDateTime(isoString: string): string {
   const date = parseFlexibleDate(isoString)
-  return date.isValid() ? date.format('DD-MM-YYYY [·] h:mm A') : ''
+  return date.isValid() ? date.format('D MMM YYYY, h:mm A') : ''
 }
 
 /**
@@ -105,7 +105,7 @@ export function formatTableDateTime(isoString: string): string {
 export function formatLongDate(value: string | null | undefined, fallback = '—'): string {
   if (!value) return fallback
   const date = parseFlexibleDate(value)
-  return date.isValid() ? date.format('DD MMM YYYY') : fallback
+  return date.isValid() ? date.format('D MMM YYYY') : fallback
 }
 
 /**
@@ -116,7 +116,7 @@ export function formatLongDate(value: string | null | undefined, fallback = '—
 export function formatShortDate(value: string | null | undefined, fallback = '—'): string {
   if (!value) return fallback
   const date = parseFlexibleDate(value)
-  return date.isValid() ? date.format('DD-MM-YYYY') : fallback
+  return date.isValid() ? date.format('D MMM YYYY') : fallback
 }
 
 /**

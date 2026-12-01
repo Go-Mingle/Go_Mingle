@@ -119,7 +119,7 @@ function UsersCardList({ data, onEdit, onReset, onDelete, emptyState }: UsersCar
               <div className="flex justify-between items-center gap-3">
                 <span className={ROW_LABEL_CLASS}>{t('card.lastActive')}</span>
                 <span className={`${VALUE_CLASS} text-right`}>
-                  {u.lastActive ? dayjs(u.lastActive).format('DD-MM-YYYY') : '—'}
+                  {u.lastActive ? dayjs(u.lastActive).format('D MMM YYYY') : '—'}
                 </span>
               </div>
             </div>

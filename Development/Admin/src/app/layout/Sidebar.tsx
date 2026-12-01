@@ -75,7 +75,7 @@ export function Sidebar({ forDrawer = false }: SidebarProps) {
   })
 
   const manageGroup: NavGroup = {
-    label: 'MANAGE',
+    label: 'Manage',
     items: [
       {
         key: 'dashboard',
@@ -125,7 +125,7 @@ export function Sidebar({ forDrawer = false }: SidebarProps) {
   }
 
   const configureGroup: NavGroup = {
-    label: 'CONFIGURE',
+    label: 'Configure',
     // Items intentionally ordered alphabetically by label.
     items: [
       {
@@ -193,9 +193,8 @@ export function Sidebar({ forDrawer = false }: SidebarProps) {
       <div
         style={{
           padding: '8px 16px 4px',
-          fontSize: 10,
-          fontWeight: 700,
-          letterSpacing: '0.1em',
+          fontSize: 12,
+          fontWeight: 500,
           color: 'var(--color-text-subtle)',
           userSelect: 'none',
         }}

@@ -17,18 +17,6 @@ const GUESTS = [
   { sx: -660, sy: 40, x: 10.3, y: 19.5, tone: 'open' },
 ] as const
 
-/** Drifting embers in the background: position, size and drift delay. */
-const EMBERS = [
-  [8, 78, 6, 0],
-  [18, 20, 4, 1],
-  [85, 71, 5, 2],
-  [92, 24, 3, 0.5],
-  [5, 40, 4, 3],
-  [77, 91, 6, 1.5],
-  [34, 88, 3, 2.5],
-  [64, 12, 4, 3.5],
-] as const
-
 /**
  * The full-screen sign-in hero (GM-336, option B "Gathering lights"): guests
  * glide in from the edges and take their seats around the GoMingle table, then
@@ -45,24 +33,6 @@ export function BrandPanel() {
 
   return (
     <>
-      <div aria-hidden="true" className="gm-stage-embers">
-        {EMBERS.map(([left, top, size, delay], i) => (
-          <span
-            key={i}
-            className={`gm-ember gm-ember--${i % 3}`}
-            style={
-              {
-                left: `${left}%`,
-                top: `${top}%`,
-                width: size,
-                height: size,
-                animationDelay: `${delay}s`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
-
       <div className="gm-stage-logo">
         <GoMingleLogo height={28} />
       </div>

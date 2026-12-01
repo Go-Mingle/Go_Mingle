@@ -68,7 +68,6 @@ export function TableAvatar({
         justifyContent: 'center',
         fontSize: Math.round(size * 0.375),
         fontWeight: 600,
-        letterSpacing: '0.02em',
         fontFamily: 'var(--font-ui)',
         flexShrink: 0,
       }}

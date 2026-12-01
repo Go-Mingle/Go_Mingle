@@ -109,7 +109,7 @@ export function buildMinglerColumns({
               overflow: 'hidden',
               color: '#fff',
               fontSize: 12,
-              fontWeight: 700,
+              fontWeight: 600,
               fontFamily: 'var(--font-ui)',
             }}
           >

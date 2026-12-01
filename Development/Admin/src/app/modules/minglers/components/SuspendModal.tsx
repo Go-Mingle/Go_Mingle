@@ -103,8 +103,6 @@ export function SuspendModal({
               margin: '0 0 6px',
               fontSize: 12,
               fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.06em',
               color: 'var(--color-text-muted)',
             }}
           >

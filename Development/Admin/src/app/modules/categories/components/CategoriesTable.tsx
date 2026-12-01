@@ -27,7 +27,7 @@ function ActionIcon({
     <div
       role="button"
       onClick={onClick}
-      className={`w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-all duration-150 ease-out ${className}`}
+      className={`w-8 h-8 flex items-center justify-center rounded-xl cursor-pointer text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] ${className}`}
     >
       {children}
     </div>

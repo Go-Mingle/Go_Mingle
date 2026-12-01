@@ -10,7 +10,7 @@ import type { EatingPreference, InviteStatus, ProminglerKind } from './types'
  * are rendered exactly as received.
  *
  * This is deliberately not a `dayjs` pass-through. The rest of the portal writes
- * `dayjs(value).format('DD-MM-YYYY')`, which assumes an ISO input: given
+ * `dayjs(value).format('D MMM YYYY')`, which assumes an ISO input: given
  * `"28-04-2026"` it produces **`Invalid Date`**, because dayjs reads the leading
  * `28` as a month. Reparsing would also risk a timezone shift moving a booking to
  * the wrong day. Same convention as `financesFormat.formatLedgerDate`.

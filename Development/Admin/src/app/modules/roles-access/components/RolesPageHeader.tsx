@@ -18,7 +18,7 @@ export function RolesPageHeader({ onNew }: RolesPageHeaderProps) {
       <h1
         style={{
           fontSize: 26,
-          fontWeight: 700,
+          fontWeight: 600,
           color: 'var(--color-text)',
           fontFamily: 'var(--font-ui)',
           margin: 0,

@@ -10,7 +10,7 @@
 
 ---
 
-## Table of Contents
+## Table of contents
 
 - [Overview](#overview)
 - [Team](#team)
@@ -47,14 +47,14 @@ This repository is the single source of truth for the project: requirement analy
 
 **Current phase: Development.** Requirements and specifications are complete; the `Development` folders are where active work now happens.
 
-## Problem Statement
+## Problem statement
 
 Karachi has over 2,600 licensed restaurants, yet the sector has an unresolved structural gap:
 
 - **Restaurants cannot enforce booking commitments.** Industry estimates put the no-show rate at 5-20% of reservations. With an average cover of PKR 2,500-4,000, the annual cost runs into hundreds of millions of PKR.
 - **Diners lack a trusted, social-first platform.** There is no single place combining curated discovery, group coordination and reviews that cannot be faked.
 
-## Core Flow
+## Core flow
 
 The MVP is deliberately focused on one end-to-end journey:
 
@@ -84,7 +84,7 @@ GoMingle is delivered as three products that share one backend:
 | **Partner Portal** | Restaurant partners | Web (React.js) |
 | **Admin Panel** | GoMingle operations team | Web (React.js) |
 
-## Technology Stack
+## Technology stack
 
 | Layer | Technology |
 |---|---|
@@ -97,7 +97,7 @@ GoMingle is delivered as three products that share one backend:
 | Notifications | Firebase FCM, email and SMS gateways |
 | Security | OWASP Top 10 scanning via Snyk in CI/CD, AES-256 at rest, TLS 1.3 in transit. No card data is stored on GoMingle infrastructure. |
 
-## Delivery Plan
+## Delivery plan
 
 A 42-week, phase-gated plan following a hybrid Agile approach with five formal milestone gates and a specs-first build process.
 
@@ -109,7 +109,7 @@ A 42-week, phase-gated plan following a hybrid Agile approach with five formal m
 
 The specification phase locks **3 products, 16 features and 50 sub-features** before production code begins.
 
-## Scope Estimate
+## Scope estimate
 
 User stories were sized using T-shirt estimates (relative complexity, not hours).
 
@@ -120,7 +120,7 @@ User stories were sized using T-shirt estimates (relative complexity, not hours)
 | Mingler App | 2 | 5 | 7 | 5 | 2 | 1 | 22 |
 | **Total** | **4** | **13** | **15** | **14** | **3** | **2** | **51** |
 
-## Live Environment
+## Live environment
 
 The Admin Panel, Partner Portal and API run on **Vercel** (team `go-mingle`), deployed from this repository:
 
@@ -140,7 +140,7 @@ The Admin Panel, Partner Portal and API run on **Vercel** (team `go-mingle`), de
 
 All times on interest tables are **Pakistan time (PKT, UTC+05:00)**, wherever the person using the portals is.
 
-## Repository Structure
+## Repository structure
 
 ```
 Go_Mingle/
@@ -226,7 +226,7 @@ Releases up to `v0.5` are tags; later ones are `release/vX.Y.Z` branches merged 
 
 Secrets are never committed: `Development/Backend/.env` (Safepay keys) is git-ignored. Copy `Development/Backend/.env.example` to `.env` and add your own keys. Online, the same settings are Vercel environment variables.
 
-## Quality Checks
+## Quality checks
 
 Every pull request runs `.github/workflows/ci.yml` on GitHub Actions before anything reaches Vercel:
 
@@ -238,7 +238,7 @@ Every pull request runs `.github/workflows/ci.yml` on GitHub Actions before anyt
 
 Dependabot proposes dependency updates weekly.
 
-## Practicum Artifacts
+## Practicum artifacts
 
 Where each evaluated artifact lives.
 
@@ -255,9 +255,9 @@ Where each evaluated artifact lives.
 | 9 | Deployment Guide | [Deployment_Guide.docx](Documentation/Deployment%20Guide/Deployment_Guide.docx) | GM-360 |
 | 10 | Final Report, Presentation & ROI Report | [Documentation/Final Report](Documentation/Final%20Report): report, [presentation](Documentation/Final%20Report/Final_Presentation.html) (HTML with motion, plus PowerPoint), ROI model | GM-361 |
 
-## Documentation Index
+## Documentation index
 
-### Requirement Analysis
+### Requirement analysis
 
 | Document | Description |
 |---|---|
@@ -267,7 +267,7 @@ Where each evaluated artifact lives.
 | [User Stories T-Shirt Sizing](Requirement%20Analysis/User%20Stories/User_Stories_T-Shirt_Sizing.xlsx) | Relative complexity estimates for all 51 stories |
 | [Practicum Queries Answered](Requirement%20Analysis/Practicum%20QnA/Practicum_Queries_Answered.docx) | Answers to practicum queries |
 
-### Project Documentation
+### Project documentation
 
 | Document | Description |
 |---|---|
@@ -286,7 +286,7 @@ Where each evaluated artifact lives.
 | [Final Presentation](Documentation/Final%20Report/Final_Presentation.html) | 11-slide presentation in the GoMingle light theme with motion (logo draw, staggered reveals, count-ups, animated charts, real portal screens); open in a browser, ← → to move, F for full screen. Also as [PowerPoint](Documentation/Final%20Report/Final_Presentation.pptx) with slide transitions and entrance animations (GM-361) |
 | [ROI Model](Documentation/Final%20Report/ROI_Model.xlsx) | Editable 3-year model: 307 % ROI, payback within year 2 (GM-361) |
 
-### Design Document
+### Design document
 
 | Document | Description |
 |---|---|
@@ -295,7 +295,7 @@ Where each evaluated artifact lives.
 | [Design Document](Design/Design%20Document/README.md) | Architecture, ERD, database schema, class diagram, use case diagram, data flow diagrams (level 0 and 1) and flowcharts, each as Mermaid source + SVG + PNG (Jira epic GM-278) |
 | Sprint capacity and velocity | On Jira: task GM-277 and every sprint goal. Team of 3 at 2 hours a day; 2-week sprints (Sprint 0–15) aligned to the project plan with the semester break 19 Dec – 24 Jan. The web portals and API are built over four sprints (Sprint 1–4: build, sign-off, quality and performance, launch readiness); the Mingler app starts in Sprint 5 after the break |
 
-## Key Assumptions and Dependencies
+## Key assumptions and dependencies
 
 The 42-week timeline depends on the following inputs. Any slippage affects the delivery window.
 

@@ -40,7 +40,7 @@ export function ReviewsSummary({ summary }: { summary: Summary }) {
       {/* Mobile puts the score beside the stars; desktop stacks them. */}
       <div className="flex min-w-[80px] flex-row items-center gap-3 md:flex-col md:gap-1">
         <span
-          className="text-[40px] font-extrabold leading-none text-[var(--color-text)]"
+          className="text-[40px] font-semibold leading-none text-[var(--color-text)]"
           aria-label={t('restaurants:partnerReviews.summary.averageLabel')}
         >
           {average}

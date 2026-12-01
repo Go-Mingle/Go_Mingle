@@ -41,7 +41,7 @@ export function EmailStep({
       >
         <ArrowLeft size={14} /> {t('signUp.backToSignIn')}
       </Link>
-      <h1 className="text-[24px] font-bold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
+      <h1 className="text-[24px] font-semibold text-[var(--color-text)] mb-2 font-[var(--font-display)]">
         {t('signUp.title')}
       </h1>
       <p className="text-[14px] text-[var(--color-text-muted)] mb-6">{t('signUp.subtitle')}</p>

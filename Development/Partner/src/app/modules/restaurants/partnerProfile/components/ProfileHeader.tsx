@@ -106,7 +106,7 @@ export function ProfileHeader({
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Placeholders are driven off null, not empty string — a fresh
                 Draft returns null for the name, shown muted like the source. */}
-              <h1 className="m-0 truncate text-[24px] md:text-[28px] font-bold font-[var(--font-display)] leading-tight text-white">
+              <h1 className="m-0 truncate text-[24px] md:text-[28px] font-semibold font-[var(--font-display)] leading-tight text-white">
                 {profile.name ? (
                   profile.name
                 ) : (

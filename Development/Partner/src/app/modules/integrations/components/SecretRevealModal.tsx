@@ -29,7 +29,7 @@ export function SecretRevealModal({ secret, onClose }: SecretRevealModalProps) {
           <div className="w-10 h-10 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center shrink-0">
             <Key size={20} className="text-[var(--color-accent)]" weight="fill" />
           </div>
-          <h3 className="text-[16px] font-bold text-[var(--color-text)] m-0 font-[var(--font-display)]">
+          <h3 className="text-[16px] font-semibold text-[var(--color-text)] m-0 font-[var(--font-display)]">
             {t('reveal.title')}
           </h3>
         </div>

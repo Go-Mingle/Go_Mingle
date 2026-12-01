@@ -24,7 +24,7 @@ export function NotificationsHeader({
 
   return (
     <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <h1 className="text-[20px] sm:text-[26px] font-bold text-[var(--color-text)] m-0 leading-tight font-[var(--font-display)]">
+      <h1 className="text-[20px] sm:text-[26px] font-semibold text-[var(--color-text)] m-0 leading-tight font-[var(--font-display)]">
         {t('title')}
       </h1>
 

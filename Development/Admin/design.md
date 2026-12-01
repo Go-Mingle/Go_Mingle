@@ -10,7 +10,7 @@ The Partner Portal (restaurant-facing) and Mobile App (Mingler-facing) each have
 
 ---
 
-## Brand Foundation
+## Brand foundation
 
 **Tagline:** Elevated dining. Effortless mingling.
 
@@ -32,7 +32,7 @@ The Partner Portal (restaurant-facing) and Mobile App (Mingler-facing) each have
 
 ## Colors
 
-### Admin Panel — Light Mode Only
+### Admin Panel — light mode only
 
 The Admin Panel uses a single light theme. There is no dark mode for this surface. All CSS variable names follow the shared token convention; values are set once in `:root`.
 
@@ -50,7 +50,7 @@ The Admin Panel uses a single light theme. There is no dark mode for this surfac
 - **Hover State** (`--color-hover`, `rgba(15, 167, 157, 0.06)`): Teal-tinted row and button hover surface
 - **Divider** (`--color-divider`, `rgba(0, 0, 0, 0.06)`): Table row lines, section separators
 
-### Partner Portal — Light Mode with Brand Presence
+### Partner Portal — light mode with brand presence
 
 The Partner Portal shares the same base light tokens as the Admin Panel but overrides the header, sidebar, and accent treatments to give restaurant owners a stronger sense of GoMingle brand ownership.
 
@@ -63,7 +63,7 @@ The Partner Portal shares the same base light tokens as the Admin Panel but over
 - **Metric Accent B** (`--color-metric-b`, `#FF6B5B`): Coral for social/engagement metrics (ratings, reviews)
 - All other tokens (text, border, input, hover, divider) are identical to the Admin Panel values above
 
-### Mobile App — Dark Mode (Minglers)
+### Mobile app — dark mode (Minglers)
 
 The Mingler mobile app runs exclusively in dark mode, using the navy canvas to create an immersive, premium dining discovery experience. Both brand colours — Teal and Coral — are fully expressed.
 
@@ -78,7 +78,7 @@ The Mingler mobile app runs exclusively in dark mode, using the navy canvas to c
 - **Border** (`--color-border`, `rgba(255, 255, 255, 0.08)`): Dark-appropriate card outlines
 - **Divider** (`--color-divider`, `rgba(255, 255, 255, 0.06)`): List separators
 
-### Brand Constants (Theme-Invariant)
+### Brand constants (Theme-Invariant)
 
 These values are identical across all surfaces and themes.
 
@@ -89,7 +89,7 @@ These values are identical across all surfaces and themes.
 - **Error / Destructive**: `#C0392B` — critical failure, destructive actions, flagged accounts
 - **Info**: `#1565C0` — informational callouts, Mingle Friendly badges, new feature notices
 
-### Semantic Colours (Theme-Invariant)
+### Semantic colours (Theme-Invariant)
 
 Used for status badges, system states, and validation feedback across all platforms:
 
@@ -98,7 +98,7 @@ Used for status badges, system states, and validation feedback across all platfo
 - **Error** (`#C0392B` text / `#FDEDEC` background): Flagged reviews, failed verifications, destructive action confirmation
 - **Info** (`#1565C0` text / `#E3F0FF` background): Mingle Friendly designation, informational notices
 
-### WCAG 2.1 Contrast Compliance
+### WCAG 2.1 contrast compliance
 
 All primary text and interactive colour pairings meet WCAG 2.1 AA at minimum. The table below documents key pairings:
 
@@ -127,7 +127,7 @@ GoMingle uses a single typeface across all platforms: **Poppins** (Google Fonts)
 - **UI Font**: Poppins — used for all body text, labels, descriptions, navigation items, and table content
 - **Mono Font**: JetBrains Mono — used for version tags, numeric identifiers in data tables, commission values, and Safepay account IDs where digit alignment matters
 
-### Type Scale
+### Type scale
 
 | Role        | Font           | Size | Weight | Line Height | Usage                                                            |
 | ----------- | -------------- | ---- | ------ | ----------- | ---------------------------------------------------------------- |
@@ -143,7 +143,7 @@ GoMingle uses a single typeface across all platforms: **Poppins** (Google Fonts)
 | Label / Tag | Poppins        | 11px | 600    | —           | Uppercase column headers, chip labels — letter-spacing 0.08em    |
 | Code / Mono | JetBrains Mono | 13px | 400    | 1.6         | Commission values, Safepay IDs, version tags, numeric identifiers |
 
-### Tailwind Font Utilities
+### Tailwind font utilities
 
 Define these in `src/index.css` under `@theme`:
 
@@ -371,7 +371,7 @@ Add these to :root in src/index.css:
 
 In Tailwind v4, spacing utilities map to the 4-point grid. Use only these Tailwind spacing values: p-1 (4px), p-2 (8px), p-3 (12px), p-4 (16px), p-5 (20px), p-6 (24px), p-8 (32px), p-10 (40px), p-12 (48px), p-16 (64px) and their directional equivalents (px-, py-, pt-, pr-, pb-, pl-). Do not use p-1.5, p-2.5, p-3.5 or any half-step values.
 
-## Border Radius
+## Border radius
 
 | Token | Value | Component Usage                               |
 | ----- | ----- | --------------------------------------------- |
@@ -399,9 +399,9 @@ For teal-tinted shadows on primary interactive elements (e.g. active CTA buttons
 
 ---
 
-## Theme System
+## Theme system
 
-### Implementation Rules
+### Implementation rules
 
 The Admin Panel operates in **light mode only**. There is no theme toggle on the Admin or Partner portals. The mobile app operates in **dark mode only**. Because these surfaces are separate applications, each simply sets its theme on mount without a user-facing toggle.
 
@@ -409,7 +409,7 @@ The Admin Panel operates in **light mode only**. There is no theme toggle on the
 - **ALL** surface-sensitive colours must use CSS variables — never hardcoded Tailwind tokens or hex values
 - On app mount, `App.tsx` sets `document.documentElement.dataset.theme` synchronously to prevent flash
 
-### CSS Variable Usage in Components
+### CSS variable usage in components
 
 **Correct — always use CSS variables for surface-sensitive colours:**
 
@@ -436,19 +436,19 @@ className = 'bg-[#0D2233]' /* hardcoded navy, no token reference */
 
 ---
 
-## Platform-Specific Surfaces
+## Platform-Specific surfaces
 
-### Super Admin Portal — Light, Data-First, Minimal Colour
+### Super Admin Portal — light, Data-First, minimal colour
 
 Purpose: Platform governance. Colour used only for status indicators and one or two key metric accents. Everything else is navy text on white or light-gray surfaces. Admins must scan and act fast — visual noise is a direct cost to operational efficiency.
 
 Colour restraint rules for this surface: the primary accent (Teal) appears only on active nav states, primary CTAs, and focus rings. Coral does not appear as a foreground colour on this surface. Semantic colours (success/warning/error/info) are used exclusively for status badges and system alerts.
 
-### Partner Portal — Branded, Operator-Focused
+### Partner Portal — branded, Operator-Focused
 
 Purpose: Restaurant management. Teal is the dominant brand signal — it appears in the header, active sidebar states, and primary CTAs. The navy sidebar creates clear structural hierarchy. Partners should feel they are operating within the GoMingle brand without being distracted from their operational tasks. Coral appears only as an accent for social or engagement-oriented metrics (ratings, review counts).
 
-### Mobile App — Full Brand, Immersive Dark Mode
+### Mobile app — full brand, immersive dark mode
 
 Purpose: Dining discovery and social mingling for end users. Both brand colours are fully expressed. Teal is the primary interactive colour across all tap targets, CTAs, and navigation. Coral communicates urgency, social proof, and limited availability ("2 spots left", "Tonight only"). The navy canvas creates a premium, exclusive atmosphere appropriate for elevated dining experiences.
 
@@ -474,7 +474,7 @@ Purpose: Dining discovery and social mingling for end users. Both brand colours 
 | md   | 8px 20px  | 13px      | 38px   |
 | lg   | 10px 24px | 14px      | 44px   |
 
-#### Disabled State
+#### Disabled state
 
 - 0.4 opacity applied to all variants
 - `cursor-not-allowed`
@@ -482,7 +482,7 @@ Purpose: Dining discovery and social mingling for end users. Both brand colours 
 
 ---
 
-### Status Badges
+### Status badges
 
 GoMingle uses status badges extensively across restaurant accounts, user accounts, booking records, and payout entries. All badges use the semantic colour system.
 
@@ -521,7 +521,7 @@ GoMingle uses status badges extensively across restaurant accounts, user account
 
 ---
 
-### Data Tables
+### Data tables
 
 Data tables are the primary interface component across Restaurant Management, User Management, Finance, and Change Log modules.
 
@@ -537,7 +537,7 @@ Data tables are the primary interface component across Restaurant Management, Us
 
 ---
 
-### Sidebar Navigation
+### Sidebar navigation
 
 - **Background**: `var(--color-sidebar)`
 - **Width**: 240px expanded, 64px icon-only collapsed
@@ -552,7 +552,7 @@ The Admin Panel sidebar shows only the sub-modules permitted by the logged-in ad
 
 ---
 
-## Responsive Guidelines
+## Responsive guidelines
 
 The GoMingle Admin Portal must be fully responsive across all breakpoints from 320px mobile to 1920px widescreen. Every page, component, and layout must be tested and verified at each breakpoint before a module is considered complete. No horizontal scrolling is permitted at any viewport width.
 
@@ -711,7 +711,7 @@ Before marking any module complete, test and pass all of the following breakpoin
 
 Record failures in the PR description. No module is complete until all 7 breakpoints pass.
 
-## Do's and Don'ts
+## Do's and don'ts
 
 1. **Do** use CSS variables for all surface-sensitive colours — backgrounds, text, borders. Never hardcode hex or Tailwind tokens for values that differ between the Admin, Partner, and App surfaces.
 2. **Do** restrict Teal to interactive elements, active states, and CTAs in the Admin Panel — do not use it as a decorative fill or background.

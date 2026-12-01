@@ -1,6 +1,6 @@
 {
-  "section": "MANAGE",
-  "title": "Interest Tables",
+  "section": "Manage",
+  "title": "Interest tables",
   "searchPlaceholder": "Search by name, restaurant or topic…",
   "emptyAll": "No interest tables yet. Create one to get started.",
   "pickRestaurant": {
@@ -16,11 +16,11 @@
     "makeAvailable": "Make available for booking"
   },
   "card": {
-    "dateTime": "Date & Time",
-    "maxGuests": "Max Guests",
+    "dateTime": "Date & time",
+    "maxGuests": "Max guests",
     "availability": "Availability",
     "promingler": "Pro Mingler",
-    "menuOption": "Menu Option",
+    "menuOption": "Menu option",
     "date": "Date",
     "bookingId": "Booking ID",
     "bill": "Bill",
@@ -29,22 +29,22 @@
   },
   "table": {
     "headers": {
-      "table": "TABLE",
-      "restaurant": "RESTAURANT",
-      "seatsBooked": "SEATS BOOKED",
-      "minMinglers": "MIN MINGLERS",
-      "maxMinglers": "MAX MINGLERS",
-      "cancellationTime": "CANCELLATION TIME",
-      "timeLeft": "TIME LEFT",
-      "status": "STATUS",
-      "created": "CREATED",
-      "name": "INTEREST TABLE",
-      "topic": "TOPIC",
-      "assignedTable": "ASSIGNED TABLE",
-      "dateTime": "DATE & TIME",
-      "maxGuests": "MAX GUESTS",
+      "table": "Table",
+      "restaurant": "Restaurant",
+      "seatsBooked": "Seats booked",
+      "minMinglers": "Min minglers",
+      "maxMinglers": "Max minglers",
+      "cancellationTime": "Cancellation time",
+      "timeLeft": "Time left",
+      "status": "Status",
+      "created": "Created",
+      "name": "Interest table",
+      "topic": "Topic",
+      "assignedTable": "Assigned table",
+      "dateTime": "Date & time",
+      "maxGuests": "Max guests",
       "promingler": "Pro Mingler",
-      "actions": "ACTIONS"
+      "actions": "Actions"
     },
     "search": {
       "table": "Search tables…",
@@ -59,7 +59,7 @@
   },
   "status": {
     "draft": "Draft",
-    "coming_soon": "Coming Soon",
+    "coming_soon": "Coming soon",
     "pending": "Pending",
     "confirmed": "Confirmed",
     "completed": "Completed",
@@ -67,11 +67,11 @@
   },
   "mode": {
     "label": "Availability",
-    "available_now": "Available Now",
-    "coming_soon": "Coming Soon"
+    "available_now": "Available now",
+    "coming_soon": "Coming soon"
   },
   "inviteOnly": {
-    "label": "Invite Only",
+    "label": "Invite only",
     "yes": "Yes",
     "no": "No",
     "helper": "Only invited Minglers can see and book this table. Cannot be turned off once published.",
@@ -81,7 +81,7 @@
   "promingler": {
     "label": "Promingler",
     "none": "None",
-    "selfCaptain": "Self Captain",
+    "selfCaptain": "Self captain",
     "verified": "Verified Promingler",
     "crown": "Promingler",
     "helper": "Assign a Promingler to host this table. They are auto-booked at publish with no charge.",
@@ -94,11 +94,11 @@
     "changeConfirm": "Confirm change"
   },
   "guests": {
-    "min": "Min Guests",
-    "max": "Max Guests"
+    "min": "Min guests",
+    "max": "Max guests"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {
@@ -153,7 +153,7 @@
     "saveDraft": "Save as Draft",
     "saveChanges": "Save changes",
     "publish": "Publish",
-    "createPublish": "Create and Publish",
+    "createPublish": "Create and publish",
     "coverImage": "Cover image",
     "coverImageTitle": "Click or drag image to upload",
     "coverImageHint": "Optional · 4:3 recommended · PNG or JPEG · under 10MB. Falls back to the restaurant photo.",
@@ -222,32 +222,36 @@
     "tabs": {
       "overview": "Overview",
       "bookings": "Bookings",
-      "combos": "Menu Options",
+      "combos": "Menu options",
       "invited": "Invited",
-      "media": "Photos & Videos"
+      "media": "Photos & videos"
     },
     "invited": {
       "invited": "Invited",
-      "joined": "Table Booked",
-      "cols": { "mingler": "MINGLER", "status": "STATUS", "dateInvited": "DATE INVITED" },
+      "joined": "Table booked",
+      "cols": {
+        "mingler": "Mingler",
+        "status": "Status",
+        "dateInvited": "Date invited"
+      },
       "searchMingler": "Search minglers…",
       "viaPromingler": "Managed via Change Promingler",
-      "cancelInvite": "Cancel Invite",
+      "cancelInvite": "Cancel invite",
       "cancelTitle": "Cancel this invite?",
       "cancelDesc": "{{name}} will no longer be able to see or book this table.",
-      "cancelOk": "Cancel Invite",
-      "keep": "Keep Invite",
+      "cancelOk": "Cancel invite",
+      "keep": "Keep invite",
       "add": "Add",
       "addPlaceholder": "Invite a Mingler…",
       "empty": "No one has been invited to this table yet.",
       "updatedToast": "Invite list updated."
     },
     "bookingCols": {
-      "mingler": "MINGLER",
-      "combo": "MENU OPTION",
-      "date": "DATE",
-      "status": "STATUS",
-      "bill": "BILL"
+      "mingler": "Mingler",
+      "combo": "Menu option",
+      "date": "Date",
+      "status": "Status",
+      "bill": "Bill"
     },
     "bookingSearch": {
       "mingler": "Search minglers…"
@@ -258,8 +262,8 @@
     "mediaEmpty": "No media added for this table.",
     "bookingModal": {
       "title": "Booking details",
-      "detailTab": "Booking Detail",
-      "itemisedTab": "Itemised Bill",
+      "detailTab": "Booking detail",
+      "itemisedTab": "Itemised bill",
       "itemisedDisabled": "Itemised bill is only available for completed bookings.",
       "bookingId": "Booking ID",
       "mingler": "Mingler",
@@ -275,7 +279,7 @@
     "sponsoredNo": "No",
     "captain": "Captain of this interest table",
     "createdOn": "Created {{date}}",
-    "copyLink": "Copy Link",
+    "copyLink": "Copy link",
     "linkCopied": "Link copied",
     "makeAvailable": {
       "confirmTitle": "Make this table available for booking?",
@@ -284,25 +288,25 @@
       "ok": "Make available"
     },
     "cancelTable": {
-      "action": "Cancel Table",
+      "action": "Cancel table",
       "confirmTitle": "Cancel this interest table?",
       "confirmDesc": "All active bookings are cancelled; card holds are released and confirmed charges refunded.",
-      "ok": "Cancel Table",
-      "keep": "Keep Table"
+      "ok": "Cancel table",
+      "keep": "Keep table"
     },
     "deleteTable": {
       "action": "Delete",
       "confirmTitle": "Delete this interest table?",
       "confirmDesc": "This permanently removes the table. Any active bookings are cancelled and refunded.",
       "ok": "Delete",
-      "keep": "Keep Table"
+      "keep": "Keep table"
     },
     "cancelBooking": {
       "action": "Cancel",
       "confirmTitle": "Cancel this booking?",
       "confirmDesc": "The card hold is released, or the charge refunded if already confirmed.",
-      "ok": "Cancel Booking",
-      "keep": "Keep Booking"
+      "ok": "Cancel booking",
+      "keep": "Keep booking"
     }
   },
   "timer": {

@@ -7,7 +7,7 @@ import type { useOverviewCards } from '../hooks/useOverviewCards'
 
 type Cards = ReturnType<typeof useOverviewCards>
 
-const LABEL = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 const FIELD_ERROR = 'mt-1 text-[12px] text-[var(--color-error)]'
 
 /**

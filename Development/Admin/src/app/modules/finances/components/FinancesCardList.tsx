@@ -11,7 +11,7 @@ interface FinancesCardListProps {
 }
 
 const LABEL_CLS =
-  'text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-subtle)] font-[var(--font-ui)] mb-[3px]'
+  'text-xs font-medium text-[var(--color-text-subtle)] font-[var(--font-ui)] mb-[3px]'
 const VALUE_BASE_CLS = 'text-[13px] font-[var(--font-ui)]'
 
 export const FinancesCardList = memo(function FinancesCardList({
@@ -83,10 +83,10 @@ export const FinancesCardList = memo(function FinancesCardList({
 
           {/* Row 3: Total Amount */}
           <div className="flex justify-between items-center pt-2.5 border-t border-[var(--color-divider)]">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-subtle)] font-[var(--font-ui)]">
+            <span className="text-xs font-medium text-[var(--color-text-subtle)] font-[var(--font-ui)]">
               {t('card.totalAmount')}
             </span>
-            <span className="text-[15px] font-bold text-[var(--color-text)] font-[var(--font-ui)]">
+            <span className="text-[15px] font-semibold text-[var(--color-text)] font-[var(--font-ui)]">
               PKR {record.totalAmount.toLocaleString()}
             </span>
           </div>

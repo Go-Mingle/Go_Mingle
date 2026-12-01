@@ -13,8 +13,7 @@ type Options = ReturnType<typeof useMenuOptionsTab>
 
 const FIELD_ERROR = 'mt-1 text-[12px] text-[var(--color-error)]'
 // Uppercase, letter-spaced label matching the source's `.app-form` treatment.
-const LABEL =
-  'mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]'
+const LABEL = 'mb-1.5 block text-xs font-medium text-[var(--color-text-muted)]'
 
 /**
  * Add / edit a menu option (US-03).
@@ -82,7 +81,7 @@ export function MenuOptionFormModal({ c }: { c: Options }) {
           </div>
         </div>
 
-        <div className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+        <div className="mt-4 mb-2 text-xs font-medium text-[var(--color-text-muted)]">
           {t('restaurants:partnerMenu.form.sections')}
         </div>
         {c.errors.courses && <p className={`${FIELD_ERROR} mb-2`}>{c.errors.courses}</p>}

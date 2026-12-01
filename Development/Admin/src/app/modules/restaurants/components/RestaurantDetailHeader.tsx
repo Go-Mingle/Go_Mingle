@@ -129,11 +129,11 @@ export function RestaurantDetailHeader({
                   className="h-[68px] w-[68px] shrink-0 rounded-[18px] border-4 border-white object-cover"
                 />
               ) : (
-                <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[18px] border-4 border-white bg-[var(--color-accent)] text-[18px] font-bold text-(--color-on-accent)">
+                <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[18px] border-4 border-white bg-[var(--color-accent)] text-[18px] font-semibold text-(--color-on-accent)">
                   {getRestaurantInitials((restaurant.name as string) ?? '')}
                 </div>
               )}
-              <h1 className="m-0 text-[22px] font-bold leading-tight text-white">
+              <h1 className="m-0 text-[22px] font-semibold leading-tight text-white">
                 {restaurant.name as string}
               </h1>
               <div className="flex flex-wrap gap-2">
@@ -182,13 +182,13 @@ export function RestaurantDetailHeader({
                   className="w-[84px] h-[84px] rounded-[22px] shrink-0 border-4 border-white object-cover shadow-[var(--shadow-md)]"
                 />
               ) : (
-                <div className="w-[84px] h-[84px] rounded-[22px] shrink-0 border-4 border-white flex items-center justify-center text-(--color-on-accent) text-[22px] font-bold font-(--font-ui) bg-[var(--color-accent)]">
+                <div className="w-[84px] h-[84px] rounded-[22px] shrink-0 border-4 border-white flex items-center justify-center text-(--color-on-accent) text-[22px] font-semibold font-(--font-ui) bg-[var(--color-accent)]">
                   {getRestaurantInitials((restaurant.name as string) ?? '')}
                 </div>
               )}
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap mb-1.5">
-                  <h1 className="m-0 text-[28px] leading-tight font-bold text-white truncate">
+                  <h1 className="m-0 text-[28px] leading-tight font-semibold text-white truncate">
                     {restaurant.name as string}
                   </h1>
                   {statusBadge(platformStatusStyle)}

@@ -67,8 +67,6 @@ const textCell = (value: string, color: string) => (
 const CARD_LABEL: React.CSSProperties = {
   fontSize: 10,
   fontWeight: 600,
-  textTransform: 'uppercase',
-  letterSpacing: '0.06em',
   color: 'var(--color-text-subtle)',
   fontFamily: 'var(--font-ui)',
   marginBottom: 3,

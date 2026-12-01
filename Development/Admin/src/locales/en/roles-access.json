@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "moreModules": "+{{count}} more",
   "title": "Roles & access",
   "subtitle": "Bundle module permissions into roles. Assign Super Admin (full access) or Admin (limited) rights.",
@@ -13,7 +13,7 @@
     "headers": {
       "roleName": "Role name",
       "fullAccess": "Full access",
-      "usersAssigned": "Users Assigned",
+      "usersAssigned": "Users assigned",
       "modules": "Modules",
       "created": "Created"
     }
@@ -40,18 +40,18 @@
   },
   "modules": {
     "amenities": "Amenities",
-    "approvalQueue": "Approval Queue",
+    "approvalQueue": "Approval queue",
     "categories": "Categories",
-    "changeLog": "Change Log",
-    "emailTemplates": "Email Templates",
+    "changeLog": "Change log",
+    "emailTemplates": "Email templates",
     "finances": "Finances",
-    "interestTopics": "Interest Topics",
+    "interestTopics": "Interest topics",
     "loyalty": "Loyalty",
     "minglers": "Minglers",
-    "preferenceQuestions": "Preference Questions",
+    "preferenceQuestions": "Preference questions",
     "restaurants": "Restaurants",
-    "rolesAccess": "Roles & Access",
-    "timerSettings": "Timer Settings",
+    "rolesAccess": "Roles & access",
+    "timerSettings": "Timer settings",
     "topics": "Topics",
     "users": "Users"
   },

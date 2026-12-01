@@ -6,16 +6,14 @@ import { useTranslation } from 'react-i18next'
 import { usePartnerEscrowQuery } from '../hooks/useFinancesLedger'
 import { formatPkr } from '../financesFormat'
 
-/** DD-MM-YYYY in Pakistan time, the portal's usual date format. */
+/** `1 Dec 2026` in Pakistan time, the portal's date format. */
 const pkDay = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Karachi',
-    day: '2-digit',
-    month: '2-digit',
+    day: 'numeric',
+    month: 'short',
     year: 'numeric',
-  })
-    .format(new Date(iso))
-    .replace(/\//g, '-')
+  }).format(new Date(iso))
 
 /**
  * The restaurant's Safepay escrow position: money held on Minglers' cards,

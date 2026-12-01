@@ -37,8 +37,7 @@ const ACCENT_BTN =
   'font-(--font-ui) text-[13px] font-medium cursor-pointer transition-colors ' +
   'md:hover:bg-[var(--color-accent)] md:hover:text-(--color-on-accent) whitespace-nowrap'
 
-const MODAL_LABEL =
-  'block text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)] mb-1.5'
+const MODAL_LABEL = 'block text-xs font-medium text-[var(--color-text-muted)] mb-1.5'
 
 interface NotificationsFiltersProps {
   searchTerm: string
@@ -411,7 +410,7 @@ function MobileFilters({
         >
           <Funnel size={16} weight={activeFilterCount > 0 ? 'fill' : 'regular'} />
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-[var(--color-coral)] text-(--color-on-accent) text-[10px] font-bold leading-none">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-[var(--color-coral)] text-(--color-on-accent) text-[10px] font-semibold leading-none">
               {activeFilterCount}
             </span>
           )}

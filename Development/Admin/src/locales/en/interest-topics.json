@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "title": "Topics",
   "search": {
     "placeholder": "Search topics…"
@@ -11,10 +11,10 @@
   },
   "table": {
     "headers": {
-      "topic": "TOPIC",
-      "interests": "INTERESTS",
-      "description": "DESCRIPTION",
-      "tables": "TABLES"
+      "topic": "Topic",
+      "interests": "Interests",
+      "description": "Description",
+      "tables": "Tables"
     },
     "search": {
       "topics": "Search topics…"
@@ -25,7 +25,7 @@
     "tables": "tables"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {

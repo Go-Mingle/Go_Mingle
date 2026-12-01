@@ -32,7 +32,7 @@ export function NotificationsPage() {
   return (
     <div>
       {contextHolder}
-      <h1 className="m-0 mb-6 font-[var(--font-display)] text-xl font-bold leading-tight text-[var(--color-text)] md:text-[26px]">
+      <h1 className="m-0 mb-6 font-[var(--font-display)] text-xl font-semibold leading-tight text-[var(--color-text)] md:text-[26px]">
         {t('title')}
       </h1>
 
@@ -155,7 +155,7 @@ function NotificationsEmptyState() {
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-accent-light)]">
         <Bell size={26} className="text-[var(--color-accent)]" />
       </div>
-      <h3 className="m-0 font-[var(--font-display)] text-[16px] font-bold text-[var(--color-text)]">
+      <h3 className="m-0 font-[var(--font-display)] text-[16px] font-semibold text-[var(--color-text)]">
         {t('screenEmptyTitle')}
       </h3>
       <p className="mb-0 mt-1.5 max-w-[360px] text-[13px] text-[var(--color-text-muted)]">

@@ -111,7 +111,7 @@ export function OtpInput({ value, onChange, length = 6, disabled = false }: OtpI
           onKeyDown={(e) => handleKeyDown(idx, e)}
           onPaste={(e) => handlePaste(idx, e)}
           onFocus={(e) => e.target.select()}
-          className="h-[52px] min-w-0 flex-1 rounded-[8px] border border-[var(--color-input-border)] bg-[var(--color-input)] text-center text-[20px] font-bold text-[var(--color-text)] transition-[border-color,box-shadow] focus:border-[var(--color-accent)] focus:shadow-[0_0_0_3px_var(--color-accent-light)] focus:outline-none disabled:opacity-40"
+          className="h-[52px] min-w-0 flex-1 rounded-[8px] border border-[var(--color-input-border)] bg-[var(--color-input)] text-center text-[20px] font-semibold text-[var(--color-text)] transition-[border-color,box-shadow] focus:border-[var(--color-accent)] focus:shadow-[0_0_0_3px_var(--color-accent-light)] focus:outline-none disabled:opacity-40"
         />
       ))}
     </div>

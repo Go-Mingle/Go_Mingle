@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "title": "Users",
   "subtitle": "People who can sign in to this restaurant's portal. Owners add and manage them.",
   "actions": {
@@ -12,12 +12,12 @@
   },
   "table": {
     "headers": {
-      "name": "NAME",
-      "designation": "DESIGNATION",
-      "status": "STATUS",
-      "lastActive": "LAST ACTIVE",
-      "role": "ROLE",
-      "email": "EMAIL"
+      "name": "Name",
+      "designation": "Designation",
+      "status": "Status",
+      "lastActive": "Last active",
+      "role": "Role",
+      "email": "Email"
     },
     "searchName": "Search name…",
     "searchDesignation": "Search designation…",
@@ -40,7 +40,7 @@
   },
   "card": {
     "email": "Email",
-    "lastActive": "Last Active",
+    "lastActive": "Last active",
     "active": "Active",
     "suspended": "Suspended"
   },

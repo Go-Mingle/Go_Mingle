@@ -152,7 +152,7 @@ function EditorBody({
     <div className="flex h-full flex-col">
       <div className="flex items-start justify-between gap-3 border-b border-(--color-border) px-5 py-4 md:px-6">
         <div className="min-w-0">
-          <h2 className="m-0 text-[18px] font-bold text-(--color-text) [font-family:var(--font-display)]">
+          <h2 className="m-0 text-[18px] font-semibold text-(--color-text) [font-family:var(--font-display)]">
             {t('editor.title', { name: template.name })}
           </h2>
           <p className="m-0 mt-0.5 text-[13px] text-(--color-text-muted)">{template.description}</p>

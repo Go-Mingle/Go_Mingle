@@ -1,5 +1,5 @@
 {
-  "section": "AUDIT TRAIL",
+  "section": "Audit trail",
   "title": "Change log",
   "subtitle": "Every value change is recorded here. Tamper-proof, exportable, immutable.",
   "errors": {
@@ -33,7 +33,7 @@
     "search": "Search"
   },
   "filters": {
-    "allModules": "All Modules",
+    "allModules": "All modules",
     "filterByModule": "Filter by module",
     "all": "All",
     "create": "Create",
@@ -43,10 +43,10 @@
   "card": {
     "record": "Record",
     "previous": "Previous",
-    "updatedTo": "Updated To"
+    "updatedTo": "Updated to"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   }
 }

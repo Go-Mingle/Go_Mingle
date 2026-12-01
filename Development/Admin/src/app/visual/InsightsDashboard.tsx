@@ -40,7 +40,8 @@ function Panel({
 }
 
 interface TileProps {
-  icon: ReactNode
+  /** Kept for callers; stat cards show the number, not an icon. */
+  icon?: ReactNode
   label: string
   pair?: Pair
   value?: number
@@ -49,16 +50,11 @@ interface TileProps {
   note?: string
 }
 
-function Tile({ icon, label, pair, value, format, against, note }: Readonly<TileProps>) {
+function Tile({ label, pair, value, format, against, note }: Readonly<TileProps>) {
   return (
     <div className="gm-lift bg-[var(--color-card)] rounded-[var(--radius-lg)] shadow-[var(--shadow-sm)] p-5">
-      <div className="flex items-center gap-2 text-[13px] font-medium text-[var(--color-text-secondary)]">
-        <span className="inline-flex items-center justify-center w-7 h-7 rounded-[var(--radius-md)] bg-[var(--color-accent-light)] text-[var(--color-accent-dark)]">
-          {icon}
-        </span>
-        {label}
-      </div>
-      <div className="text-[26px] font-bold text-[var(--color-text)] leading-tight mt-3 whitespace-nowrap">
+      <div className="text-[13px] font-medium text-[var(--color-text-secondary)]">{label}</div>
+      <div className="text-[26px] font-semibold tabular-nums text-[var(--color-text)] leading-tight mt-3 whitespace-nowrap">
         <CountUp value={pair ? pair.value : (value ?? 0)} format={format} />
       </div>
       <div className="mt-1.5 min-h-[18px]">
@@ -104,7 +100,7 @@ function OpenSeatsPill({ booked, total }: { booked: number; total: number }) {
   const open = Math.max(0, total - booked)
   return (
     <span
-      className={`shrink-0 self-center text-[12px] font-bold rounded-full px-2.5 py-1 ${
+      className={`shrink-0 self-center text-[12px] font-semibold rounded-full px-2.5 py-1 ${
         open
           ? 'text-[var(--color-warning)] bg-[var(--color-warning-bg)]'
           : 'text-[var(--color-success)] bg-[var(--color-success-bg)]'
@@ -145,7 +141,7 @@ export function InsightsDashboard({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="font-[var(--font-display)] text-[26px] font-bold text-[var(--color-text)] m-0">
+          <h1 className="font-[var(--font-display)] text-[26px] font-semibold text-[var(--color-text)] m-0">
             {t('title')}
           </h1>
           <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-0">
@@ -231,7 +227,7 @@ export function InsightsDashboard({
               label={t('seats.aria', { booked: seats.booked, capacity: seats.capacity })}
             />
             <div>
-              <div className="text-[22px] font-bold text-[var(--color-text)] leading-tight">
+              <div className="text-[22px] font-semibold text-[var(--color-text)] leading-tight">
                 {seats.capacity ? `${Math.round((seats.booked / seats.capacity) * 100)}%` : '–'}
               </div>
               <div className="text-[12px] text-[var(--color-text-muted)]">
@@ -251,7 +247,7 @@ export function InsightsDashboard({
                     to={tableHref(u)}
                     className="flex items-center gap-3 py-2.5 no-underline rounded-[var(--radius-md)] hover:bg-[var(--color-hover)] -mx-2 px-2"
                   >
-                    <span className="w-[68px] shrink-0 text-[13px] font-bold text-[var(--color-text)]">
+                    <span className="w-[68px] shrink-0 text-[13px] font-semibold text-[var(--color-text)]">
                       {timePk(u.startsAt)}
                     </span>
                     <span className="min-w-0 flex-1">

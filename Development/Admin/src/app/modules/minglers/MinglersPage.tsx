@@ -34,8 +34,6 @@ function MinglerCardList({ data, onCardClick }: MinglerCardListProps) {
   const labelStyle: React.CSSProperties = {
     fontSize: 11,
     fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: '0.06em',
     color: 'var(--color-text-muted)',
     fontFamily: 'var(--font-ui)',
     marginBottom: 2,
@@ -87,7 +85,7 @@ function MinglerCardList({ data, onCardClick }: MinglerCardListProps) {
                   overflow: 'hidden',
                   color: '#fff',
                   fontSize: 13,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   fontFamily: 'var(--font-ui)',
                 }}
               >
@@ -297,7 +295,7 @@ export function MinglersPage() {
           style={{
             margin: 0,
             fontSize: isMobile ? 20 : 26,
-            fontWeight: 700,
+            fontWeight: 600,
             color: 'var(--color-text)',
             fontFamily: 'var(--font-ui)',
           }}

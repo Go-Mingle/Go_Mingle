@@ -32,9 +32,9 @@ export function Topbar() {
           </button>
         )}
 
-        {/* Welcome label — hidden on small viewports */}
-        <span className="hidden sm:block text-sm font-semibold text-[var(--color-text)]">
-          {t('topbar.welcomeBack')}
+        {/* Context label — hidden on small viewports */}
+        <span className="hidden sm:block text-sm font-medium text-[var(--color-text-secondary)]">
+          {t('topbar.context')}
         </span>
       </div>
 

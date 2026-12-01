@@ -30,7 +30,7 @@ export function TabEmptyState({ IconComp, title, description, action, compact }:
           <IconComp size={compact ? 22 : 26} />
         </TablePlate>
       </div>
-      <h3 className="text-[16px] font-bold text-[var(--color-text)] m-0 font-[var(--font-display)]">
+      <h3 className="text-[16px] font-semibold text-[var(--color-text)] m-0 font-[var(--font-display)]">
         {title}
       </h3>
       {description ? (

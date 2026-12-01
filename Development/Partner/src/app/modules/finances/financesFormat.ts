@@ -31,12 +31,19 @@ export function formatLoyaltyDeduction(pkr: number, points: number): string {
   return `${formatPkr(pkr)} (${points.toLocaleString('en-US')} pts)`
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
 /**
- * Dates arrive as `YYYY-MM-DD` in Asia/Karachi and are rendered exactly as
- * received (BR-09). This is deliberately not a dayjs pass-through: the rest of
- * the portal formats `DD-MM-YYYY HH:MM`, and reparsing would risk a timezone
- * shift moving a booking to the wrong day.
+ * Dates arrive as `YYYY-MM-DD` in Asia/Karachi (BR-09) and are shown in the
+ * portal's date format, `1 Dec 2026`. The day is rewritten as text, never parsed
+ * into a Date, so no timezone can move a booking to the wrong day. Anything that
+ * is not a plain calendar date is shown as received.
  */
 export function formatLedgerDate(date: string | null | undefined): string {
-  return date?.trim() || '—'
+  const raw = date?.trim()
+  if (!raw) return '—'
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw)
+  if (!m) return raw
+  const month = MONTHS[Number(m[2]) - 1]
+  return month ? `${Number(m[3])} ${month} ${m[1]}` : raw
 }

@@ -1,6 +1,6 @@
 {
-  "section": "CONFIGURE",
-  "title": "Preference Questions",
+  "section": "Configure",
+  "title": "Preference questions",
   "actions": {
     "newQuestion": "New question"
   },
@@ -22,7 +22,7 @@
     "multi": "Multi select"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}}",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}}/page"
   },
   "form": {

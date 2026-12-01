@@ -66,12 +66,12 @@ export function MinglerProfileModal({
       {query.data && (
         <div>
           <div className="flex items-center gap-3 border-b border-[var(--color-divider)] pb-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-light)] text-[16px] font-bold text-[var(--color-accent)]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-light)] text-[16px] font-semibold text-[var(--color-accent)]">
               {query.data.fullName.trim().charAt(0).toUpperCase() || '?'}
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-[15px] font-bold text-[var(--color-text)]">
+                <span className="truncate text-[15px] font-semibold text-[var(--color-text)]">
                   {query.data.fullName}
                 </span>
                 {prominglerBadge(query.data.proMinglerKind).show && (
@@ -119,7 +119,7 @@ function PreferencesGrid({ preferences }: { preferences: EatingPreference[] }) {
         const answers = preferenceAnswers(preference)
         return (
           <div key={preference.question}>
-            <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
+            <p className="m-0 text-xs font-medium text-[var(--color-text-muted)]">
               {preference.question}
             </p>
             <p

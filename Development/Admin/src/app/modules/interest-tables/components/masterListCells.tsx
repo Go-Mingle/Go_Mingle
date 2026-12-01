@@ -15,7 +15,7 @@ const TONE = {
  */
 const SIZE = {
   cell: 'font-(--font-ui) text-[14px] font-medium',
-  label: 'font-(--font-ui) text-[10px] font-semibold uppercase tracking-[0.06em]',
+  label: 'font-(--font-ui) text-xs font-medium',
 } as const
 
 export type CellSize = keyof typeof SIZE

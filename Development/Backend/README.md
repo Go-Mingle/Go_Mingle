@@ -132,7 +132,7 @@ moved.
 
 `npm run reset-data` deletes the built-in database (stop the server first).
 
-## Bookings, Guests Arrived and no-show
+## Bookings, guests arrived and no-show
 
 - Each restaurant sets a **no-show policy** in the Partner Portal (Restaurant
   Profile → No-Show Policy): a penalty per empty seat and a free-cancellation

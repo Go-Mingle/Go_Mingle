@@ -55,7 +55,7 @@ export function formatMasterListDateTime(startDate?: string, startTime?: string)
   if (!startDate) return EM_DASH
   const parsed = dayjs(`${startDate} ${startTime ?? '00:00'}`, API_DATE_TIME_FORMAT)
   if (!parsed.isValid()) return EM_DASH
-  return parsed.format('DD-MM-YYYY · h:mm A')
+  return parsed.format('D MMM YYYY, h:mm A')
 }
 
 /**

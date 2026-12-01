@@ -18,7 +18,7 @@ export function AppDetailDeclinedBanner({ rejections }: AppDetailDeclinedBannerP
       <div className="flex items-start gap-3">
         <XCircle size={20} className="text-(--color-error) shrink-0 mt-0.5" />
         <div className="flex flex-col">
-          <span className="text-sm font-bold text-(--color-error)">
+          <span className="text-sm font-semibold text-(--color-error)">
             {t('detail.declinedTitle')}
           </span>
           <span className="text-xs text-(--color-text-muted) mt-0.5">
@@ -33,7 +33,7 @@ export function AppDetailDeclinedBanner({ rejections }: AppDetailDeclinedBannerP
 
       {history.length > 0 && (
         <div className="flex flex-col gap-2 pl-8">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-(--color-text-subtle)">
+          <span className="text-xs font-medium text-(--color-text-subtle)">
             {t('detail.rejectionHistory')}
           </span>
           {history.map((r, i) => (

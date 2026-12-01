@@ -1,5 +1,5 @@
 {
-  "section": "CONFIGURE",
+  "section": "Configure",
   "title": "Interests",
   "actions": {
     "newInterest": "New interest",
@@ -8,8 +8,8 @@
   },
   "table": {
     "headers": {
-      "name": "INTEREST",
-      "category": "CATEGORY"
+      "name": "Interest",
+      "category": "Category"
     },
     "search": {
       "name": "Search interests…",
@@ -17,7 +17,7 @@
     }
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {
@@ -26,7 +26,7 @@
     "name": "Interest name",
     "namePlaceholder": "e.g. Wine, Books, Technology",
     "nameRequired": "Interest name is required.",
-    "category": "Interest Category",
+    "category": "Interest category",
     "categoryPlaceholder": "Select or type a category",
     "categoryHelper": "Pick an existing category or type a new one to create it.",
     "categoryRequired": "A category is required.",

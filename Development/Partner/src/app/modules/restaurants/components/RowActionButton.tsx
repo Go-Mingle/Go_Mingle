@@ -29,7 +29,7 @@ export function RowActionButton({
           onClick()
         }}
         style={{ '--hover-bg': hoverBg, '--hover-color': hoverColor } as CSSProperties}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-all duration-150 ease-out hover:bg-[var(--hover-bg)] hover:text-[var(--hover-color)]"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.2,0,0,1)] hover:bg-[var(--hover-bg)] hover:text-[var(--hover-color)]"
       >
         {children}
       </div>

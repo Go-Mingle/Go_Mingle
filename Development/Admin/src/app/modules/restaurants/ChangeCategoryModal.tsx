@@ -38,7 +38,7 @@ export function ChangeCategoryModal({
       footer={null}
       closable
       title={
-        <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--color-text)' }}>
+        <span style={{ fontSize: 17, fontWeight: 600, color: 'var(--color-text)' }}>
           Change category
         </span>
       }

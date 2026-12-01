@@ -1,4 +1,4 @@
-# Partner Portal J1 — Signup (frontend)
+# Partner Portal J1 — signup (frontend)
 
 **Spec:** `J1-Signup-v1.0` as revised by **CR-51** · **Builds on:** F1 session integration
 
@@ -12,7 +12,7 @@
 
 ---
 
-## 1. The flow as built
+## 1. the flow as built
 
 The client calls **four owned endpoints and makes no Cognito SDK calls during signup**. Every
 Cognito operation — `SignUp`, `ConfirmSignUp`, `ResendConfirmationCode`, the password set —
@@ -35,7 +35,7 @@ anyone else to finish (CR-51 AC-6).
 A consequence worth knowing: **the password screen is a post-login screen.** A partner who
 abandons it already has a working account and recovers through Forgot Password.
 
-## 2. Where the code lives
+## 2. where the code lives
 
 | Concern           | File                                                                     |
 | ----------------- | ------------------------------------------------------------------------ |
@@ -50,9 +50,9 @@ abandons it already has a working account and recovers through Forgot Password.
 
 ---
 
-## 3. Three things worth knowing
+## 3. three things worth knowing
 
-### 3.1 The two clients, and why `complete` uses the ordinary one
+### 3.1 the two clients, and why `complete` uses the ordinary one
 
 `src/shared/api/httpClient.ts` exports **`publicHttpClient`** alongside `httpClient`. Same
 envelope unwrapping, error parsing and Sentry reporting — but no session policy.
@@ -67,7 +67,7 @@ envelope unwrapping, error parsing and Sentry reporting — but no session polic
 `sessionPolicy.test.ts` pins the `publicHttpClient` half (no refresh, no session event, tokens
 untouched); `signupService.test.ts` pins the `complete` half.
 
-### 3.2 The password rule is an OR, and the old gate had a real bug
+### 3.2 the password rule is an OR, and the old gate had a real bug
 
 BR-06 is **≥8 characters plus at least one of** {uppercase, number, symbol}. So `aurelia1`
 and `aurelia!` are both valid.
@@ -77,7 +77,7 @@ class, so `Ab1!` scored **3** and enabled the button — despite being 4 charact
 backend rejects with 422. The gate now calls `meetsPasswordPolicy()`; the meter stayed
 exactly as it was, but it is no longer the accept/reject decision.
 
-### 3.3 There is no client-held proof artifact
+### 3.3 there is no client-held proof artifact
 
 Nothing is carried between `verify` and `complete` except the session `verify` issued, which
 lives in `tokenStore` like any other session. `adoptSession` returns false when the payload
@@ -95,7 +95,7 @@ way.
 
 ---
 
-## 4. Error handling
+## 4. error handling
 
 Every case is wired. Inline errors appear under the step's input; the cases that end the flow
 use toasts.
@@ -189,7 +189,7 @@ Pinned by:
 
 ---
 
-## 5. Empty restaurant name — no change needed
+## 5. empty restaurant name — no change needed
 
 After signup the restaurant has `name: ""` (the column is NOT NULL and the backend doesn't own
 that table). The portal already handles this correctly: `RestaurantProfileHeader` renders
@@ -200,7 +200,7 @@ Verified rather than changed.
 
 ---
 
-## 6. Environment variables
+## 6. environment variables
 
 **No new variables, and signup needs none of them.** With Cognito behind the backend, the
 signup journey runs against `/api/v1/partner/signup/*` alone. The F1 pool variables remain for
@@ -223,7 +223,7 @@ a backend concern, since the browser no longer calls `SignUp`. (Still outstandin
 
 ---
 
-## 7. Testing
+## 7. testing
 
 Run `npm run lint`, `npm run typecheck`, `npm run test:run`, `npm run test:coverage`.
 

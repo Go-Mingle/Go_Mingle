@@ -1,6 +1,6 @@
 {
-  "section": "CONFIGURE",
-  "title": "Interest Tables",
+  "section": "Configure",
+  "title": "Interest tables",
   "actions": {
     "newTable": "New interest table",
     "view": "View",
@@ -23,7 +23,7 @@
   "promingler": {
     "label": "Promingler",
     "none": "None",
-    "selfCaptain": "Self Captain",
+    "selfCaptain": "Self captain",
     "selectLabel": "Pro Mingler",
     "selectPlaceholder": "Select a Pro Mingler",
     "helper": "Assign a Pro Mingler to host this table.",
@@ -35,21 +35,21 @@
   },
   "table": {
     "headers": {
-      "table": "TABLE",
-      "restaurant": "RESTAURANT",
-      "seatsBooked": "SEATS BOOKED",
-      "minMinglers": "MIN MINGLERS",
-      "maxMinglers": "MAX MINGLERS",
-      "cancellationTime": "CANCELLATION TIME",
-      "timeLeft": "TIME LEFT",
-      "status": "STATUS",
-      "created": "CREATED",
-      "name": "INTEREST TABLE",
-      "topic": "TOPIC",
-      "assignedTable": "ASSIGNED TABLE",
-      "dateTime": "DATE & TIME",
-      "maxGuests": "MAX GUESTS",
-      "actions": "ACTIONS"
+      "table": "Table",
+      "restaurant": "Restaurant",
+      "seatsBooked": "Seats booked",
+      "minMinglers": "Min minglers",
+      "maxMinglers": "Max minglers",
+      "cancellationTime": "Cancellation time",
+      "timeLeft": "Time left",
+      "status": "Status",
+      "created": "Created",
+      "name": "Interest table",
+      "topic": "Topic",
+      "assignedTable": "Assigned table",
+      "dateTime": "Date & time",
+      "maxGuests": "Max guests",
+      "actions": "Actions"
     },
     "search": {
       "table": "Search tables…",
@@ -70,7 +70,7 @@
     "coming_soon": "Coming soon"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results",
+    "showing": "{{start}}–{{end}} of {{total}}",
     "perPage": "{{n}} / page"
   },
   "form": {
@@ -216,8 +216,8 @@
     "tabs": {
       "overview": "Overview",
       "bookings": "Bookings",
-      "menuOptions": "Menu Options",
-      "media": "Photos & Videos",
+      "menuOptions": "Menu options",
+      "media": "Photos & videos",
       "invited": "Invited"
     },
     "publish": "Publish",
@@ -243,7 +243,7 @@
     },
     "invited": {
       "invited": "Invited",
-      "joined": "Table Booked",
+      "joined": "Table booked",
       "empty": "No minglers invited yet.",
       "searchMingler": "Search minglers…",
       "add": "Add",
@@ -254,17 +254,17 @@
       "cancelOk": "Cancel invite",
       "keep": "Keep",
       "cols": {
-        "mingler": "MINGLER",
-        "dateInvited": "DATE INVITED",
-        "status": "STATUS"
+        "mingler": "Mingler",
+        "dateInvited": "Date invited",
+        "status": "Status"
       }
     },
     "bookingCols": {
-      "mingler": "MINGLER",
-      "combo": "MENU OPTION",
-      "date": "DATE",
-      "status": "STATUS",
-      "bill": "BILL"
+      "mingler": "Mingler",
+      "combo": "Menu option",
+      "date": "Date",
+      "status": "Status",
+      "bill": "Bill"
     },
     "bookingSearch": {
       "mingler": "Search minglers…"
@@ -276,8 +276,8 @@
     "mediaEmpty": "No media added for this table.",
     "bookingModal": {
       "title": "Booking details",
-      "detailTab": "Booking Detail",
-      "itemisedTab": "Itemised Bill",
+      "detailTab": "Booking detail",
+      "itemisedTab": "Itemised bill",
       "itemisedDisabled": "Itemised bill is only available for completed bookings.",
       "bookingId": "Booking ID",
       "mingler": "Mingler",

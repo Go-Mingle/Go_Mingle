@@ -1,16 +1,16 @@
 {
-  "section": "FINANCES",
+  "section": "Finances",
   "title": "Finances",
   "subtitle": "What you have earned. Mingler payments are held in Safepay escrow and paid to your bank account after each event.",
   "payoutInfo": {
     "active": "Payout account active",
     "notConfigured": "Payout account not configured. Set up your payout info to receive payments.",
-    "setup": "Set Up Payout Info",
-    "update": "Update Payout Info"
+    "setup": "Set up payout info",
+    "update": "Update payout info"
   },
   "payouts": {
     "title": "Payouts",
-    "date": "Payout Date",
+    "date": "Payout date",
     "amount": "Amount",
     "status": "Status",
     "statuses": {
@@ -20,7 +20,7 @@
     }
   },
   "summary": {
-    "overallRevenue": "Overall Revenue",
+    "overallRevenue": "Overall revenue",
     "payments": "{{count}} payments",
     "commissionsLabel": "Commissions",
     "ofRevenue": "{{pct}}% of revenue",
@@ -29,23 +29,23 @@
   },
   "table": {
     "headers": {
-      "bookingId": "BOOKING ID",
-      "restaurant": "RESTAURANT",
-      "mingler": "MINGLER",
-      "interestTable": "INTEREST TABLE",
-      "combo": "COMBO",
-      "date": "DATE",
-      "type": "TYPE",
-      "totalAmount": "TOTAL AMOUNT",
-      "partnerShare": "MY SHARE",
-      "gomingleShare": "GOMINGLE SHARE",
-      "loyaltyUsed": "LOYALTY POINTS USED",
+      "bookingId": "Booking ID",
+      "restaurant": "Restaurant",
+      "mingler": "Mingler",
+      "interestTable": "Interest table",
+      "combo": "Combo",
+      "date": "Date",
+      "type": "Type",
+      "totalAmount": "Total amount",
+      "partnerShare": "My share",
+      "gomingleShare": "GoMingle share",
+      "loyaltyUsed": "Loyalty points used",
       "vat": "VAT",
       "tip": "TIP"
     }
   },
   "types": {
-    "bookingCommission": "Booking Commission",
+    "bookingCommission": "Booking commission",
     "penalty": "Penalty"
   },
   "detail": {
@@ -55,28 +55,28 @@
     "mingler": "Mingler",
     "date": "Date",
     "type": "Type",
-    "totalAmount": "Total Amount",
-    "partnerShare": "My Share",
+    "totalAmount": "Total amount",
+    "partnerShare": "My share",
     "gomingleShare": "GoMingle Share",
-    "loyaltyUsed": "Loyalty Points Used",
+    "loyaltyUsed": "Loyalty points used",
     "close": "Close",
     "vat": "VAT 5%",
     "tip": "Tip",
-    "loyaltyDeduction": "Loyalty Deduction",
+    "loyaltyDeduction": "Loyalty deduction",
     "notFound": "Transaction not found."
   },
   "periods": {
     "today": "Today",
-    "thisWeek": "This Week",
-    "thisMonth": "This Month",
-    "thisYear": "This Year",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "thisYear": "This year",
     "custom": "Custom range",
-    "allTime": "All Time",
+    "allTime": "All time",
     "lastYear": "Last 1 Year",
     "last6Months": "Last 6 Months"
   },
   "popover": {
-    "restaurantInfo": "Restaurant Info",
+    "restaurantInfo": "Restaurant info",
     "category": "Category",
     "city": "City",
     "joined": "Joined",
@@ -95,13 +95,13 @@
     "bookingId": "Booking ID",
     "mingler": "Mingler",
     "date": "Date",
-    "totalAmount": "Total Amount",
+    "totalAmount": "Total amount",
     "viewDetails": "View details",
     "transactionDetails": "Transaction details",
     "minglerProfile": "Mingler profile"
   },
   "pagination": {
-    "showing": "Showing {{start}}–{{end}} of {{total}} results"
+    "showing": "{{start}}–{{end}} of {{total}}"
   },
   "emptyState": {
     "title": "No transactions yet",
@@ -123,16 +123,16 @@
   },
   "tabs": {
     "bookings": "Bookings",
-    "interestTables": "Interest Tables"
+    "interestTables": "Interest tables"
   },
   "breakdown": {
-    "interestTable": "INTEREST TABLE",
-    "bookings": "BOOKINGS",
-    "partnerShare": "MY SHARE",
-    "gomingleShare": "GOMINGLE SHARE",
+    "interestTable": "Interest table",
+    "bookings": "Bookings",
+    "partnerShare": "My share",
+    "gomingleShare": "GoMingle share",
     "vat": "VAT",
     "tip": "TIP",
-    "total": "TOTAL",
+    "total": "Total",
     "bookingsCount": "{{count}} bookings",
     "detailTitle": "Interest table financials",
     "interestTableLabel": "Interest table",

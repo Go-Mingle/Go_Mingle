@@ -67,7 +67,7 @@ export function RestaurantCardList({ data, onCardClick }: RestaurantCardListProp
                       justifyContent: 'center',
                       color: '#fff',
                       fontSize: 13,
-                      fontWeight: 700,
+                      fontWeight: 600,
                       fontFamily: 'var(--font-ui)',
                     }}
                   >

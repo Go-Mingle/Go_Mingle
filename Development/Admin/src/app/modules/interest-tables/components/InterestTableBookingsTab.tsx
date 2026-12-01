@@ -149,7 +149,7 @@ export function InterestTableBookingsTab({ bookings }: Props) {
             color: 'var(--color-text-secondary)',
           }}
         >
-          {dayjs(v).format('DD-MM-YYYY')}
+          {dayjs(v).format('D MMM YYYY')}
         </span>
       ),
     },
@@ -214,8 +214,6 @@ export function InterestTableBookingsTab({ bookings }: Props) {
       style={{
         fontSize: 11,
         fontWeight: 600,
-        textTransform: 'uppercase',
-        letterSpacing: '0.06em',
         color: 'var(--color-text-muted)',
         fontFamily: 'var(--font-ui)',
         marginBottom: 2,
@@ -290,7 +288,7 @@ export function InterestTableBookingsTab({ bookings }: Props) {
                       fontFamily: 'var(--font-ui)',
                     }}
                   >
-                    {dayjs(bk.date).format('DD-MM-YYYY')}
+                    {dayjs(bk.date).format('D MMM YYYY')}
                   </span>
                 </Col>
               </Row>

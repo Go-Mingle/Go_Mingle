@@ -132,7 +132,7 @@ export function FailedCollections({ failures }: { failures: PaymentFailure[] }) 
           weight="fill"
           className={failures.length ? 'text-(--color-error)' : 'text-(--color-text-muted)'}
         />
-        <h2 className="m-0 text-base font-bold text-(--color-text)">
+        <h2 className="m-0 text-base font-semibold text-(--color-text)">
           {t('escrow.failures.title')}
         </h2>
         {failures.length > 0 && (
