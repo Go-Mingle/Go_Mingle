@@ -59,9 +59,9 @@ describe('UsersTable rendering', () => {
     expect(screen.getAllByText('—').length).toBeGreaterThan(0)
   })
 
-  it('formats last active as DD-MM-YYYY', () => {
+  it('formats last active as D MMM YYYY', () => {
     renderTable({ data: [row()] })
-    expect(screen.getByText('04-05-2026')).toBeInTheDocument()
+    expect(screen.getByText('4 May 2026')).toBeInTheDocument()
   })
 
   it('renders an em dash when the user has never logged in (BR-13)', () => {
@@ -130,25 +130,25 @@ describe('UsersTable filter affordances are discoverable (MET-1247)', () => {
 
   it('names the sort affordance on all four sortable columns', () => {
     renderTable()
-    ;['NAME', 'DESIGNATION', 'LAST ACTIVE', 'STATUS'].forEach((column) => {
+    ;['Name', 'Designation', 'Last active', 'Status'].forEach((column) => {
       expect(screen.getByRole('img', { name: `Sort by ${column}` })).toBeInTheDocument()
     })
   })
 
   it('offers a named search control on Name and on Designation (TC-012)', () => {
     renderTable()
-    expect(screen.getByRole('img', { name: 'Search by NAME' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Search by DESIGNATION' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Search by Name' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Search by Designation' })).toBeInTheDocument()
   })
 
   it('offers a named Status filter (TC-013)', () => {
     renderTable()
-    expect(screen.getByRole('img', { name: 'Filter by STATUS' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Filter by Status' })).toBeInTheDocument()
   })
 
   it('offers a named Last Active date filter (TC-014)', () => {
     renderTable()
-    expect(screen.getByRole('img', { name: 'Filter by LAST ACTIVE' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Filter by Last active' })).toBeInTheDocument()
   })
 
   it('drives a name search through to search + searchField', async () => {
@@ -156,8 +156,8 @@ describe('UsersTable filter affordances are discoverable (MET-1247)', () => {
     renderTable({ onListParamsChange })
     const user = userEvent.setup()
 
-    await user.click(filterTrigger('Search by NAME'))
-    await user.type(screen.getByRole('textbox', { name: 'Search by NAME' }), 'yas')
+    await user.click(filterTrigger('Search by Name'))
+    await user.type(screen.getByRole('textbox', { name: 'Search by Name' }), 'yas')
     await user.click(screen.getByRole('button', { name: 'Search' }))
 
     expect(onListParamsChange).toHaveBeenCalledWith(
@@ -170,8 +170,8 @@ describe('UsersTable filter affordances are discoverable (MET-1247)', () => {
     renderTable({ onListParamsChange })
     const user = userEvent.setup()
 
-    await user.click(filterTrigger('Search by DESIGNATION'))
-    await user.type(screen.getByRole('textbox', { name: 'Search by DESIGNATION' }), 'manager')
+    await user.click(filterTrigger('Search by Designation'))
+    await user.type(screen.getByRole('textbox', { name: 'Search by Designation' }), 'manager')
     await user.click(screen.getByRole('button', { name: 'Search' }))
 
     expect(onListParamsChange).toHaveBeenCalledWith(
@@ -184,7 +184,7 @@ describe('UsersTable filter affordances are discoverable (MET-1247)', () => {
     renderTable({ onListParamsChange })
     const user = userEvent.setup()
 
-    await user.click(filterTrigger('Filter by STATUS'))
+    await user.click(filterTrigger('Filter by Status'))
 
     const dropdown = document.querySelector('.ant-table-filter-dropdown') as HTMLElement
     await user.click(within(dropdown).getByText('Suspended'))
@@ -197,9 +197,9 @@ describe('UsersTable filter affordances are discoverable (MET-1247)', () => {
 
   it('opens a labelled date range picker on Last Active', async () => {
     renderTable()
-    await userEvent.setup().click(filterTrigger('Filter by LAST ACTIVE'))
+    await userEvent.setup().click(filterTrigger('Filter by Last active'))
 
-    expect(screen.getByText('Filter by LAST ACTIVE')).toBeInTheDocument()
+    expect(screen.getByText('Filter by Last active')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('From')).toBeInTheDocument()
     expect(screen.getByPlaceholderText('To')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument()
@@ -225,7 +225,7 @@ describe('UsersTable empty body (MET-1307)', () => {
   it('leaves the column headers — and their filters — in place while empty', () => {
     renderTable({ data: [], emptyText: <span>Nothing matched</span> })
     // The advice is "clear the filter", so the filter must still be on screen.
-    expect(screen.getByRole('img', { name: 'Search by NAME' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Search by Name' })).toBeInTheDocument()
   })
 })
 

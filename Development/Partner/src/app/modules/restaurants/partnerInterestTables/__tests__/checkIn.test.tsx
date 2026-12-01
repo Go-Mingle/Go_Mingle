@@ -20,7 +20,7 @@ import { PARTNER_IT_ENDPOINTS } from '../constants'
 import { PartnerInterestTableDetailPage } from '../components/PartnerInterestTableDetailPage'
 
 /**
- * "Guests Arrived" and no-show, through the real hooks and MSW.
+ * "Guests arrived" and no-show, through the real hooks and MSW.
  *
  * Both buttons are bound to flags the server sends (`canCheckIn`,
  * `canMarkNoShow`) and to the ACTIVE-only gate; the tests cover each side.
@@ -44,30 +44,30 @@ beforeEach(() => {
   Object.assign(navigator, { clipboard: { writeText: vi.fn() } })
 })
 
-describe('Guests Arrived', () => {
+describe('Guests arrived', () => {
   it('is not offered before check-in opens', async () => {
     await renderLoaded()
-    expect(screen.queryByRole('button', { name: 'Guests Arrived' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Guests arrived' })).not.toBeInTheDocument()
   })
 
   it('is not offered while the restaurant is not active', async () => {
     setMockCheckInOpen('it-1')
     setMockProfileStatus('PENDING')
     await renderLoaded()
-    expect(screen.queryByRole('button', { name: 'Guests Arrived' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Guests arrived' })).not.toBeInTheDocument()
   })
 
   it('checks in every open booking and completes the table', async () => {
     setMockCheckInOpen('it-1')
     await renderLoaded('bookings')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Guests Arrived' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Guests arrived' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText('Mark guests as arrived?')).toBeInTheDocument()
     expect(
       within(dialog).getByText(/card holds are released and the table is completed/),
     ).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Guests Arrived' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Guests arrived' }))
 
     expect(await screen.findByText(/checked in\. The table is completed\./)).toBeInTheDocument()
     await waitFor(() => expect(mockInterestTableBooking('bk-2')?.status).toBe('COMPLETED'))
@@ -77,7 +77,7 @@ describe('Guests Arrived', () => {
     const header = screen.getByRole('heading', { level: 1 }).closest('.mb-4') as HTMLElement
     await waitFor(() =>
       expect(
-        within(header).queryByRole('button', { name: 'Guests Arrived' }),
+        within(header).queryByRole('button', { name: 'Guests arrived' }),
       ).not.toBeInTheDocument(),
     )
     expect((await screen.findAllByText('Arrived')).length).toBeGreaterThan(0)
@@ -86,7 +86,7 @@ describe('Guests Arrived', () => {
   it('can be dismissed without checking anyone in', async () => {
     setMockCheckInOpen('it-1')
     await renderLoaded()
-    await userEvent.click(await screen.findByRole('button', { name: 'Guests Arrived' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Guests arrived' }))
     const dialog = await screen.findByRole('dialog')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
     expect(mockInterestTableBooking('bk-2')?.status).toBe('CONFIRMED')
@@ -109,9 +109,9 @@ describe('Guests Arrived', () => {
       ),
     )
     await renderLoaded()
-    await userEvent.click(await screen.findByRole('button', { name: 'Guests Arrived' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Guests arrived' }))
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Guests Arrived' }),
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Guests arrived' }),
     )
     expect(
       await screen.findByText('Guests can be checked in from one hour before the table starts.'),

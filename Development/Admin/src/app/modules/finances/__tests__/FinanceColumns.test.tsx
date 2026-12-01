@@ -192,7 +192,7 @@ describe('buildFinanceColumns', () => {
         pagination={false}
       />,
     )
-    expect(screen.getByText('2026-06-29')).toBeInTheDocument()
+    expect(screen.getByText('29 Jun 2026')).toBeInTheDocument()
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
   })
 

@@ -84,7 +84,7 @@ describe('UsersPage list', () => {
   it('reports the server total rather than the page length', async () => {
     renderWithProviders(<UsersPage />)
     await screen.findByText('Yasmeen Iqbal')
-    expect(screen.getByText(/of 4 results/i)).toBeInTheDocument()
+    expect(screen.getByText(/of 4/i)).toBeInTheDocument()
   })
 
   it('requests a new page size from the server', async () => {
@@ -390,9 +390,9 @@ describe('UsersPage empty states (MET-1307)', () => {
   /** Types a Name search that the mock data cannot match. */
   async function searchForNothing() {
     const user = userEvent.setup()
-    const icon = screen.getByRole('img', { name: 'Search by NAME' })
+    const icon = screen.getByRole('img', { name: 'Search by Name' })
     await user.click(icon.closest('.ant-table-filter-trigger') as HTMLElement)
-    await user.type(screen.getByRole('textbox', { name: 'Search by NAME' }), 'zzzzz')
+    await user.type(screen.getByRole('textbox', { name: 'Search by Name' }), 'zzzzz')
     await user.click(screen.getByRole('button', { name: 'Search' }))
   }
 

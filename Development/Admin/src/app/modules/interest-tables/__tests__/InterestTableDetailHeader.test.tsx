@@ -148,7 +148,7 @@ describe('InterestTableDetailHeader', () => {
     renderWithProviders(
       <InterestTableDetailHeader table={makeTable({ created: '2026-07-01T00:00:00' })} />,
     )
-    expect(screen.getByText('Created 01 Jul 2026')).toBeInTheDocument()
+    expect(screen.getByText('Created 1 Jul 2026')).toBeInTheDocument()
   })
 
   it('omits the created line entirely when the timestamp is missing or unparseable', () => {

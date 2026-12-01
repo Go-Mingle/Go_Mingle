@@ -58,8 +58,8 @@ describe('formatLedgerDate', () => {
    * DD-MM-YYYY. Reformatting risks a timezone shift moving a booking a day, so
    * the value is passed straight through.
    */
-  it('renders the date exactly as received', () => {
-    expect(formatLedgerDate('2026-05-04')).toBe('2026-05-04')
+  it('renders the date as day, short month and year without a timezone shift', () => {
+    expect(formatLedgerDate('2026-05-04')).toBe('4 May 2026')
   })
 
   it('does not reformat into the portal-wide convention', () => {

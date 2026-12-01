@@ -126,7 +126,7 @@ describe('PreferenceQuestionsPage — server-side pagination', () => {
     renderWithProviders(<PreferenceQuestionsPage />)
     await screen.findByText('Question 1')
     expect(getUrl()).toContain('pageSize=10')
-    expect(screen.getByText(/Showing 1–10 of 25/)).toBeInTheDocument()
+    expect(screen.getByText(/1–10 of 25/)).toBeInTheDocument()
   })
 
   it('changes the page size and issues a server-side request for the new size', async () => {
@@ -172,6 +172,6 @@ describe('PreferenceQuestionsPage — server-side pagination', () => {
       ),
     )
     renderWithProviders(<PreferenceQuestionsPage />)
-    expect(await screen.findByText(/Showing 0–0 of 0/)).toBeInTheDocument()
+    expect(await screen.findByText(/0–0 of 0/)).toBeInTheDocument()
   })
 })

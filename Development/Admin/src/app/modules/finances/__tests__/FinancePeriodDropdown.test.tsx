@@ -7,7 +7,7 @@ import { FinancePeriodDropdown } from '../components/FinancePeriodDropdown'
 describe('FinancePeriodDropdown', () => {
   it('renders the currently selected period label', () => {
     renderWithProviders(<FinancePeriodDropdown value="all_time" onChange={vi.fn()} />)
-    expect(screen.getByText('All Time')).toBeInTheDocument()
+    expect(screen.getByText('All time')).toBeInTheDocument()
   })
 
   it('calls onChange with the selected period key', async () => {
@@ -15,7 +15,7 @@ describe('FinancePeriodDropdown', () => {
     renderWithProviders(<FinancePeriodDropdown value="all_time" onChange={onChange} />)
     const user = userEvent.setup()
     await user.click(screen.getByRole('combobox'))
-    await user.click(await screen.findByText('This Month'))
+    await user.click(await screen.findByText('This month'))
     expect(onChange.mock.calls[0]?.[0]).toBe('this_month')
   })
 })

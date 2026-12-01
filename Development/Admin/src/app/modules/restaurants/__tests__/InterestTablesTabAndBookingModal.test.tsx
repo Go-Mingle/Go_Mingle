@@ -193,7 +193,7 @@ describe('BookingDetailTabsModal', () => {
     expect(screen.getByText('Aurelia')).toBeInTheDocument()
     expect(screen.getByText('Wine & Dine')).toBeInTheDocument()
     expect(screen.getByText('Tasting Menu')).toBeInTheDocument()
-    expect(screen.getByText('01-07-2026')).toBeInTheDocument()
+    expect(screen.getByText('1 Jul 2026')).toBeInTheDocument()
     expect(screen.getByText('Pending')).toBeInTheDocument()
     expect(screen.getByText('PKR 320')).toBeInTheDocument()
 

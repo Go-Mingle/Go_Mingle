@@ -52,10 +52,10 @@ describe('TransactionDetailModal', () => {
       'Restaurant',
       'Mingler',
       'Date',
-      'My Share',
-      'GoMingle Share',
-      'Loyalty Deduction',
-      'Total Amount',
+      'My share',
+      'GoMingle share',
+      'Loyalty deduction',
+      'Total amount',
     ])
   })
 
@@ -64,7 +64,7 @@ describe('TransactionDetailModal', () => {
     expect(screen.getByText('BK-10044')).toBeInTheDocument()
     expect(screen.getByText('Olive & Ash')).toBeInTheDocument()
     expect(screen.getByText('Danish Ahmed')).toBeInTheDocument()
-    expect(screen.getByText('2026-05-03')).toBeInTheDocument()
+    expect(screen.getByText('3 May 2026')).toBeInTheDocument()
     expect(screen.getByText('PKR 892')).toBeInTheDocument()
     expect(screen.getByText('PKR 177')).toBeInTheDocument()
     expect(screen.getByText('PKR 1,069')).toBeInTheDocument()
@@ -76,7 +76,7 @@ describe('TransactionDetailModal', () => {
    */
   it('spells the platform name correctly in the share label', () => {
     renderModal()
-    expect(screen.getByText('GoMingle Share')).toBeInTheDocument()
+    expect(screen.getByText('GoMingle share')).toBeInTheDocument()
     expect(screen.queryByText(/mingle\s?eat/i)).not.toBeInTheDocument()
   })
 

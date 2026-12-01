@@ -13,7 +13,7 @@ import {
 } from '../masterListHelpers'
 import type { MasterInterestTableItem } from '../types'
 
-const SELF_CAPTAIN = 'Self Captain'
+const SELF_CAPTAIN = 'Self captain'
 
 const sorter = (
   columnKey?: string,
@@ -61,11 +61,11 @@ describe('getProminglerId', () => {
 
 describe('formatMasterListDateTime', () => {
   it('formats the pre-formatted DD-MM-YYYY + HH:MM pair', () => {
-    expect(formatMasterListDateTime('12-07-2026', '20:00')).toBe('12-07-2026 · 8:00 PM')
+    expect(formatMasterListDateTime('12-07-2026', '20:00')).toBe('12 Jul 2026, 8:00 PM')
   })
 
   it('defaults the time when only a date is present', () => {
-    expect(formatMasterListDateTime('12-07-2026')).toBe('12-07-2026 · 12:00 AM')
+    expect(formatMasterListDateTime('12-07-2026')).toBe('12 Jul 2026, 12:00 AM')
   })
 
   it('returns a dash for a missing or unparseable date', () => {

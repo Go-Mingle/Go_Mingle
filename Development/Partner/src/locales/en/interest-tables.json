@@ -283,7 +283,7 @@
     "linkCopied": "Link copied",
     "makeAvailable": {
       "confirmTitle": "Make this table available for booking?",
-      "confirmDesc": "It moves from Coming Soon to Available Now and Minglers can book it immediately.",
+      "confirmDesc": "It moves from coming soon to available now and Minglers can book it immediately.",
       "keep": "Not yet",
       "ok": "Make available"
     },

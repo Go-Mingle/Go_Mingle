@@ -190,7 +190,7 @@ describe('InterestTopicsPage — desktop rendering', () => {
     await screen.findByText('Bare Topic')
     // Sort header toggles asc -> desc and re-requests. AntD renders a duplicate
     // aria-hidden "measure" header, so click the first (visible) match.
-    await user.click(screen.getAllByText('TOPIC')[0])
+    await user.click(screen.getAllByText('Topic')[0])
     await waitFor(() => expect(capturedUrl?.searchParams.get('sortOrder')).toBe('desc'), {
       timeout: 3000,
     })

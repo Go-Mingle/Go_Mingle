@@ -69,21 +69,21 @@ describe('GlobalInterestTablesTable (desktop)', () => {
 
   it('renders every master-list column', () => {
     renderTable()
-    expect(screen.getAllByText('INTEREST TABLE').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('RESTAURANT').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('DATE & TIME').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('MAX GUESTS').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Interest table').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Restaurant').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Date & time').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Max guests').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Availability').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Invite only').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Promingler').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('STATUS').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Status').length).toBeGreaterThan(0)
   })
 
   it('renders the row values', () => {
     renderTable({ items: [row({ maxGuests: 8, inviteOnly: true })] })
     expect(screen.getByText('Alpha Dinner')).toBeInTheDocument()
     expect(screen.getByText('Aurelia')).toBeInTheDocument()
-    expect(screen.getByText('12-07-2026 · 8:00 PM')).toBeInTheDocument()
+    expect(screen.getByText('12 Jul 2026, 8:00 PM')).toBeInTheDocument()
     expect(screen.getByText('8')).toBeInTheDocument()
     expect(screen.getByText('Available now')).toBeInTheDocument()
     expect(screen.getByText('Yes')).toBeInTheDocument()
@@ -114,7 +114,7 @@ describe('GlobalInterestTablesTable (desktop)', () => {
 
   it('renders Self Captain when there is no promingler', () => {
     renderTable({ items: [row({ promingler: null })] })
-    expect(screen.getByText('Self Captain')).toBeInTheDocument()
+    expect(screen.getByText('Self captain')).toBeInTheDocument()
   })
 
   it('renders a bare promingler name without a link', async () => {
@@ -209,7 +209,7 @@ describe('GlobalInterestTablesTable (desktop)', () => {
   it('surfaces a sort change through onParamsChange', async () => {
     const onParamsChange = vi.fn()
     renderTable({ onParamsChange })
-    await userEvent.click(screen.getAllByText('MAX GUESTS')[0])
+    await userEvent.click(screen.getAllByText('Max guests')[0])
     expect(onParamsChange).toHaveBeenCalledWith(
       expect.objectContaining({ sortBy: 'maxGuests', sortOrder: 'asc' }),
     )
@@ -269,14 +269,14 @@ describe('GlobalInterestTablesTable (mobile)', () => {
     expect(document.querySelector('table')).toBeNull()
     expect(screen.getByText('Alpha Dinner')).toBeInTheDocument()
     expect(screen.getByText('Aurelia')).toBeInTheDocument()
-    expect(screen.getByText('12-07-2026 · 8:00 PM')).toBeInTheDocument()
+    expect(screen.getByText('12 Jul 2026, 8:00 PM')).toBeInTheDocument()
     expect(screen.getByText('Available now')).toBeInTheDocument()
     expect(screen.getByText('Laiba Hassan')).toBeInTheDocument()
   })
 
   it('shows Self Captain and a dash for a bare row', () => {
     renderTable({ items: [row({ restaurant: null, availabilityMode: undefined as never })] })
-    expect(screen.getByText('Self Captain')).toBeInTheDocument()
+    expect(screen.getByText('Self captain')).toBeInTheDocument()
     expect(screen.getAllByText('—').length).toBeGreaterThan(0)
   })
 

@@ -610,7 +610,7 @@ describe('EscrowPage', () => {
   it('navigates back to Finances', async () => {
     const user = userEvent.setup()
     renderPage()
-    await user.click(await screen.findByRole('button', { name: /Back to Finances/ }))
+    await user.click(await screen.findByRole('button', { name: /Back to finances/ }))
     expect(await screen.findByText('Finances home')).toBeInTheDocument()
   })
 })

@@ -364,7 +364,7 @@ describe('RestaurantsPagination', () => {
         onPageSizeChange={() => {}}
       />,
     )
-    expect(screen.getByText(/Showing 1–10 of 50/)).toBeInTheDocument()
+    expect(screen.getByText(/1–10 of 50/)).toBeInTheDocument()
     await userEvent.setup().click(screen.getByTitle('Next Page'))
     expect(onPage).toHaveBeenCalled()
   })
@@ -379,7 +379,7 @@ describe('RestaurantsPagination', () => {
         onPageSizeChange={() => {}}
       />,
     )
-    expect(screen.getByText(/Showing 0–0 of 0/)).toBeInTheDocument()
+    expect(screen.getByText(/0–0 of 0/)).toBeInTheDocument()
   })
 
   it('formats large totals with thousands separators', () => {
@@ -392,7 +392,7 @@ describe('RestaurantsPagination', () => {
         onPageSizeChange={() => {}}
       />,
     )
-    expect(screen.getByText(/Showing 51–100 of 12,345/)).toBeInTheDocument()
+    expect(screen.getByText(/51–100 of 12,345/)).toBeInTheDocument()
   })
 
   it('changes page size', async () => {

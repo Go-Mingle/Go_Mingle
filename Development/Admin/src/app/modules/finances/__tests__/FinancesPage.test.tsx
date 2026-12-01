@@ -125,8 +125,8 @@ describe('FinancesPage', () => {
   it('correctly formats the API\'s "DD-MM-YYYY" date instead of showing Invalid Date', async () => {
     renderWithProviders(<FinancesPage />)
     await screen.findByText('Alpha')
-    expect(screen.getByText('2024-01-15')).toBeInTheDocument()
-    expect(screen.getByText('2024-02-01')).toBeInTheDocument()
+    expect(screen.getByText('15 Jan 2024')).toBeInTheDocument()
+    expect(screen.getByText('1 Feb 2024')).toBeInTheDocument()
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
   })
 
@@ -189,7 +189,7 @@ describe('FinancesPage', () => {
     await screen.findByText('Alpha')
     const user = userEvent.setup()
     const headers = screen.getAllByRole('columnheader')
-    // Headers: Booking ID, Restaurant, Mingler, Interest Table, Date, Total Amount, Partner's Share, GoMingle Share
+    // Headers: Booking ID, Restaurant, Mingler, Interest Table, Date, Total Amount, Partner's Share, GoMingle share
     await user.click(headers[0])
     await waitFor(() => expect(lastListUrl?.searchParams.get('sortBy')).toBe('bookingRef'))
     expect(lastListUrl?.searchParams.get('sortOrder')).toBe('asc')
@@ -377,8 +377,8 @@ describe('FinancesPage', () => {
 
     expect(await screen.findByText('No matching transactions')).toBeInTheDocument()
     expect(screen.queryByText('No data')).not.toBeInTheDocument()
-    // The "Showing 0–0 of 0 results" footer is suppressed — nothing to page.
-    expect(screen.queryByText(/Showing 0–0 of 0 results/)).not.toBeInTheDocument()
+    // The "0–0 of 0 results" footer is suppressed — nothing to page.
+    expect(screen.queryByText(/0–0 of 0/)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /clear filters/i }))
     await waitFor(() => expect(lastListUrl?.searchParams.has('bookingRef')).toBe(false))
@@ -414,7 +414,7 @@ describe('FinancesPage', () => {
 
     // Widening back through the header dropdown recovers the rows.
     await user.click(screen.getAllByRole('combobox')[0])
-    const allTimeOpts = await screen.findAllByText('All Time')
+    const allTimeOpts = await screen.findAllByText('All time')
     await user.click(allTimeOpts[allTimeOpts.length - 1])
     await waitFor(() => expect(lastListUrl?.searchParams.has('dateFrom')).toBe(false))
     expect(await screen.findByText('Alpha')).toBeInTheDocument()
@@ -445,7 +445,7 @@ describe('FinancesPage', () => {
     const user = userEvent.setup()
 
     // Narrow by period, which sets dateFrom/dateTo and returns nothing.
-    await user.click(screen.getByText('All Time'))
+    await user.click(screen.getByText('All time'))
     const todayOpt = await screen.findAllByText('Today')
     await user.click(todayOpt[todayOpt.length - 1])
 
@@ -455,7 +455,7 @@ describe('FinancesPage', () => {
     // The period dropdown is the escape hatch on mobile as well — the card list
     // has no filter UI of its own.
     await user.click(screen.getAllByRole('combobox')[0])
-    const allTimeOpts = await screen.findAllByText('All Time')
+    const allTimeOpts = await screen.findAllByText('All time')
     await user.click(allTimeOpts[allTimeOpts.length - 1])
     await waitFor(() => expect(lastListUrl?.searchParams.has('dateFrom')).toBe(false))
     expect(await screen.findByText('Alpha')).toBeInTheDocument()

@@ -167,7 +167,7 @@ describe('InterestTablesTab — the grid is read-only', () => {
     expect(screen.getByText('Pending')).toBeInTheDocument()
     // Three times over: one status badge, plus the availability mode on the two rows
     // that carry it — the same label legitimately serves both columns.
-    expect(screen.getAllByText('Coming Soon')).toHaveLength(3)
+    expect(screen.getAllByText('Coming soon')).toHaveLength(3)
   })
 
   it('renders the pre-formatted date and time verbatim', () => {
@@ -186,14 +186,14 @@ describe('InterestTablesTab — the grid is read-only', () => {
   it('title-cases the availability mode', () => {
     renderTab()
 
-    expect(screen.getByText('Available Now')).toBeInTheDocument()
-    expect(screen.getAllByText('Coming Soon').length).toBeGreaterThan(0)
+    expect(screen.getByText('Available now')).toBeInTheDocument()
+    expect(screen.getAllByText('Coming soon').length).toBeGreaterThan(0)
   })
 
-  it('badges the Invite Only table', () => {
+  it('badges the Invite only table', () => {
     renderTab()
 
-    expect(screen.getAllByText('Invite Only')).toHaveLength(1)
+    expect(screen.getAllByText('Invite only')).toHaveLength(1)
   })
 
   it('shows a Pro Mingler name for both kinds, and a dash for none', () => {
@@ -210,7 +210,7 @@ describe('InterestTablesTab — the grid is read-only', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /filter/i }))
 
-    for (const label of ['Pending', 'Coming Soon', 'Confirmed', 'Completed', 'Cancelled']) {
+    for (const label of ['Pending', 'Coming soon', 'Confirmed', 'Completed', 'Cancelled']) {
       expect(await screen.findByRole('menuitem', { name: label })).toBeInTheDocument()
     }
     // Draft is not a partner-visible status (BR-03).
@@ -270,7 +270,7 @@ describe('InterestTablesTab — the mobile status filter (MET-1259)', () => {
     // Draft is not a partner-visible status (BR-03), so it is not one of the five.
     expect(await openStatusFilter()).toEqual([
       'Pending',
-      'Coming Soon',
+      'Coming soon',
       'Confirmed',
       'Completed',
       'Cancelled',

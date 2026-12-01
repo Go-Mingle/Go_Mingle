@@ -93,8 +93,8 @@ describe('FinancesPage empty states', () => {
     expect(await screen.findByText('No transactions yet')).toBeInTheDocument()
     expect(screen.getByText(/once a booking is completed/i)).toBeInTheDocument()
     expect(document.querySelector('.ant-table')).not.toBeInTheDocument()
-    // "Showing 0–0 of 0" under an empty grid is noise, not information.
-    expect(screen.queryByText(/of 0 results/i)).not.toBeInTheDocument()
+    // "0–0 of 0" under an empty grid is noise, not information.
+    expect(screen.queryByText(/of 0/i)).not.toBeInTheDocument()
   })
 
   it('treats a sort on its own as unfiltered — it reorders, it never removes', async () => {
@@ -118,7 +118,7 @@ describe('FinancesPage empty states', () => {
     await renderPage('/finances?searchField=mingler&search=Zzzzz')
     await screen.findByText('No transactions match your filters')
 
-    expect(screen.getByRole('columnheader', { name: 'BOOKING ID' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Booking ID' })).toBeInTheDocument()
     // Rendered as bare SVGs, so the triggers are matched by class, not by name.
     expect(document.querySelectorAll('.ant-table-filter-trigger').length).toBeGreaterThan(0)
   })
@@ -178,7 +178,7 @@ describe('FinancesPage ledger', () => {
     const row = rowFor('BK-10041')
     expect(within(row).getByText('Sana Khan')).toBeInTheDocument()
     expect(within(row).getByText('Wine & Dine')).toBeInTheDocument()
-    expect(within(row).getByText('2026-05-04')).toBeInTheDocument()
+    expect(within(row).getByText('4 May 2026')).toBeInTheDocument()
     expect(within(row).getByText('PKR 2,012')).toBeInTheDocument()
     expect(within(row).getByText('PKR 1,620')).toBeInTheDocument()
   })
@@ -188,7 +188,7 @@ describe('FinancesPage ledger', () => {
     await waitFor(() => {
       expect(document.querySelectorAll('.ant-table-tbody tr.ant-table-row')).toHaveLength(10)
     })
-    expect(screen.getByText(/of 12 results/i)).toBeInTheDocument()
+    expect(screen.getByText(/of 12/i)).toBeInTheDocument()
   })
 
   it('offers only the page sizes the API accepts', async () => {
@@ -270,7 +270,7 @@ describe('FinancesPage period filter', () => {
     await renderPage('/finances?dateFrom=2026-01-01&dateTo=2026-06-30')
     const user = userEvent.setup()
     await user.click(screen.getAllByRole('combobox')[0])
-    await user.click(await screen.findByText('This Year'))
+    await user.click(await screen.findByText('This year'))
 
     await waitFor(() => {
       expect(seen.at(-1)).toContain('period=THIS_YEAR')
@@ -285,7 +285,7 @@ describe('FinancesPage period filter', () => {
     const labels = Array.from(document.querySelectorAll('.ant-select-item-option-content')).map(
       (node) => node.textContent,
     )
-    expect(labels).toEqual(['All Time', 'This Month', 'This Year'])
+    expect(labels).toEqual(['All time', 'This month', 'This year'])
   })
 
   it('shows Custom range when a range came from the URL', async () => {
@@ -302,7 +302,7 @@ describe('FinancesPage detail modal', () => {
     expect(await screen.findByText('Transaction details')).toBeInTheDocument()
     // Present only on the detail response, never on a grid row.
     expect(await screen.findByText('GoMingle Share')).toBeInTheDocument()
-    expect(screen.getByText('Loyalty Deduction')).toBeInTheDocument()
+    expect(screen.getByText('Loyalty deduction')).toBeInTheDocument()
   })
 
   it('shows one message when the detail 404s', async () => {

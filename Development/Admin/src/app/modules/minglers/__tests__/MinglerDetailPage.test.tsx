@@ -98,7 +98,7 @@ describe('MinglerDetailPage', () => {
     mockDetail()
     renderDetailPage()
     await screen.findByRole('heading', { name: 'Sana Khan' })
-    expect(screen.getByText('08 Jul 2026')).toBeInTheDocument()
+    expect(screen.getByText('8 Jul 2026')).toBeInTheDocument()
     expect(screen.getByText('28')).toBeInTheDocument()
     expect(screen.getByText(/1,240/)).toBeInTheDocument()
   })
@@ -126,8 +126,8 @@ describe('MinglerDetailPage', () => {
     await screen.findByRole('heading', { name: 'Sana Khan' })
 
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
-    expect(screen.getByText('Mingler since 08 Jul 2026')).toBeInTheDocument()
-    expect(screen.getByText('08 Jul 2026')).toBeInTheDocument()
+    expect(screen.getByText('Mingler since 8 Jul 2026')).toBeInTheDocument()
+    expect(screen.getByText('8 Jul 2026')).toBeInTheDocument()
   })
 
   it('falls back to — instead of "Invalid Date" for an unparseable about.birthdate', async () => {

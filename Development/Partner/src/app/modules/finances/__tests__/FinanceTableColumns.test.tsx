@@ -75,7 +75,7 @@ describe('finance columns — content', () => {
     expect(screen.getByText('BK-10041')).toBeInTheDocument()
     expect(screen.getByText('Sana Khan')).toBeInTheDocument()
     expect(screen.getByText('Wine & Dine')).toBeInTheDocument()
-    expect(screen.getByText('2026-05-04')).toBeInTheDocument()
+    expect(screen.getByText('4 May 2026')).toBeInTheDocument()
   })
 
   it('formats both money columns in PKR', () => {

@@ -17,7 +17,7 @@ describe('RolesPagination', () => {
         onPageSizeChange={() => {}}
       />,
     )
-    expect(screen.getByText(/Showing 1–10 of 30/)).toBeInTheDocument()
+    expect(screen.getByText(/1–10 of 30/)).toBeInTheDocument()
     await userEvent.setup().click(screen.getByTitle('Next Page'))
     expect(onPage).toHaveBeenCalled()
   })

@@ -104,9 +104,9 @@ describe('prominglerBadge', () => {
 
 describe('displayAvailabilityMode', () => {
   it.each([
-    ['AVAILABLE_NOW', 'Available Now'],
-    ['COMING_SOON', 'Coming Soon'],
-    ['available_now', 'Available Now'],
+    ['AVAILABLE_NOW', 'Available now'],
+    ['COMING_SOON', 'Coming soon'],
+    ['available_now', 'Available now'],
   ])('renders %s as %s', (mode, expected) => {
     expect(displayAvailabilityMode(mode)).toBe(expected)
   })
@@ -114,7 +114,7 @@ describe('displayAvailabilityMode', () => {
   it('title-cases a mode it has never seen rather than dropping it', () => {
     // The enum is admin-owned and unpinned by the spec, so an unknown member should
     // still read as something.
-    expect(displayAvailabilityMode('WAITLIST_ONLY')).toBe('Waitlist Only')
+    expect(displayAvailabilityMode('WAITLIST_ONLY')).toBe('Waitlist only')
   })
 
   it.each([[null], [undefined], ['']])('renders an em dash for %s', (mode) => {

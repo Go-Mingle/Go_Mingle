@@ -164,6 +164,6 @@ describe('InterestTableInvitedTab', () => {
         onRemoveInvitee={vi.fn()}
       />,
     )
-    expect(screen.getByText('Table Booked')).toBeInTheDocument()
+    expect(screen.getByText('Table booked')).toBeInTheDocument()
   })
 })
