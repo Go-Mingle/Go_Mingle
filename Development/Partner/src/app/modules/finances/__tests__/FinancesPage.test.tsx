@@ -301,7 +301,7 @@ describe('FinancesPage detail modal', () => {
 
     expect(await screen.findByText('Transaction details')).toBeInTheDocument()
     // Present only on the detail response, never on a grid row.
-    expect(await screen.findByText('GoMingle Share')).toBeInTheDocument()
+    expect(await screen.findByText('GoMingle share')).toBeInTheDocument()
     expect(screen.getByText('Loyalty deduction')).toBeInTheDocument()
   })
 
