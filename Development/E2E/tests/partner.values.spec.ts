@@ -94,8 +94,8 @@ test('finances and escrow match the API and the Admin Panel', async ({ page }) =
     expect(text, `${f.bookingRef} my share`).toContain(`PKR ${grouped(f.partnerSharePkr)}`)
     expect(text, `${f.bookingRef} total`).toContain(`PKR ${grouped(f.totalAmountPkr)}`)
   }
-  // Last payout date in the portal's usual DD-MM-YYYY
-  if (/Last payout/.test(text)) expect(text).toMatch(/Last payout [^:]+: PKR [\d,]+ on \d{2}-\d{2}-\d{4}/)
+  // Last payout date as the portal shows it, e.g. "1 Dec 2026"
+  if (/Last payout/.test(text)) expect(text).toMatch(/Last payout [^:]+: PKR [\d,]+ on \d{1,2} [A-Z][a-z]{2} \d{4}/)
 })
 
 test('team list matches the API', async ({ page }) => {

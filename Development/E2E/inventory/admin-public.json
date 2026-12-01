@@ -3,12 +3,13 @@
     "action:Dark theme",
     "action:Forgot password?",
     "action:Light theme",
+    "action:Pause animation",
     "action:Show",
     "action:Sign in",
     "field:Email",
     "field:Password",
     "heading:Restaurants, tables, Minglers, bookings, payouts and more. All at one table.",
-    "heading:Welcome back",
+    "heading:Sign in",
     "input:Enter your password",
     "input:you@gomingle.com"
   ]
