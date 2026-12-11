@@ -5,6 +5,7 @@ import { DB, type Db } from '../../db/database'
 import { bookings, interests, minglers, preferenceOptions, preferenceQuestions, type MinglerAbout } from '../../db/schema'
 import { apiError } from '../../common/errors'
 import { BookingsService } from '../bookings/bookings.service'
+import { bucketObjectUrl } from '../../admin/uploads.controller'
 
 export type Mingler = typeof minglers.$inferSelect
 
@@ -92,6 +93,26 @@ export class MinglersService {
     return m
   }
 
+  /** The live (not deleted) Mingler with this phone number, in any format, or null. */
+  async byPhone(raw: unknown): Promise<Mingler | null> {
+    const phone = normalisePhone(raw)
+    if (!phone) return null
+    const [m] = await this.db.select().from(minglers).where(and(eq(minglers.phone, phone), ne(minglers.status, 'DELETED')))
+    return m ?? null
+  }
+
+  /** The live (not deleted) Mingler with this email, or null. */
+  async byEmail(raw: unknown): Promise<Mingler | null> {
+    const email = String(raw ?? '').trim().toLowerCase()
+    if (!email) return null
+    const [m] = await this.db.select().from(minglers).where(and(eq(minglers.email, email), ne(minglers.status, 'DELETED')))
+    return m ?? null
+  }
+
+  async recordSignIn(id: string): Promise<void> {
+    await this.db.update(minglers).set({ lastSignInAt: new Date().toISOString() }).where(eq(minglers.id, id))
+  }
+
   /** Every Mingler that is not deleted. */
   live(): Promise<Mingler[]> {
     return this.db.select().from(minglers).where(ne(minglers.status, 'DELETED'))
@@ -166,6 +187,38 @@ export class MinglersService {
     }
   }
 
+  /** The Mingler's own profile, as the Mingler app shows and edits it. */
+  async appProfile(m: Mingler) {
+    return {
+      id: m.id,
+      fullName: m.fullName,
+      initials: initialsOf(m.fullName),
+      avatarColor: m.avatarColor,
+      photoUrl: m.photoId ? bucketObjectUrl(m.photoId) : null,
+      email: m.email,
+      phone: m.phone,
+      dateOfBirth: m.dateOfBirth,
+      gender: m.gender,
+      city: m.city,
+      area: m.area,
+      interestIds: m.interestIds,
+      interests: (await this.interestRows(m.interestIds)).map((r) => ({ id: r.id, name: r.name })),
+      restrictions: m.restrictions,
+      favouriteCuisines: m.favouriteCuisines,
+      about: m.about,
+      preferences: m.preferences,
+      isProMingler: m.isProMingler,
+      loyaltyPoints: m.loyaltyPoints,
+      joinedAt: m.createdAt,
+    }
+  }
+
+  /** Sets or clears the profile photo (a key in the upload bucket). */
+  async setPhoto(id: string, key: string | null): Promise<Mingler> {
+    const [m] = await this.db.update(minglers).set({ photoId: key, updatedAt: new Date().toISOString() }).where(eq(minglers.id, id)).returning()
+    return m
+  }
+
   /** The Mingler's answers to the onboarding preference questions, with their text. */
   async eatingPreferences(m: Mingler) {
     const questions = await this.db.select().from(preferenceQuestions)
@@ -185,16 +238,25 @@ export class MinglersService {
   }
 
   private async interestNames(ids: string[]): Promise<string[]> {
+    return (await this.interestRows(ids)).map((r) => r.name)
+  }
+
+  /** The interests with these ids, in the order given; unknown ids are skipped. */
+  private async interestRows(ids: string[]): Promise<{ id: string; name: string }[]> {
     if (ids.length === 0) return []
     const rows = await this.db.select({ id: interests.id, name: interests.name }).from(interests).where(inArray(interests.id, ids))
-    const byId = new Map(rows.map((r) => [r.id, r.name]))
-    return ids.map((id) => byId.get(id)).filter((x): x is string => Boolean(x))
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    return ids.map((id) => byId.get(id)).filter((x): x is { id: string; name: string } => Boolean(x))
   }
 
   // ── Writes ────────────────────────────────────────────────────────────────
 
-  async create(input: MinglerInput, by: string): Promise<Mingler> {
-    const values = await this.validate(input, null)
+  /**
+   * Adds a Mingler. Admins give both email and phone; an app sign-up gives the
+   * one it verified and may add the other (`fromApp`).
+   */
+  async create(input: MinglerInput, by: string, opts: { fromApp?: boolean } = {}): Promise<Mingler> {
+    const values = await this.validate(input, null, opts.fromApp === true)
     const now = new Date().toISOString()
     const id = `mg-${crypto.randomBytes(5).toString('hex')}`
     const pro = values.isProMingler === true
@@ -204,8 +266,8 @@ export class MinglersService {
         .values({
           id,
           fullName: values.fullName!,
-          email: values.email!,
-          phone: values.phone!,
+          email: values.email ?? null,
+          phone: values.phone ?? null,
           dateOfBirth: values.dateOfBirth ?? null,
           gender: values.gender ?? null,
           city: values.city ?? null,
@@ -332,11 +394,17 @@ export class MinglersService {
   // ── Validation ────────────────────────────────────────────────────────────
 
   /** Checks a create (current = null, everything required) or an edit (only what is sent). */
-  private async validate(input: MinglerInput, current: Mingler | null): Promise<Partial<Mingler>> {
+  private async validate(input: MinglerInput, current: Mingler | null, fromApp = false): Promise<Partial<Mingler>> {
     const creating = current === null
     const fields: Record<string, string> = {}
     const out: Partial<Mingler> = {}
-    const has = (k: keyof MinglerInput) => creating || input[k] !== undefined
+    const blank = (k: keyof MinglerInput) => input[k] === undefined || input[k] === null || input[k] === ''
+    // App sign-ups need only one way to sign in; admins enter both.
+    const optionalContact = (k: 'email' | 'phone') => (fromApp || !creating) && blank(k) && !(current && current[k] && input[k] !== undefined)
+    const has = (k: keyof MinglerInput) => {
+      if ((k === 'email' || k === 'phone') && optionalContact(k)) return false
+      return creating || input[k] !== undefined
+    }
 
     if (has('fullName')) {
       const name = String(input.fullName ?? '').trim().replace(/\s+/g, ' ')
@@ -445,6 +513,9 @@ export class MinglersService {
     if (input.isProMingler !== undefined) {
       if (typeof input.isProMingler !== 'boolean') fields.isProMingler = 'Send true or false.'
       else out.isProMingler = input.isProMingler
+    }
+    if (creating && fromApp && !out.email && !out.phone && !fields.email && !fields.phone) {
+      fields.phone = 'Enter a mobile number or an email address.'
     }
     if (Object.keys(fields).length) throw invalid(fields)
 

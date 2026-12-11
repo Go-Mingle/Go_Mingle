@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { and, desc, eq, ne } from 'drizzle-orm'
+import { and, count, desc, eq, gt, ne } from 'drizzle-orm'
 import { config } from '../../config'
 import { DB, type Db } from '../../db/database'
 import { adminUsers, emailLog, emailTemplates, partnerUsers, roles } from '../../db/schema'
@@ -142,6 +142,15 @@ export class MailService {
       error: r.error,
       createdAt: r.createdAt,
     }))
+  }
+
+  /** How many emails of template `key` went to this address since `sinceIso`. */
+  async sentSince(key: string, toEmail: string, sinceIso: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(emailLog)
+      .where(and(eq(emailLog.templateKey, key), eq(emailLog.toEmail, toEmail), gt(emailLog.createdAt, sinceIso)))
+    return row?.n ?? 0
   }
 
   private async record(key: string, to: string, subject: string, d: Delivery | { status: 'SKIPPED'; provider: string }) {

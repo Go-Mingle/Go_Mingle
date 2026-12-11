@@ -75,6 +75,14 @@ import { BookingsService } from './shared/bookings/bookings.service'
 import { BookingsController } from './admin/bookings.controller'
 import { MailService } from './shared/email/mail.service'
 import { EmailTemplatesController } from './admin/email-templates.controller'
+import { SmsService } from './shared/sms/sms.service'
+import { MinglerAuthService } from './mingler/access/mingler-auth.service'
+import { MinglerGuard } from './mingler/access/mingler.guard'
+import { MinglerAuthController } from './mingler/access/mingler-auth.controller'
+import { MinglerMeController } from './mingler/profile/me.controller'
+import { MinglerCatalogController } from './mingler/catalog/catalog.controller'
+import { DiscoveryService } from './mingler/discovery/discovery.service'
+import { MinglerDiscoveryController } from './mingler/discovery/discovery.controller'
 import './seed/catalog.seed'
 
 @Controller()
@@ -88,7 +96,11 @@ class RootController {
   root() {
     return {
       service: 'GoMingle API',
-      portals: { admin: `${config.publicUrl}/admin/api/...`, partner: `${config.publicUrl}/partner/api/...` },
+      portals: {
+        admin: `${config.publicUrl}/admin/api/...`,
+        partner: `${config.publicUrl}/partner/api/...`,
+        mingler: `${config.publicUrl}/mingler/api/...`,
+      },
     }
   }
 }
@@ -146,6 +158,10 @@ class RootController {
     RestaurantsController,
     AssetsController,
     EmailTemplatesController,
+    MinglerAuthController,
+    MinglerMeController,
+    MinglerCatalogController,
+    MinglerDiscoveryController,
   ],
   providers: [
     TokensService,
@@ -177,6 +193,10 @@ class RootController {
     InterestTablesService,
     AdminRestaurantsService,
     MailService,
+    SmsService,
+    MinglerAuthService,
+    MinglerGuard,
+    DiscoveryService,
   ],
 })
 export class AppModule {}
