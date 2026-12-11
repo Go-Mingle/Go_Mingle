@@ -50,21 +50,31 @@ export class MinglerAuthService {
     private readonly sms: SmsService,
   ) {}
 
-  /** Reads `{ phone }` or `{ email }` from a request body. */
-  identity(body: { phone?: unknown; email?: unknown }): Identity {
-    const hasPhone = body.phone !== undefined && body.phone !== null && String(body.phone).trim() !== ''
-    const hasEmail = body.email !== undefined && body.email !== null && String(body.email).trim() !== ''
-    if (hasPhone === hasEmail) {
+  /**
+   * Reads `{ phone }` or `{ email }` from a request body. A sign-up may send
+   * both (the design asks for the number, then an optional email): the phone
+   * is the identity and the email gets the same code.
+   */
+  identity(body: { phone?: unknown; email?: unknown }, allowBoth = false): Identity & { alsoEmail?: string } {
+    const present = (v: unknown) => v !== undefined && v !== null && String(v).trim() !== ''
+    const hasPhone = present(body.phone)
+    const hasEmail = present(body.email)
+    if (!hasPhone && !hasEmail) {
       throw apiError(422, 'ERR_VALIDATION', 'Enter a mobile number or an email address.', { fields: { phone: 'Enter a mobile number or an email address.' } })
+    }
+    if (hasPhone && hasEmail && !allowBoth) {
+      throw apiError(422, 'ERR_VALIDATION', 'Send a mobile number or an email address, not both.', { fields: { phone: 'Send one of phone or email.' } })
+    }
+    const email = hasEmail ? String(body.email).trim().toLowerCase() : null
+    if (email !== null && (!EMAIL_RE.test(email) || email.length > 120)) {
+      throw apiError(422, 'ERR_VALIDATION', 'Enter a valid email address.', { fields: { email: 'Enter a valid email address.' } })
     }
     if (hasPhone) {
       const phone = normalisePhone(body.phone)
       if (!phone) throw apiError(422, 'ERR_VALIDATION', 'Enter a valid mobile number.', { fields: { phone: 'Enter a Pakistani mobile number, e.g. 300 1234567.' } })
-      return { kind: 'phone', value: phone }
+      return { kind: 'phone', value: phone, ...(email ? { alsoEmail: email } : {}) }
     }
-    const email = String(body.email).trim().toLowerCase()
-    if (!EMAIL_RE.test(email) || email.length > 120) throw apiError(422, 'ERR_VALIDATION', 'Enter a valid email address.', { fields: { email: 'Enter a valid email address.' } })
-    return { kind: 'email', value: email }
+    return { kind: 'email', value: email! }
   }
 
   intent(raw: unknown): Intent {
@@ -95,10 +105,17 @@ export class MinglerAuthService {
     return account ? `id:${account.id}` : `${id.kind}:${id.value}`
   }
 
-  /** Where the code goes: every channel the account has, or the one being signed up with. */
-  private channels(id: Identity, account: Mingler | null): { phone: string | null; email: string | null } {
+  /** Where the code goes: every channel the account has, or the ones being signed up with. */
+  private channels(id: Identity & { alsoEmail?: string }, account: Mingler | null): { phone: string | null; email: string | null } {
     if (account) return { phone: account.phone, email: account.email }
-    return id.kind === 'phone' ? { phone: id.value, email: null } : { phone: null, email: id.value }
+    return id.kind === 'phone' ? { phone: id.value, email: id.alsoEmail ?? null } : { phone: null, email: id.value }
+  }
+
+  /** A sign-up's optional email must not belong to another account. */
+  private async checkAlsoEmail(id: Identity & { alsoEmail?: string }): Promise<void> {
+    if (id.alsoEmail && (await this.minglers.byEmail(id.alsoEmail))) {
+      throw apiError(409, 'ERR_ALREADY_REGISTERED', 'This email already has a GoMingle account. Log in instead.', { fields: { email: 'This email is already in use.' } })
+    }
   }
 
   private async throttle(to: { phone: string | null; email: string | null }): Promise<void> {
@@ -114,9 +131,10 @@ export class MinglerAuthService {
 
   async sendCode(body: { phone?: unknown; email?: unknown; intent?: unknown }) {
     const intent = this.intent(body.intent)
-    const id = this.identity(body)
+    const id = this.identity(body, intent === 'signup')
     const account = await this.account(id)
     this.checkIntent(intent, id, account)
+    if (intent === 'signup') await this.checkAlsoEmail(id)
     const to = this.channels(id, account)
     await this.throttle(to)
     const code = await this.codes.issue(CODE_PURPOSE, this.codeKey(id, account), CODE_MINUTES)
@@ -132,7 +150,7 @@ export class MinglerAuthService {
 
   async verify(body: { phone?: unknown; email?: unknown; intent?: unknown; code?: unknown }) {
     const intent = this.intent(body.intent)
-    const id = this.identity(body)
+    const id = this.identity(body, intent === 'signup')
     const code = String(body.code ?? '').trim()
     if (!/^\d{6}$/.test(code)) throw apiError(422, 'ERR_VALIDATION', 'Enter the 6-digit code.', { fields: { code: 'Enter the 6-digit code.' } })
     const account = await this.account(id)
@@ -147,19 +165,27 @@ export class MinglerAuthService {
       await this.minglers.recordSignIn(account.id)
       return { isNew: false as const, ...(await this.issue(account)) }
     }
-    const signupToken = this.tokens.issueStepToken(`${id.kind}:${id.value}`, SIGNUP_PURPOSE, SIGNUP_MINUTES * 60)
-    return { isNew: true as const, signupToken, verified: { [id.kind]: id.value } }
+    await this.checkAlsoEmail(id)
+    // The token carries what the code proved: the identity, and the email that got the same code.
+    const subject = JSON.stringify({ [id.kind]: id.value, ...(id.alsoEmail ? { email: id.alsoEmail } : {}) })
+    const signupToken = this.tokens.issueStepToken(subject, SIGNUP_PURPOSE, SIGNUP_MINUTES * 60)
+    return { isNew: true as const, signupToken, verified: JSON.parse(subject) as { phone?: string; email?: string } }
   }
 
   /** Finishes a sign-up: the verified number or email plus the onboarding answers. */
   async register(body: Record<string, unknown>) {
     const subject = this.tokens.verifyStepToken(body.signupToken, SIGNUP_PURPOSE)
     if (!subject) throw apiError(401, 'SIGNUP_EXPIRED', 'Your sign-up has expired. Start again to get a new code.')
-    const [kind, ...rest] = subject.split(':')
-    const value = rest.join(':')
+    let verified: { phone?: string; email?: string }
+    try {
+      verified = JSON.parse(subject) as { phone?: string; email?: string }
+    } catch {
+      throw apiError(401, 'SIGNUP_EXPIRED', 'Your sign-up has expired. Start again to get a new code.')
+    }
     const { signupToken: _t, isProMingler: _p, ...answers } = body
-    const input = { ...answers, [kind === 'phone' ? 'phone' : 'email']: value }
-    const existing = await this.account(kind === 'phone' ? { kind: 'phone', value } : { kind: 'email', value })
+    // What the code verified wins over anything sent with the answers.
+    const input = { ...answers, ...verified }
+    const existing = verified.phone ? await this.minglers.byPhone(verified.phone) : await this.minglers.byEmail(verified.email)
     if (existing) throw apiError(409, 'ERR_ALREADY_REGISTERED', 'This account already exists. Log in instead.')
     const m = await this.minglers.create(input, 'Mingler app', { fromApp: true })
     await this.minglers.recordSignIn(m.id)

@@ -109,7 +109,7 @@ describe('Mingler app accounts', () => {
     expect(taken.status).toBe(409)
     expect(taken.json.error.code).toBe('ERR_ALREADY_REGISTERED')
 
-    for (const body of [{ phone: '12345', intent: 'signin' }, { email: 'not-an-email', intent: 'signin' }, { intent: 'signin' }, { phone: '03001112233' }]) {
+    for (const body of [{ phone: '12345', intent: 'signin' }, { email: 'not-an-email', intent: 'signin' }, { intent: 'signin' }, { phone: '03001112233' }, { phone: '03001112233', email: 'a@b.co', intent: 'signin' }]) {
       const r = await call(s.base, 'POST', `${M}/auth/code`, { body })
       expect(r.status, JSON.stringify(body)).toBe(422)
     }
@@ -136,6 +136,24 @@ describe('Mingler app accounts', () => {
     })
     expect(ok.status, JSON.stringify(ok.json)).toBe(201)
     expect(ok.json.data.mingler).toMatchObject({ phone: '+923452223344', isProMingler: false })
+  })
+
+  it('signs up with a phone and an optional email: one code goes to both and both are kept', async () => {
+    const sent = await call(s.base, 'POST', `${M}/auth/code`, { body: { phone: '0312 4445566', email: 'zara@example.com', intent: 'signup' } })
+    expect(sent.status, JSON.stringify(sent.json)).toBe(200)
+    expect(sent.json.data.sentTo).toEqual({ phone: '+92 312 •••• 566', email: 'za••••@example.com' })
+    const code = await storedCode('phone:+923124445566')
+    const verified = await call(s.base, 'POST', `${M}/auth/verify`, { body: { phone: '0312 4445566', email: 'zara@example.com', intent: 'signup', code } })
+    expect(verified.json.data.verified).toEqual({ phone: '+923124445566', email: 'zara@example.com' })
+    const reg = await call(s.base, 'POST', `${M}/auth/register`, { body: { ...onboarding(), fullName: 'Zara Khan', signupToken: verified.json.data.signupToken, email: 'other@example.com' } })
+    expect(reg.status, JSON.stringify(reg.json)).toBe(201)
+    expect(reg.json.data.mingler).toMatchObject({ phone: '+923124445566', email: 'zara@example.com' })
+
+    // An email that already has an account can't be added to a new sign-up; a log-in sends one identity only.
+    const taken = await call(s.base, 'POST', `${M}/auth/code`, { body: { phone: '0312 9998877', email: 'zara@example.com', intent: 'signup' } })
+    expect(taken.status).toBe(409)
+    const both = await call(s.base, 'POST', `${M}/auth/code`, { body: { phone: '0312 4445566', email: 'zara@example.com', intent: 'signin' } })
+    expect(both.status).toBe(422)
   })
 
   it('limits how many codes one number is sent', async () => {
