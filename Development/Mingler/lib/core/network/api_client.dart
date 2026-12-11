@@ -102,18 +102,13 @@ class ApiClient {
 
   /// Turns any Dio error into a [ServerException] or [NetworkException].
   static Exception toException(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionError:
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.sendTimeout:
-        return const NetworkException();
-      case DioExceptionType.badCertificate:
-      case DioExceptionType.badResponse:
-      case DioExceptionType.cancel:
-      case DioExceptionType.unknown:
-        break;
-    }
+    const offline = {
+      DioExceptionType.connectionError,
+      DioExceptionType.connectionTimeout,
+      DioExceptionType.receiveTimeout,
+      DioExceptionType.sendTimeout,
+    };
+    if (offline.contains(e.type)) return const NetworkException();
     final body = e.response?.data;
     final error = body is Map && body['error'] is Map ? Map<String, dynamic>.from(body['error'] as Map) : <String, dynamic>{};
     final details = error['details'] is Map ? Map<String, dynamic>.from(error['details'] as Map) : <String, dynamic>{};
