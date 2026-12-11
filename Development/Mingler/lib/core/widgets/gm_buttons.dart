@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gomingle_customer_mobile/core/theme/theme.dart';
 
 /// The coral call to action ("Send Code", "Save & Continue").
@@ -134,13 +135,25 @@ class GmBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final double size;
 
+  /// Goes back one screen. Uses the router, not the nearest Navigator: a page
+  /// that opens a shell route (sign-up, onboarding, profile edit) is the only
+  /// page of the shell's own Navigator, which has nothing to pop.
+  static void goBack(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null && router.canPop()) {
+      router.pop();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GmIconButton(
       size: size,
       icon: Icons.arrow_back_rounded,
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+      onPressed: onPressed ?? () => goBack(context),
     );
   }
 }
