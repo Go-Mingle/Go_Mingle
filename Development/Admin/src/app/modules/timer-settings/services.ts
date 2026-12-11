@@ -6,7 +6,7 @@ export interface PlatformTimer {
   group: string
   name: string
   value: number
-  unit: 'minutes' | 'hours' | 'days'
+  unit: 'minutes' | 'hours' | 'days' | 'seats'
   appliesTo: string
   /** PLATFORM_FIXED: set by the requirements; PER_RESTAURANT: each restaurant sets its own. */
   source: 'PLATFORM_FIXED' | 'PER_RESTAURANT'

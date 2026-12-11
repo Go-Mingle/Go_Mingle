@@ -281,7 +281,7 @@
       "action": "Action"
     },
     "pages": {
-      "escrow": "Escrow ledger",
+      "escrow": "Payouts",
       "notifications": "Notifications"
     },
     "empty": {

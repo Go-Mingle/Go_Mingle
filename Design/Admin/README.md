@@ -38,7 +38,7 @@ Captured on 20 Nov 2026 (v0.13.12) from a production build of the portals runnin
 | Interest table detail | [light](screens/interest-tables-detail-light.png) | [dark](screens/interest-tables-detail-dark.png) | [phone](screens/interest-tables-detail-phone.png) |
 | Minglers | [light](screens/minglers-light.png) | [dark](screens/minglers-dark.png) | [phone](screens/minglers-phone.png) |
 | Finances | [light](screens/finances-light.png) | [dark](screens/finances-dark.png) | [phone](screens/finances-phone.png) |
-| Escrow & payouts | [light](screens/finances-escrow-light.png) | [dark](screens/finances-escrow-dark.png) | [phone](screens/finances-escrow-phone.png) |
+| Payouts | [light](screens/finances-escrow-light.png) | [dark](screens/finances-escrow-dark.png) | [phone](screens/finances-escrow-phone.png) |
 | Amenities | [light](screens/amenities-light.png) | [dark](screens/amenities-dark.png) | [phone](screens/amenities-phone.png) |
 | Categories | [light](screens/categories-light.png) | [dark](screens/categories-dark.png) | [phone](screens/categories-phone.png) |
 | Email templates | [light](screens/email-templates-light.png) | [dark](screens/email-templates-dark.png) | [phone](screens/email-templates-phone.png) |

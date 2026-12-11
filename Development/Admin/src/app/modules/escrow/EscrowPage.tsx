@@ -98,7 +98,7 @@ function SummaryCards({ summary }: { summary: EscrowSummary }) {
 }
 
 /**
- * Escrow & payouts: every Mingler payment GoMingle holds, from the upfront
+ * Payouts: every Mingler payment GoMingle holds, from the upfront
  * payment to the restaurant's payout (monthly or every 15 days) or a refund.
  */
 export function EscrowPage() {

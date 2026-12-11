@@ -15,13 +15,19 @@ const ACTIVE = ['PENDING', 'CONFIRMED']
 const CHECK_EVERY_MS = 15 * 60_000
 
 /**
- * The booking policy, the same for every restaurant: a booking is paid in
- * full when it is made and the money is held in escrow. It can be cancelled
- * with a full refund until it is confirmed, CONFIRM_HOURS_BEFORE the event
- * starts. From confirmation on it can't be cancelled and nothing is refunded.
- * There is no no-show penalty: the full amount has already been paid.
+ * The booking policy, the same for every restaurant:
+ *
+ * - A booking is paid in full when it is made and the money is held in escrow.
+ * - 24 hours before the start the table is decided. With fewer than 3 paid
+ *   seats it is cancelled and every Mingler is refunded in full. Otherwise its
+ *   paid bookings are confirmed: from then on they can't be cancelled and
+ *   nothing is refunded. Bookings still unpaid then are cancelled.
+ * - 4 hours before the start the table closes: it is marked completed, no one
+ *   else can book it, and it leaves the Mingler App's feed (it stays visible to
+ *   the Minglers who booked it).
+ * - There is no no-show penalty: the full amount has already been paid.
  */
-export const BOOKING_POLICY = { confirmHoursBefore: 24 } as const
+export const BOOKING_POLICY = { confirmHoursBefore: 24, closeHoursBefore: 4, minSeatsToConfirm: 3 } as const
 
 const pkDateTime = (ms: number) =>
   new Intl.DateTimeFormat('en-GB', {
@@ -47,6 +53,11 @@ export function startsAt(t: Pick<InterestTable, 'startDate' | 'startTime'>): num
 /** When bookings at a table are confirmed and stop being refundable. */
 export function confirmsAt(t: Pick<InterestTable, 'startDate' | 'startTime'>): number {
   return startsAt(t) - BOOKING_POLICY.confirmHoursBefore * 3_600_000
+}
+
+/** When a table closes: marked completed, no more bookings, gone from the Mingler App's feed. */
+export function closesAt(t: Pick<InterestTable, 'startDate' | 'startTime'>): number {
+  return startsAt(t) - BOOKING_POLICY.closeHoursBefore * 3_600_000
 }
 
 /** PAID: every seat is in escrow (or already paid out). AWAITING: a seat still waits for the card. */
@@ -149,10 +160,13 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
     // A quick answer from what was just read; the claim below is the real check.
     const seatsLeft = Math.max(0, (table.maxGuests ?? 0) - table.seatsBooked)
     if (seats > seatsLeft) throw apiError(409, 'ERR_TABLE_FULL', `Only ${seatsLeft} seat${seatsLeft === 1 ? '' : 's'} left at this table.`, { seatsLeft })
-    if (Date.now() >= startsAt(table)) {
-      throw apiError(409, 'ERR_TABLE_STARTED', `This interest table already started at ${table.startTime} Pakistan time, so it can't be booked.`, {
-        startsAt: new Date(startsAt(table)).toISOString(),
-      })
+    if (Date.now() >= closesAt(table)) {
+      throw apiError(
+        409,
+        'ERR_TABLE_STARTED',
+        `Booking for this interest table closed ${BOOKING_POLICY.closeHoursBefore} hours before its start at ${table.startTime} Pakistan time.`,
+        { startsAt: new Date(startsAt(table)).toISOString(), closesAt: new Date(closesAt(table)).toISOString() },
+      )
     }
 
     // Claim the seats first, in one statement that only succeeds while they are
@@ -317,54 +331,98 @@ export class BookingsService implements OnModuleInit, OnModuleDestroy {
   // ── The booking check ─────────────────────────────────────────────────────
 
   /**
-   * Runs every 15 minutes: confirms paid bookings 24 hours before their table
-   * starts, cancels bookings still unpaid when it starts, completes the rest
-   * once it has started, and completes tables whose start time has passed.
+   * Runs every 15 minutes and applies BOOKING_POLICY to every open table:
+   *
+   *   24 h before ─ fewer than 3 paid seats: the table is cancelled, all refunded
+   *               └ otherwise: paid bookings confirmed, unpaid ones cancelled
+   *   4 h before  ─ the table and its paid bookings are completed, unpaid ones cancelled
+   *
+   * A paid booking made after the table was confirmed is confirmed at the next run.
    */
   async runBookingCheck(now = Date.now()) {
-    const open = await this.db.select().from(bookings).where(inArray(bookings.status, ACTIVE))
-    const result = { checked: open.length, confirmed: 0, completed: 0, cancelledUnpaid: 0, tablesCompleted: 0 }
-    const tables = new Map<string, Promise<InterestTable | null>>()
-    const tableOf = (id: string) => {
-      if (!tables.has(id)) tables.set(id, this.tables.find(id))
-      return tables.get(id)!
-    }
-    for (const b of open) {
-      try {
-        const table = await tableOf(b.interestTableId)
-        if (!table) continue
-        // A booking left open on a cancelled table: cancel it so the Mingler is refunded.
-        if (table.status === 'CANCELLED') {
-          await this.cancel(b, 'Table cancelled', { tableCancelled: true })
-          continue
-        }
-        const paid = ['PAID', 'NOT_DUE'].includes(await this.paymentState(b))
-        if (now >= startsAt(table)) {
-          if (b.status === 'PENDING' && !paid) {
-            await this.cancel(b, 'Booking check: not paid before the start')
-            result.cancelledUnpaid += 1
-          } else {
-            await this.move(b, ['PENDING', 'CONFIRMED'], { status: 'COMPLETED', ...(b.confirmedAt ? {} : { confirmedAt: new Date(now).toISOString() }) })
-            result.completed += 1
-          }
-        } else if (b.status === 'PENDING' && paid && now >= confirmsAt(table)) {
-          const done = await this.move(b, ['PENDING'], { status: 'CONFIRMED', confirmedAt: new Date(now).toISOString() })
-          if (done) {
-            result.confirmed += 1
-            await this.confirmed(done, table)
-          }
-        }
-      } catch (err) {
-        this.log.error(`Booking ${b.bookingRef}: ${err instanceof Error ? err.message : err}`)
+    const result = { checked: 0, confirmed: 0, completed: 0, cancelledUnpaid: 0, tablesCompleted: 0, tablesCancelled: 0 }
+    // Bookings left open on a table that was cancelled: cancel them so the Mingler is refunded.
+    for (const b of await this.db.select().from(bookings).where(inArray(bookings.status, ACTIVE))) {
+      const table = await this.tables.find(b.interestTableId)
+      if (table?.status === 'CANCELLED') {
+        await this.cancel(b, 'Table cancelled', { tableCancelled: true }).catch(() => undefined)
       }
     }
-    // Tables complete on their own once they have started.
-    for (const t of await this.db.select().from(interestTables).where(inArray(interestTables.status, ['PENDING', 'CONFIRMED']))) {
-      if (now < startsAt(t as InterestTable)) continue
-      await this.tables.update(t.id, { status: 'COMPLETED' })
-      result.tablesCompleted += 1
+    const open = await this.db.select().from(interestTables).where(inArray(interestTables.status, ['PENDING', 'CONFIRMED']))
+    for (const row of open) {
+      const table = row as InterestTable
+      if (now < confirmsAt(table)) continue
+      try {
+        const active = (await this.ofTable(table.id)).filter((b) => ACTIVE.includes(b.status))
+        result.checked += active.length
+        const states = await Promise.all(active.map(async (b) => ({ b, paid: ['PAID', 'NOT_DUE'].includes(await this.paymentState(b)) })))
+        const closing = now >= closesAt(table)
+
+        // Bookings that were never paid can't be confirmed.
+        for (const { b, paid } of states) {
+          if (paid || b.status !== 'PENDING') continue
+          await this.cancel(b, closing ? 'Booking check: not paid before booking closed' : 'Booking check: not paid before confirmation')
+          result.cancelledUnpaid += 1
+        }
+        const paid = states.filter((x) => x.paid).map((x) => x.b)
+
+        // The table is decided once, when it reaches the confirmation window.
+        if (table.status === 'PENDING') {
+          const seats = paid.reduce((n, b) => n + b.seats, 0)
+          if (seats < BOOKING_POLICY.minSeatsToConfirm) {
+            await this.cancelForTooFewSeats(table, seats)
+            result.tablesCancelled += 1
+            continue
+          }
+          await this.tables.update(table.id, { status: 'CONFIRMED' })
+        }
+
+        for (const b of paid) {
+          if (b.status === 'PENDING') {
+            const done = await this.move(b, ['PENDING'], { status: 'CONFIRMED', confirmedAt: new Date(now).toISOString() })
+            if (done) {
+              result.confirmed += 1
+              await this.confirmed(done, table)
+            }
+          }
+          if (closing) {
+            await this.move(b, ['PENDING', 'CONFIRMED'], { status: 'COMPLETED' })
+            result.completed += 1
+          }
+        }
+        if (closing) {
+          await this.tables.update(table.id, { status: 'COMPLETED' })
+          result.tablesCompleted += 1
+        }
+      } catch (err) {
+        this.log.error(`Interest table ${table.id}: ${err instanceof Error ? err.message : err}`)
+      }
     }
     return result
+  }
+
+  /** Cancels a table that reached its confirmation time with too few paid seats, refunding everyone. */
+  private async cancelForTooFewSeats(table: InterestTable, seats: number) {
+    const reason = `Fewer than ${BOOKING_POLICY.minSeatsToConfirm} seats booked ${BOOKING_POLICY.confirmHoursBefore} hours before the start`
+    const { cancelled, refundedPkr } = await this.cancelAllOfTable(table.id, `Booking check (${reason.toLowerCase()})`)
+    await this.tables.update(table.id, { status: 'CANCELLED' })
+    const when = pkDateTime(startsAt(table))
+    const name = table.name ?? 'Your interest table'
+    const body = `${name} on ${when} had ${seats} of the ${BOOKING_POLICY.minSeatsToConfirm} seats it needed ${BOOKING_POLICY.confirmHoursBefore} hours before the start, so it was cancelled. ${cancelled} booking${cancelled === 1 ? ' was' : 's were'} refunded in full (${fmtPkr(refundedPkr)}).`
+    await this.notifications.notifyPartner(table.restaurantId, {
+      type: 'INTEREST_TABLE_CANCELLED',
+      title: 'Interest table cancelled: too few seats booked',
+      body,
+      deepLink: `/interest-tables/${table.id}`,
+      metadata: { interestTableId: table.id, seatsBooked: seats },
+    })
+    await this.notifications.notifyAdmins({
+      type: 'INTEREST_TABLE_CANCELLED',
+      title: 'Interest table cancelled: too few seats booked',
+      body,
+      deepLink: `/interest-tables/${table.id}`,
+      metadata: { interestTableId: table.id, seatsBooked: seats },
+    })
   }
 
   /** Lets the Mingler and the restaurant know a booking is confirmed and no longer refundable. */

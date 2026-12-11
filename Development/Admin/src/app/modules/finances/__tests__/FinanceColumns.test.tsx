@@ -156,7 +156,7 @@ describe('buildFinanceColumns', () => {
     renderWithProviders(
       <Table<FinanceRecord> columns={cols} dataSource={records} rowKey="id" pagination={false} />,
     )
-    expect(screen.getByText('Seats')).toBeInTheDocument()
+    expect(screen.getByText('Booked seats')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
   })
 

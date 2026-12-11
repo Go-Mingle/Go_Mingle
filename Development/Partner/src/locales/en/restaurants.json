@@ -648,7 +648,7 @@
     },
     "paymentsModal": {
       "title": "Set up payments",
-      "body": "Mingler payments are held in Safepay escrow until the event is completed; your share is then paid to this bank account. Add your account title, bank and IBAN.",
+      "body": "Mingler payments are held in Safepay escrow; your share is paid to this bank account monthly or every 15 days, for events that have taken place. Add your account title, bank and IBAN.",
       "updateTitle": "Update payment info",
       "updateBody": "Update the bank account GoMingle pays your share into after escrow is released. Your existing payout account stays in place until you finish.",
       "proceed": "Add payout account"
