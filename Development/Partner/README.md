@@ -16,9 +16,9 @@ Where a restaurant lists itself on GoMingle and runs its tables: profile and pho
 | Area | Screens |
 |---|---|
 | Sign in | Email and password or Google; sign-up with an emailed code; password reset |
-| Restaurant profile | Overview, payout account, contacts (import from Excel/CSV), documents, amenities, menu options, table timings, interest tables, photos (cover and profile, cropped), no-show policy; **Send for approval** with a checklist of what's missing |
+| Restaurant profile | Overview, payout account, contacts (import from Excel/CSV), documents, amenities, menu options, table timings, interest tables, photos (cover and profile, cropped); **Send for approval** with a checklist of what's missing |
 | Dashboard | Bookings and revenue charts for a date range, upcoming tables, **PDF export** |
-| Interest tables | Each table's bookings, **Guests arrived** and **No-show** (per empty seat), GoMingle announcements |
+| Interest tables | Each table's bookings with what each Mingler paid and whether it is confirmed, GoMingle announcements |
 | Finances | Balance, escrow, payouts and penalties |
 | Users | The team: add one or **import many from Excel/CSV**, roles, suspend, reset passwords (owners only) |
 | Notifications | Bookings, approvals, payouts and messages from GoMingle |

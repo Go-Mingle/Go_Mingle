@@ -5,13 +5,13 @@ import { EscrowFlow, type FlowStep } from '../../visual/EscrowFlow'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Select, Table, Tag, Tooltip, message } from 'antd'
 import type { TableProps } from 'antd/es/table'
-import { ArrowLeft, Plus } from '@phosphor-icons/react'
+import { ArrowLeft, Bank, Plus } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AppButton } from '../../atoms/AppButton'
 import { HttpError } from '../../../shared/api/httpClient'
 import { CardStepActions } from './components/CardStepActions'
-import { ReasonModal, TestBookingModal } from './components/EscrowModals'
+import { PayoutModal, ReasonModal, TestBookingModal } from './components/EscrowModals'
 import { FailedCollections } from './components/FailedCollections'
 import { TestCardModal } from './components/TestCardModal'
 import { CHECKOUT_RETURN_PARAM } from './constants'
@@ -20,7 +20,6 @@ import {
   useConfirmCheckoutMutation,
   useEscrowActionMutation,
   useEscrowQuery,
-  useTableBookingMutation,
   useTestBookingMutation,
   useTestCardMutation,
 } from './hooks/useEscrow'
@@ -52,12 +51,6 @@ function SummaryCards({ summary }: { summary: EscrowSummary }) {
   const amount = (value: number) => <CountUp value={value} format={formatPkr} />
   // The path a payment takes, left to right.
   const steps: FlowStep[] = [
-    {
-      key: 'authorized',
-      label: t('escrow.summary.authorized'),
-      amount: amount(summary.authorized),
-      hint: t('escrow.summaryHint.authorized'),
-    },
     {
       key: 'inEscrow',
       label: t('escrow.summary.inEscrow'),
@@ -105,8 +98,8 @@ function SummaryCards({ summary }: { summary: EscrowSummary }) {
 }
 
 /**
- * Escrow & payouts — every Mingler payment GoMingle holds through Safepay,
- * from card hold to release (restaurant payout) or refund.
+ * Escrow & payouts: every Mingler payment GoMingle holds, from the upfront
+ * payment to the restaurant's payout (monthly or every 15 days) or a refund.
  */
 export function EscrowPage() {
   const { t } = useTranslation('finances')
@@ -116,10 +109,10 @@ export function EscrowPage() {
     null,
   )
   const [testOpen, setTestOpen] = useState(false)
+  const [payoutOpen, setPayoutOpen] = useState(false)
   const query = useEscrowQuery(status)
   const actionMutation = useEscrowActionMutation()
   const testMutation = useTestBookingMutation()
-  const tableBookingMutation = useTableBookingMutation()
   const cardMutation = useTestCardMutation()
   const [cardFor, setCardFor] = useState<EscrowItem | null>(null)
   const live = query.data?.gateway.mode === 'live'
@@ -166,8 +159,7 @@ export function EscrowPage() {
             <div className="font-semibold">{r.bookingRef}</div>
             <div className="text-xs text-(--color-text-muted)">
               {r.eventName}
-              {r.kind === 'NO_SHOW_HOLD' && ` · ${t('escrow.noShowHold', { seat: r.seatNo ?? 1 })}`}
-              {r.kind === 'BILL' && ` · ${t('escrow.bill', { count: r.guests })}`}
+              {r.kind === 'BOOKING' && ` · ${t('escrow.seat', { seat: r.seatNo ?? 1 })}`}
             </div>
             {r.checkout && (
               <div className="text-xs text-(--color-text-muted)">
@@ -254,11 +246,11 @@ export function EscrowPage() {
               />
             )
           }
-          // A no-show hold is settled by its booking's check-in, never by hand.
-          if (r.status === 'AUTHORIZED' && r.kind === 'NO_SHOW_HOLD') {
+          // A booking payment is refunded with its booking or paid out with the period's payout.
+          if (r.kind === 'BOOKING') {
             return (
               <span className="text-xs text-(--color-text-muted)">
-                {t('escrow.settledAtCheckIn')}
+                {r.status === 'IN_ESCROW' ? t('escrow.paidOutByPeriod') : '—'}
               </span>
             )
           }
@@ -317,9 +309,14 @@ export function EscrowPage() {
         <h1 className="m-0 text-[26px] font-semibold text-(--color-text) [font-family:var(--font-ui)] leading-tight">
           {t('escrow.title')}
         </h1>
-        <AppButton variant="primary" onClick={() => setTestOpen(true)} disabled={!data}>
-          <Plus size={15} /> {t('escrow.testBooking.open')}
-        </AppButton>
+        <div className="flex flex-wrap gap-2">
+          <AppButton variant="neutral" onClick={() => setTestOpen(true)} disabled={!data}>
+            <Plus size={15} /> {t('escrow.testBooking.open')}
+          </AppButton>
+          <AppButton variant="primary" onClick={() => setPayoutOpen(true)} disabled={!data}>
+            <Bank size={15} /> {t('escrow.payout.open')}
+          </AppButton>
+        </div>
       </div>
 
       {query.isLoading && <PageSkeleton variant="table" />}
@@ -396,54 +393,45 @@ export function EscrowPage() {
       <TestBookingModal
         open={testOpen}
         restaurants={data?.restaurants ?? []}
-        loading={testMutation.isPending || tableBookingMutation.isPending}
+        loading={testMutation.isPending}
         onCancel={() => setTestOpen(false)}
         onSubmit={(body) => {
-          const onError = (err: unknown) =>
-            void message.error(errorMessage(err, t('escrow.actionFailed')))
-          if (body.interestTableId) {
-            tableBookingMutation.mutate(
-              {
-                interestTableId: body.interestTableId,
-                minglerName: body.minglerName,
-                minglerEmail: body.minglerEmail?.trim() || undefined,
-                seats: body.guests,
-                seatPricePkr: body.amountPerGuest,
-              },
-              {
-                onSuccess: ({ booking, heldTotalPkr }) => {
-                  setTestOpen(false)
-                  const held =
-                    heldTotalPkr > 0
-                      ? t('escrow.testBooking.tableDone', {
-                          ref: booking.bookingRef,
-                          amount: formatPkr(heldTotalPkr),
-                        })
-                      : t('escrow.testBooking.tableDoneNoHold', { ref: booking.bookingRef })
-                  const bill = booking.seatPricePkr
-                    ? t('escrow.testBooking.billNote', { price: formatPkr(booking.seatPricePkr) })
-                    : ''
-                  void message.success(`${held}${bill}`)
-                },
-                onError,
-              },
-            )
-            return
-          }
           testMutation.mutate(body, {
-            onSuccess: (item) => {
+            onSuccess: (result) => {
               setTestOpen(false)
               void message.success(
-                t('escrow.testBooking.done', {
-                  ref: item.bookingRef,
-                  amount: formatPkr(item.amount),
-                }),
+                result.amountPkr > 0
+                  ? t('escrow.testBooking.done', {
+                      ref: result.bookingRef,
+                      amount: formatPkr(result.amountPkr),
+                    })
+                  : t('escrow.testBooking.doneFree', { ref: result.bookingRef }),
               )
             },
-            onError,
+            onError: (err) => void message.error(errorMessage(err, t('escrow.actionFailed'))),
           })
         }}
       />
+      {payoutOpen && (
+        <PayoutModal
+          open
+          restaurants={data?.restaurants ?? []}
+          onCancel={() => setPayoutOpen(false)}
+          onReleased={(result) => {
+            setPayoutOpen(false)
+            void message.success(
+              t('escrow.payout.done', {
+                ref: result.reference,
+                count: result.count,
+                amount: formatPkr(result.net),
+                period: result.label,
+              }),
+            )
+            celebrate()
+          }}
+          onError={(err) => void message.error(errorMessage(err, t('escrow.actionFailed')))}
+        />
+      )}
     </div>
   )
 }

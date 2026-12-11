@@ -26,7 +26,7 @@ export interface Insights {
     paidOutPkr: number
     feesPkr: number
   }[]
-  outcome: { upcoming: number; arrived: number; partial: number; noShow: number; cancelled: number }
+  outcome: { pending: number; confirmed: number; completed: number; cancelled: number }
   escrow: {
     heldPkr: number
     inEscrowPkr: number

@@ -18,6 +18,8 @@ interface MinglerHeroProps {
   onUnsuspend: () => void
   /** Admin-designated Pro Mingler → shows the verified crown badge by the name. */
   isPromingler?: boolean
+  /** Further actions (Edit, Delete), shown before Suspend. */
+  extraActions?: React.ReactNode
 }
 
 export function MinglerHero({
@@ -31,6 +33,7 @@ export function MinglerHero({
   onSuspend,
   onUnsuspend,
   isPromingler,
+  extraActions,
 }: MinglerHeroProps) {
   const { t } = useTranslation('minglers')
   const screens = Grid.useBreakpoint()
@@ -128,6 +131,8 @@ export function MinglerHero({
         {/* Meta line */}
         {metaLine}
 
+        {extraActions && <div className="flex flex-wrap gap-2">{extraActions}</div>}
+
         {/* Full-width action button */}
         <AppButton
           variant={isActive ? 'danger' : 'secondary'}
@@ -219,21 +224,24 @@ export function MinglerHero({
         {metaLine}
       </div>
 
-      {/* Action button */}
-      <AppButton
-        variant={isActive ? 'danger' : 'secondary'}
-        onClick={isActive ? onSuspend : onUnsuspend}
-      >
-        {isActive ? (
-          <>
-            <UserCircleMinus size={15} /> {t('hero.suspendBtn')}
-          </>
-        ) : (
-          <>
-            <UserCircleCheck size={15} /> {t('hero.unsuspendBtn')}
-          </>
-        )}
-      </AppButton>
+      {/* Actions */}
+      <div className="flex flex-wrap items-center gap-2">
+        {extraActions}
+        <AppButton
+          variant={isActive ? 'danger' : 'secondary'}
+          onClick={isActive ? onSuspend : onUnsuspend}
+        >
+          {isActive ? (
+            <>
+              <UserCircleMinus size={15} /> {t('hero.suspendBtn')}
+            </>
+          ) : (
+            <>
+              <UserCircleCheck size={15} /> {t('hero.unsuspendBtn')}
+            </>
+          )}
+        </AppButton>
+      </div>
     </div>
   )
 }

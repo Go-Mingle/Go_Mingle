@@ -23,6 +23,7 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { GoMingleLogo } from '../atoms/GoMingleLogo'
+import { FEATURES } from '../../configs/features'
 
 import { useAppSelector, useAppDispatch } from '../../shared/store/hooks'
 import { toggleSidebar, closeDrawer } from '../../shared/store/uiSlice'
@@ -146,12 +147,9 @@ export function Sidebar({ forDrawer = false }: SidebarProps) {
         Icon: EnvelopeSimple,
         path: '/email-templates',
       },
-      {
-        key: 'loyalty',
-        label: t('nav.loyalty'),
-        Icon: Star,
-        path: '/loyalty',
-      },
+      ...(FEATURES.loyalty
+        ? [{ key: 'loyalty', label: t('nav.loyalty'), Icon: Star, path: '/loyalty' }]
+        : []),
       {
         key: 'preference-questions',
         label: t('nav.preferenceQuestions'),

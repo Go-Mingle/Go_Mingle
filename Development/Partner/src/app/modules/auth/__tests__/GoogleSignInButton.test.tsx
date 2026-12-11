@@ -68,6 +68,18 @@ describe('GoogleSignInButton', () => {
     expect(screen.getByText('or')).toBeInTheDocument()
   })
 
+  it("uses Google's dark button in dark mode, and redraws when the theme changes", async () => {
+    const { useThemeStore } = await import('../../../../shared/theme/themeStore')
+    act(() => useThemeStore.setState({ mode: 'dark' }))
+    renderAt('signin')
+    await waitFor(() => expect(renderButton).toHaveBeenCalled())
+    expect(renderButton.mock.calls[0][1]).toMatchObject({ theme: 'filled_black' })
+    act(() => useThemeStore.setState({ mode: 'light' }))
+    await waitFor(() => expect(renderButton).toHaveBeenCalledTimes(2))
+    expect(renderButton.mock.calls[1][1]).toMatchObject({ theme: 'outline' })
+    expect(screen.getByTestId('google-sign-in')).toHaveClass('gm-google-slot')
+  })
+
   it('signs an existing partner in and opens the portal', async () => {
     server.use(
       http.post('/api/v1/partner/auth/google', () =>

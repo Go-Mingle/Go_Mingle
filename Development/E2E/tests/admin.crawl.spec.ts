@@ -17,7 +17,6 @@ const ROUTES = [
   '/amenities',
   '/categories',
   '/email-templates',
-  '/loyalty',
   '/preference-questions',
   '/roles-access',
   '/interests',

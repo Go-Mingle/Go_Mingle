@@ -61,7 +61,6 @@ test('finances list matches the API to the rupee', async ({ page }) => {
   const text = await screenText(page)
   for (const f of items) {
     expect(text, f.bookingRef).toContain(f.bookingRef)
-    expect(text, `${f.bookingRef} mingler`).toContain(f.mingler.name)
     expect(text, `${f.bookingRef} total`).toContain(`PKR ${grouped(f.totalAmountPkr)}`)
     expect(text, `${f.bookingRef} partner share`).toContain(`PKR ${grouped(f.partnerSharePkr)}`)
   }
@@ -74,7 +73,6 @@ test('escrow summary and rows match the API', async ({ page }) => {
   const text = await screenText(page)
   const s = escrow.summary
   for (const [label, amount] of [
-    ['held', s.authorized],
     ['in escrow', s.inEscrow],
     ['released', s.released],
     ['refunded', s.refunded],

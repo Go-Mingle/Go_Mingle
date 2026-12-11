@@ -19,7 +19,7 @@ const row = (over: Partial<BookingRow> = {}): BookingRow => ({
   date: '04-05-2026',
   time: '7:30 PM',
   status: 'CONFIRMED',
-  billPkr: 240,
+  amountPkr: 240,
   ...over,
 })
 
@@ -58,7 +58,7 @@ describe('bookingRowToInterestTableBooking', () => {
 
   it('falls back topic→interestTableName, null menuOption→"", null bill→0', () => {
     const v = bookingRowToInterestTableBooking(
-      row({ topic: null, menuOption: null, billPkr: null }),
+      row({ topic: null, menuOption: null, amountPkr: null }),
     )
     expect(v.interestTableTopic).toBe('Brunch')
     expect(v.comboName).toBe('')

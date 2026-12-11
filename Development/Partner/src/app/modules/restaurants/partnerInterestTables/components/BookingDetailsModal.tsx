@@ -70,7 +70,7 @@ export function BookingDetailsModal({
               value: <LifecycleBadge status={booking.status} kind="booking" />,
             },
             // Null until charged — an em dash, never `PKR 0`.
-            { label: label('bill'), value: displayBill(booking.billPkr) },
+            { label: label('amount'), value: displayBill(booking.amountPkr) },
           ]}
         />
       )}

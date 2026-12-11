@@ -9,7 +9,11 @@ import {
   useSuspendMinglerMutation,
   useReactivateMinglerMutation,
   useActiveBookingsCountQuery,
+  useCreateMinglerMutation,
 } from './hooks/useMinglersQuery'
+import { MinglerFormModal } from './components/MinglerFormModal'
+import { AppButton } from '../../atoms/AppButton'
+import { Plus } from '@phosphor-icons/react'
 import { MinglersTable } from './components/MinglersTable'
 import { MinglersBulkActions, MinglersExportButton } from './components/MinglersBulk'
 import { useRowSelection } from '../../hooks/useRowSelection'
@@ -215,6 +219,8 @@ export function MinglersPage() {
     mingler: null,
   })
 
+  const [createOpen, setCreateOpen] = useState(false)
+  const createMutation = useCreateMinglerMutation()
   const { data, isPending, isFetching, isError } = useMinglersQuery(queryParams)
   const suspendMutation = useSuspendMinglerMutation()
   const reactivateMutation = useReactivateMinglerMutation()
@@ -302,8 +308,37 @@ export function MinglersPage() {
         >
           {t('title')}
         </h1>
-        <MinglersExportButton params={queryParams} />
+        <div className="flex flex-wrap items-center gap-2">
+          <MinglersExportButton params={queryParams} />
+          <AppButton
+            variant="primary"
+            onClick={() => {
+              createMutation.reset()
+              setCreateOpen(true)
+            }}
+          >
+            <Plus size={15} /> {t('form.add')}
+          </AppButton>
+        </div>
       </div>
+
+      <MinglerFormModal
+        open={createOpen}
+        loading={createMutation.isPending}
+        error={createMutation.error}
+        onCancel={() => setCreateOpen(false)}
+        onSubmit={(body) =>
+          createMutation.mutate(body, {
+            onSuccess: (created) => {
+              setCreateOpen(false)
+              void messageApi.success(t('messages.created', { name: created.fullName }))
+              navigate(`/minglers/${created.id}`)
+            },
+            onError: (err) =>
+              void messageApi.error(getApiErrorMessage(err, t('common:errors.genericError'))),
+          })
+        }
+      />
 
       {/* Table (desktop) or Card list (mobile) */}
       {isMobile ? (

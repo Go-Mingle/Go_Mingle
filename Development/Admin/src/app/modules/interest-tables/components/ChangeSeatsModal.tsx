@@ -12,8 +12,9 @@ interface Props {
 }
 
 /**
- * Changes how many seats a booking holds (GM-342). The API adds or releases
- * one card hold per seat and only adds seats the table still has free.
+ * Changes how many seats a booking holds (GM-342), while it is not yet
+ * confirmed. Each seat is paid upfront, so the API takes or refunds one seat
+ * payment per seat changed, and only adds seats the table still has free.
  */
 export function ChangeSeatsModal({ booking, onClose }: Props) {
   const { t } = useTranslation(['interest-tables', 'common'])

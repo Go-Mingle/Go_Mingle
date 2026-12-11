@@ -7,7 +7,6 @@ export type StatusVariant =
   | 'pending'
   | 'suspended'
   | 'deactivated'
-  | 'no-show'
   | 'completed'
   | 'cancelled'
   | 'partially-cancelled'
@@ -17,7 +16,6 @@ export type StatusVariant =
   | 'flagged'
   | 'super-admin'
   | 'commission'
-  | 'penalty'
   // Interest-table lifecycle (J6F) and invite states. Added here rather than in a
   // fourth badge component: before this, `confirmed` and `coming_soon` existed only
   // in prototype forks with off-token hex fills.
@@ -46,7 +44,6 @@ const SOLID_STATUS: Partial<Record<StatusVariant, string>> = {
   suspended: 'bg-[var(--color-error)]',
   completed: 'bg-[var(--color-success)]',
   cancelled: 'bg-[var(--color-error)]',
-  'no-show': 'bg-[var(--color-error)]',
   deactivated: 'bg-[var(--color-badge-neutral)]',
   // An interest table's lifecycle reads as a status, not a classification, so both
   // are solid like `pending` and `completed` beside them in the same column.
@@ -60,7 +57,6 @@ const styles: Record<StatusVariant, BadgeStyle> = {
   suspended: { bg: 'bg-[var(--color-error-bg)]', text: 'text-[var(--color-error)]' },
   deactivated: { bg: 'bg-[var(--color-divider)]', text: 'text-[var(--color-text-muted)]' },
   completed: { bg: 'bg-[var(--color-accent-light)]', text: 'text-[var(--color-accent-dark)]' },
-  'no-show': { bg: 'bg-[var(--color-error-bg)]', text: 'text-[var(--color-error)]' },
   cancelled: {
     bg: 'bg-[var(--color-divider)]',
     text: 'text-[var(--color-text-muted)]',
@@ -101,11 +97,6 @@ const styles: Record<StatusVariant, BadgeStyle> = {
     text: 'text-[var(--color-accent-dark)]',
     dot: 'bg-[var(--color-accent-dark)]',
   },
-  penalty: {
-    bg: 'bg-[var(--color-warning-bg)]',
-    text: 'text-[var(--color-warning)]',
-    dot: 'bg-[var(--color-warning)]',
-  },
   confirmed: { bg: 'bg-[var(--color-info-bg)]', text: 'text-[var(--color-info)]' },
   'coming-soon': { bg: 'bg-[var(--color-divider)]', text: 'text-[var(--color-text)]' },
   // Invite states are classifications rather than lifecycle: an invite awaiting a
@@ -138,7 +129,6 @@ export function StatusBadge({ variant, className }: StatusBadgeProps) {
     suspended: t('status.suspended'),
     deactivated: t('status.deactivated'),
     completed: t('status.completed'),
-    'no-show': t('status.noShow'),
     cancelled: t('status.cancelled'),
     'partially-cancelled': 'Partial Cancel',
     paid: t('status.paid'),
@@ -147,7 +137,6 @@ export function StatusBadge({ variant, className }: StatusBadgeProps) {
     flagged: t('status.flagged'),
     'super-admin': t('topbar.superAdmin'),
     commission: t('finances:types.bookingCommission'),
-    penalty: t('finances:types.penalty'),
     confirmed: t('status.confirmed'),
     'coming-soon': t('status.comingSoon'),
     invited: t('status.invited'),

@@ -1,3 +1,4 @@
+import { formatClockTime } from '../../../../shared/utils/dateHelpers'
 import { useEffect } from 'react'
 import { Modal, Spin, message } from 'antd'
 import { useTranslation } from 'react-i18next'
@@ -42,7 +43,7 @@ export function TransactionDetailModal({ bookingId, onClose }: TransactionDetail
           <DetailRow
             label={t('detail.date')}
             noBorder
-            value={`${data.date} · ${data.eventStart}–${data.eventEnd}`}
+            value={`${data.date} · ${formatClockTime(data.eventStart)}–${formatClockTime(data.eventEnd)}`}
           />
 
           {/* Divider */}

@@ -19,9 +19,9 @@ The back office for GoMingle's team: approve restaurants, run interest tables an
 | Restaurants | Directory with filters, **bulk suspend/reactivate**, **CSV export**; restaurant detail (profile, schedule, menu, photos, documents, bookings, reviews, Partner Portal access); **Manage** menu to edit details, tables, menus, contacts, amenities and photos on the restaurant's behalf; archive and restore |
 | Approval queue | Pending and declined applications, review screen, approve with a category or decline with a reason, **bulk approve/decline**, CSV export |
 | Interest tables | Create and edit tables at a restaurant; bookings with change-seats, **bulk cancel** and CSV export |
-| Minglers | List and detail, suspend/reactivate (one or many), CSV export |
-| Finances | Revenue, payouts, **Escrow & payouts** (holds, captures, releases, failed collections, sandbox bookings) |
-| Catalogues | Amenities (icon library), categories, email templates, loyalty, preference questions, interests and topics |
+| Minglers | List and detail; add, edit, delete and mark Pro Minglers (the add form follows the Mingler app's onboarding questions); suspend/reactivate (one or many); CSV export |
+| Finances | Revenue, payouts, **Escrow & payouts** (payments held in escrow, monthly or 15-day payouts, failed refunds, test bookings) |
+| Catalogues | Amenities (icon library), categories, email templates, preference questions, interests and topics |
 | Platform | Notifications (and **message restaurants**), change log, timer settings |
 | Access | Roles & access (per-module permissions), admin users (suspend, reset password, **turn off two-step**), **Security**: two-step sign-in, signed-in devices and the "require two-step for everyone" rule |
 

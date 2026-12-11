@@ -48,16 +48,16 @@ describe('formatUploadedAt', () => {
    * Asia/Karachi (UTC+5), per F1 BR-15.
    */
   it('converts UTC to Asia/Karachi', () => {
-    expect(formatUploadedAt('2026-05-01T09:12:00Z')).toBe('01-05-2026 14:12')
+    expect(formatUploadedAt('2026-05-01T09:12:00Z')).toBe('01-05-2026 2:12 PM')
   })
 
   it('rolls the date forward when the offset crosses midnight', () => {
     // 22:30 UTC is 03:30 the next day in Karachi.
-    expect(formatUploadedAt('2026-05-01T22:30:00Z')).toBe('02-05-2026 03:30')
+    expect(formatUploadedAt('2026-05-01T22:30:00Z')).toBe('02-05-2026 3:30 AM')
   })
 
-  it('uses a 24-hour clock', () => {
-    expect(formatUploadedAt('2026-05-01T19:00:00Z')).toBe('02-05-2026 00:00')
+  it('uses a 12-hour clock, midnight as 12:00 AM', () => {
+    expect(formatUploadedAt('2026-05-01T19:00:00Z')).toBe('02-05-2026 12:00 AM')
   })
 
   it.each([

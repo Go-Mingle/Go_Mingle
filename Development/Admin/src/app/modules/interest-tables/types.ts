@@ -281,7 +281,7 @@ export interface CancelInterestTableResult {
   id: string
   status: string
   cancelledCount?: number
-  /** Card holds and payments given back to the Minglers of the cancelled bookings, in PKR. */
+  /** Payments refunded to the Minglers of the cancelled bookings, in PKR. */
   refundedPkr?: number
 }
 

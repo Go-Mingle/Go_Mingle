@@ -33,7 +33,7 @@ function insights(days: number, over: Partial<Insights> = {}): Insights {
       upcomingSeats: { booked: 5, capacity: 8 },
     },
     daily,
-    outcome: { upcoming: 2, arrived: 0, partial: 0, noShow: 0, cancelled: 0 },
+    outcome: { pending: 2, confirmed: 0, completed: 0, cancelled: 0 },
     escrow: { heldPkr: 14000, inEscrowPkr: 8400, paidOutPkr: 9240, refundedPkr: 4200, feePct: 12 },
     upcoming: [
       {
@@ -104,7 +104,7 @@ describe('Partner DashboardPage', () => {
               upcomingTables: 0,
               upcomingSeats: { booked: 0, capacity: 0 },
             },
-            outcome: { upcoming: 0, arrived: 0, partial: 0, noShow: 0, cancelled: 0 },
+            outcome: { pending: 0, confirmed: 0, completed: 0, cancelled: 0 },
             upcoming: [],
           }),
         ),

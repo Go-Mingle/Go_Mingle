@@ -6,7 +6,11 @@ import {
   keepPreviousData,
 } from '@tanstack/react-query'
 import { minglersService, adminBookingsService } from '../services'
-import type { ListMinglersQueryParams, AdminBookingsQueryParams } from '../types'
+import type {
+  ListMinglersQueryParams,
+  AdminBookingsQueryParams,
+  MinglerProfileInput,
+} from '../types'
 
 export function useMinglersQuery(params: ListMinglersQueryParams = {}) {
   return useQuery({
@@ -57,6 +61,53 @@ export function useMinglerDetailQuery(id: string | undefined) {
 function invalidateMingler(qc: ReturnType<typeof useQueryClient>, id: string) {
   void qc.invalidateQueries({ queryKey: ['mingler', id] })
   void qc.invalidateQueries({ queryKey: ['minglers'] })
+}
+
+export function useCreateMinglerMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (body: MinglerProfileInput) => minglersService.create(body),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['minglers'] })
+    },
+  })
+}
+
+export function useUpdateMinglerMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Partial<MinglerProfileInput> }) =>
+      minglersService.update(id, body),
+    onSuccess: (_data, { id }) => invalidateMingler(qc, id),
+  })
+}
+
+export function useDeleteMinglerMutation() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => minglersService.remove(id),
+    onSuccess: (_data, id) => {
+      qc.removeQueries({ queryKey: ['mingler', id] })
+      void qc.invalidateQueries({ queryKey: ['minglers'] })
+    },
+  })
+}
+
+/** The catalogues the Mingler form chooses from: interests and the onboarding preference questions. */
+export function useMinglerFormOptions(enabled: boolean) {
+  const interests = useQuery({
+    queryKey: ['mingler-form', 'interests'],
+    queryFn: () => minglersService.interestOptions(),
+    enabled,
+    staleTime: 5 * 60_000,
+  })
+  const questions = useQuery({
+    queryKey: ['mingler-form', 'preference-questions'],
+    queryFn: () => minglersService.preferenceQuestions(),
+    enabled,
+    staleTime: 5 * 60_000,
+  })
+  return { interests, questions }
 }
 
 export function useSuspendMinglerMutation() {

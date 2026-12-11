@@ -137,7 +137,8 @@ export function GlobalInterestTablesTable({
             buildMasterListParams(
               filters,
               sorter as
-                SorterResult<MasterInterestTableItem> | SorterResult<MasterInterestTableItem>[],
+                | SorterResult<MasterInterestTableItem>
+                | SorterResult<MasterInterestTableItem>[],
             ),
           )
         }}

@@ -8,7 +8,14 @@ import { BookingsService } from '../bookings/bookings.service'
 
 export type Mingler = typeof minglers.$inferSelect
 
-export const GENDERS = ['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY'] as const
+/** The choices of the Mingler app's onboarding and profile screens (Figma: GoMingle-Mobile-App-Designs). */
+export const GENDERS = ['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY'] as const
+export const RESTRICTIONS = ['Halal', 'Vegetarian', 'Vegan', 'No beef'] as const
+export const CUISINES = ['Pakistani', 'Thai', 'French', 'Korean', 'Italian'] as const
+export const ENERGY_DRIVES = ['Introvert', 'Extrovert'] as const
+const INTERESTS_MIN = 3
+const INTERESTS_MAX = 10
+const CUISINES_MAX = 3
 const ABOUT_TEXT_KEYS = ['energyDrive', 'relationshipStatus', 'professionIndustry', 'profession', 'footballTeam', 'cricketTeam', 'pets', 'budget', 'enneagramType'] as const
 const AVATAR_COLORS = ['#FF6F5A', '#6E5BD6', '#14A38B', '#E0912F', '#3A7BD5', '#C2457A']
 const MIN_AGE = 18
@@ -372,17 +379,24 @@ export class MinglersService {
     if (input.interestIds !== undefined) {
       const ids = strings(input.interestIds, 30)
       if (!ids) fields.interestIds = 'Choose interests from the list.'
+      else if (ids.length > 0 && ids.length < INTERESTS_MIN) fields.interestIds = `Choose at least ${INTERESTS_MIN} interests.`
+      else if (ids.length > INTERESTS_MAX) fields.interestIds = `Choose at most ${INTERESTS_MAX} interests.`
       else {
         const known = ids.length ? new Set((await this.db.select({ id: interests.id }).from(interests).where(inArray(interests.id, ids))).map((r) => r.id)) : new Set<string>()
         if (ids.some((x) => !known.has(x))) fields.interestIds = 'One of the interests no longer exists. Refresh and choose again.'
         else out.interestIds = ids
       }
     }
-    for (const key of ['restrictions', 'favouriteCuisines'] as const) {
-      if (input[key] === undefined) continue
-      const list = strings(input[key])
-      if (!list || list.some((x) => x.length > 40)) fields[key] = 'Use short entries of up to 40 characters.'
-      else out[key] = list
+    if (input.restrictions !== undefined) {
+      const list = strings(input.restrictions)
+      if (!list || list.some((x) => !(RESTRICTIONS as readonly string[]).includes(x))) fields.restrictions = `Choose from: ${RESTRICTIONS.join(', ')}.`
+      else out.restrictions = list
+    }
+    if (input.favouriteCuisines !== undefined) {
+      const list = strings(input.favouriteCuisines)
+      if (!list || list.some((x) => !(CUISINES as readonly string[]).includes(x))) fields.favouriteCuisines = `Choose from: ${CUISINES.join(', ')}.`
+      else if (list.length > CUISINES_MAX) fields.favouriteCuisines = `Choose up to ${CUISINES_MAX} cuisines.`
+      else out.favouriteCuisines = list
     }
     if (input.about !== undefined) {
       const about = (input.about ?? {}) as Record<string, unknown>
@@ -394,6 +408,7 @@ export class MinglersService {
           if (v === undefined || v === null || v === '') continue
           const text = String(v).trim()
           if (text.length > 80) fields[`about.${k}`] = 'Keep this under 80 characters.'
+          else if (k === 'energyDrive' && !(ENERGY_DRIVES as readonly string[]).includes(text)) fields['about.energyDrive'] = 'Choose Introvert or Extrovert.'
           else clean[k] = text
         }
         if (about.children !== undefined && about.children !== null && about.children !== '') {

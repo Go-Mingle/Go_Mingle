@@ -32,7 +32,12 @@ import { useUploadFileMutation } from '../../uploads/hooks/useUploadsQuery'
 import { AppButton } from '../../../atoms/AppButton'
 import { useDebouncedValue } from '../../../../shared/hooks/useDebouncedValue'
 import { getApiErrorMessage } from '../../../../shared/utils/apiError'
-import { isPastDate, isPastTimeOnDate, pakistanNow } from '../../../../shared/utils/dateHelpers'
+import {
+  formatClockTime,
+  isPastDate,
+  isPastTimeOnDate,
+  pakistanNow,
+} from '../../../../shared/utils/dateHelpers'
 
 // Weekday keys / per-day availability windows for the assigned-table picker. Defined
 // locally (previously imported from the mock module) so the modal is real-API-driven.
@@ -348,7 +353,7 @@ export function CreateInterestTableModal({
   }))
 
   const endTime = startTime && durationMinutes ? addDurationMinutes(startTime, durationMinutes) : ''
-  const timeRange = endTime ? `${startTime} - ${endTime}` : ''
+  const timeRange = endTime ? `${formatClockTime(startTime)} - ${formatClockTime(endTime)}` : ''
   const availabilityStartDate = startDate ? dayjs(startDate).format('YYYY-MM-DD') : ''
   const availabilityInput = useMemo(
     () => ({
@@ -779,7 +784,9 @@ export function CreateInterestTableModal({
                       normalize={(value: Dayjs | null) => value?.format('HH:mm')}
                     >
                       <TimePicker
-                        format="HH:mm"
+                        use12Hours
+                        format="h:mm A"
+                        minuteStep={15}
                         style={{ width: '100%' }}
                         placeholder={t('form.startTimePlaceholder')}
                         // Today is selectable, so hours/minutes already gone by are not.

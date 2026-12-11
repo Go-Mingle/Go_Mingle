@@ -39,13 +39,13 @@ export function toDateRange(value: unknown): [Dayjs, Dayjs] | null {
 }
 
 /**
- * Formats an ISO date string as a zero-padded DD-MM-YYYY HH:MM string
+ * Formats an ISO date string as a zero-padded DD-MM-YYYY h:mm AM/PM string
  * in the Asia/Karachi timezone (UTC+5).
  *
  * Uses the built-in Intl.DateTimeFormat API — no additional dependencies.
  *
  * @example
- * formatKarachiDateTime('2026-06-05T10:30:00.000Z') // '05-06-2026 14:30'
+ * formatKarachiDateTime('2026-06-05T10:30:00.000Z') // '05-06-2026 2:30 PM'
  */
 export function formatKarachiDateTime(isoString: string): string {
   const date = new Date(isoString)
@@ -63,9 +63,9 @@ export function formatKarachiDateTime(isoString: string): string {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-    hour: '2-digit',
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h12',
   })
 
   const parts = formatter.formatToParts(date)
@@ -73,7 +73,20 @@ export function formatKarachiDateTime(isoString: string): string {
   const get = (type: Intl.DateTimeFormatPartTypes): string =>
     parts.find((p) => p.type === type)?.value ?? '00'
 
-  return `${get('day')}-${get('month')}-${get('year')} ${get('hour')}:${get('minute')}`
+  return `${get('day')}-${get('month')}-${get('year')} ${get('hour')}:${get('minute')} ${get('dayPeriod').toUpperCase()}`
+}
+
+/**
+ * A wall-clock time as the portal shows it, 12-hour: '19:30' → '7:30 PM'.
+ * Anything that is not an "HH:mm" time is returned unchanged.
+ */
+export function formatClockTime(value: string | null | undefined): string {
+  if (!value) return ''
+  const m = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim())
+  if (!m) return value
+  const hour = Number(m[1])
+  if (hour > 23) return value
+  return `${String(hour % 12 || 12)}:${m[2]} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
 /**

@@ -41,7 +41,7 @@ describe('minglers, bookings and escrow', () => {
 
     // ── Minglers ─────────────────────────────────────────────────────────
     const interests = data(await p.req('interests', 'GET', `${AD}/interests/active`, { ...AA, compare: false })) as { id: string; name: string }[] | { items: { id: string }[] }
-    const interestIds = (Array.isArray(interests) ? interests : interests.items).slice(0, 2).map((i) => i.id)
+    const interestIds = (Array.isArray(interests) ? interests : interests.items).slice(0, 3).map((i) => i.id)
     const questions = data(await p.req('preference questions', 'GET', `${AD}/preference-questions/active`, { ...AA, compare: false })).items as {
       id: string
       type: string
@@ -69,9 +69,9 @@ describe('minglers, bookings and escrow', () => {
           city: 'Karachi',
           area: 'DHA',
           interestIds,
-          restrictions: ['No pork'],
+          restrictions: ['Halal'],
           favouriteCuisines: ['Pakistani', 'Thai'],
-          about: { energyDrive: 'Ambivert', relationshipStatus: 'Single', children: 0, profession: 'Architect' },
+          about: { energyDrive: 'Extrovert', children: 0, profession: 'Architect' },
           preferences: { [single.id]: [single.options[0].id], [multi.id]: multi.options.slice(0, 2).map((o) => o.id) },
         },
       }),
@@ -92,7 +92,7 @@ describe('minglers, bookings and escrow', () => {
     expect(list.pagination).toMatchObject({ totalItems: 3, totalPages: 1 })
     expect(data(await p.req('minglers: search', 'GET', `${MG}?name=sana`, { ...AA, compare: false })).items).toHaveLength(1)
     const detail = data(await p.req('mingler: detail', 'GET', `${MG}/${sana.id}`, { ...AA, compare: false }))
-    expect(detail.about).toMatchObject({ birthdate: '1996-04-12', location: 'DHA, Karachi', energyDrive: 'Ambivert', dietaryRestrictions: 'No pork' })
+    expect(detail.about).toMatchObject({ birthdate: '1996-04-12', location: 'DHA, Karachi', energyDrive: 'Extrovert', dietaryRestrictions: 'Halal' })
     expect(detail.profile.preferences[multi.id]).toHaveLength(2)
     const prefs = data(await p.req('mingler: eating preferences', 'GET', `${MG}/${sana.id}/eating-preferences`, { ...AA, compare: false })).items
     expect(prefs.map((x: { questionId: string }) => x.questionId).sort()).toEqual([single.id, multi.id].sort())

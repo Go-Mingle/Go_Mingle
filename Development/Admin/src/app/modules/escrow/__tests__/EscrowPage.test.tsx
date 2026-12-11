@@ -5,8 +5,9 @@ import userEvent from '@testing-library/user-event'
 import { Route, Routes } from 'react-router-dom'
 import * as antd from 'antd'
 import { server } from '../../../../mocks/server'
+import dayjs from 'dayjs'
 import {
-  addMockBill,
+  addMockPaidBooking,
   addMockPendingBooking,
   resetMockEscrow,
   setMockGatewayLive,
@@ -20,6 +21,7 @@ const renderPage = (route = '/finances/escrow') =>
     <Routes>
       <Route path="/finances/escrow" element={<EscrowPage />} />
       <Route path="/finances" element={<div>Finances home</div>} />
+      <Route path="/minglers" element={<div>Minglers home</div>} />
     </Routes>,
     { route },
   )
@@ -37,7 +39,8 @@ describe('EscrowPage', () => {
 
   it('shows the escrow summary and every transaction, without gateway or environment labels', async () => {
     renderPage()
-    expect(await screen.findByText('Held on cards')).toBeInTheDocument()
+    expect(await screen.findByText('Paid upfront by Minglers, awaiting payout')).toBeInTheDocument()
+    expect(screen.queryByText('Held on cards')).not.toBeInTheDocument()
     expect(
       screen.queryByText(/sandbox simulator|connected with your API keys/),
     ).not.toBeInTheDocument()
@@ -148,12 +151,12 @@ describe('EscrowPage', () => {
       expect(within(dialog).getByLabelText('Card number')).toHaveValue('4111 1111 1111 1111')
       await user.type(within(dialog).getByLabelText('Expiry'), '12/30')
       await user.type(within(dialog).getByLabelText('Security code'), '123')
-      await user.click(within(dialog).getByRole('button', { name: 'Place the hold' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Pay with this card' }))
 
       await waitFor(async () => {
         const after = await pendingRows()
-        expect(within(after[0]).getByText('Held on card')).toBeInTheDocument()
-        expect(within(after[1]).getByText('Held on card')).toBeInTheDocument()
+        expect(within(after[0]).getByText('In escrow')).toBeInTheDocument()
+        expect(within(after[1]).getByText('In escrow')).toBeInTheDocument()
         expect(within(after[1]).getByText(/Visa •••• 1111 \(test card\)/)).toBeInTheDocument()
       })
     })
@@ -168,7 +171,7 @@ describe('EscrowPage', () => {
       const number = within(dialog).getByLabelText('Card number')
       await user.clear(number)
       await user.type(number, '4242 4242 4242 4242')
-      await user.click(within(dialog).getByRole('button', { name: 'Place the hold' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Pay with this card' }))
       expect(
         await within(dialog).findByText('Only the test card numbers above are accepted.'),
       ).toBeInTheDocument()
@@ -192,7 +195,7 @@ describe('EscrowPage', () => {
       await user.type(number, '4000 0000 0000 0002')
       await user.type(within(dialog).getByLabelText('Expiry'), '12/30')
       await user.type(within(dialog).getByLabelText('Security code'), '123')
-      await user.click(within(dialog).getByRole('button', { name: 'Place the hold' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Pay with this card' }))
       expect(await within(dialog).findByText('The card was declined.')).toBeInTheDocument()
       expect(within(row).getByText('Awaiting payment')).toBeInTheDocument()
     })
@@ -221,7 +224,7 @@ describe('EscrowPage', () => {
       const dialog = await screen.findByRole('dialog')
       await user.type(within(dialog).getByLabelText('Expiry'), '01/20')
       await user.type(within(dialog).getByLabelText('Security code'), '123')
-      await user.click(within(dialog).getByRole('button', { name: 'Place the hold' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Pay with this card' }))
       expect(await within(dialog).findByText('This card has expired.')).toBeInTheDocument()
       await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     })
@@ -301,11 +304,13 @@ describe('EscrowPage', () => {
       // Safepay sends the admin back with the hold in the address.
       renderPage('/finances/escrow?checkout=esc-000901')
       await waitFor(() =>
-        expect(success).toHaveBeenCalledWith('GM-PEND01: paid on Safepay, 2 holds placed.'),
+        expect(success).toHaveBeenCalledWith(
+          'GM-PEND01: paid on Safepay, 2 seat payments held in escrow.',
+        ),
       )
       await waitFor(async () => {
         const rows = await pendingRows()
-        expect(within(rows[0]).getByText('Held on card')).toBeInTheDocument()
+        expect(within(rows[0]).getByText('In escrow')).toBeInTheDocument()
         expect(within(rows[1]).getByText('Paid on Safepay')).toBeInTheDocument()
       })
     })
@@ -333,150 +338,202 @@ describe('EscrowPage', () => {
     })
   })
 
-  it('shows a dinner bill as money in escrow that can be paid out', async () => {
-    addMockBill(4)
+  it('pays a booking seat out with the period payout, never one row at a time', async () => {
+    addMockPaidBooking(2, dayjs().subtract(1, 'month').date(5).hour(19).toISOString())
     renderPage()
-    const row = await rowFor('GM-BILL01')
-    expect(within(row).getByText(/dinner bill, 4 seats/)).toBeInTheDocument()
-    expect(within(row).queryByText(/Simulated/)).not.toBeInTheDocument()
-    expect(within(row).getByRole('button', { name: 'Release' })).toBeInTheDocument()
-  })
-
-  it('places a sandbox card hold from the test booking modal', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    await screen.findByText('GM-000101')
-    await user.click(screen.getByRole('button', { name: /Sandbox booking/ }))
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Place card hold' }))
-    expect(await screen.findByText('Choose a restaurant')).toBeInTheDocument()
-    await user.click(within(dialog).getAllByRole('combobox')[0])
-    await user.click(await screen.findByTitle('Aurelia Dining'))
-    await user.type(within(dialog).getByPlaceholderText('Zara Ali'), 'Zara Ali')
-    await user.click(within(dialog).getByRole('button', { name: 'Place card hold' }))
-    expect(await screen.findByText('7 transactions')).toBeInTheDocument()
-    expect(screen.getByText(/Zara Ali · 2 guests/)).toBeInTheDocument()
-  })
-
-  it('books seats at an interest table: the hold is the no-show penalty', async () => {
-    const success = vi.spyOn(antd.message, 'success')
-    server.use(
-      http.get('*/api/v1/restaurants/:rid/lookups/interest-tables', () =>
-        HttpResponse.json({
-          success: true,
-          data: { items: [{ interestTableId: 'it-1', interestTableName: 'Friday Wine Evening' }] },
-        }),
-      ),
+    const rows = (await screen.findAllByText('GM-PAID01')).map(
+      (c) => c.closest('tr') as HTMLElement,
     )
-    const user = userEvent.setup()
-    renderPage()
-    await screen.findByText('GM-000101')
-    await user.click(screen.getByRole('button', { name: /Sandbox booking/ }))
-    const dialog = await screen.findByRole('dialog')
+    expect(rows).toHaveLength(2)
+    expect(within(rows[0]).getByText(/seat 1/)).toBeInTheDocument()
     expect(
-      within(dialog).getByText('Optional. Leave empty to place a plain payment hold.'),
+      within(rows[0]).getByText('Paid out with the monthly or 15-day payout'),
     ).toBeInTheDocument()
-    await user.click(within(dialog).getAllByRole('combobox')[0])
-    await user.click(await screen.findByTitle('Aurelia Dining'))
-    await user.click(within(dialog).getAllByRole('combobox')[1])
-    await user.click(await screen.findByTitle('Friday Wine Evening'))
-    // The typed amount is now the dinner price; the card hold is the restaurant's penalty.
-    await waitFor(() =>
-      expect(within(dialog).queryByText('Amount per guest (PKR)')).not.toBeInTheDocument(),
-    )
-    expect(within(dialog).getByText('Dinner price per seat (PKR)')).toBeInTheDocument()
-    expect(within(dialog).getByText(/Charged for each seat that arrives/)).toBeInTheDocument()
-    expect(within(dialog).getByText('Seats')).toBeInTheDocument()
-    await user.type(within(dialog).getByPlaceholderText('Zara Ali'), 'Hina Shah')
-    await user.click(within(dialog).getByRole('button', { name: 'Place card hold' }))
-    // One hold per seat: two rows, each for one seat's penalty.
-    expect(await screen.findByText('8 transactions')).toBeInTheDocument()
-    expect(screen.getAllByText(/Hina Shah · 1 guest/)).toHaveLength(2)
-    expect(screen.getByText(/no-show hold, seat 1/)).toBeInTheDocument()
-    expect(screen.getByText(/no-show hold, seat 2/)).toBeInTheDocument()
-    // No Capture / Void on these rows: the booking's check-in settles them.
-    expect(screen.getAllByText('Settled at check-in')).toHaveLength(2)
-    expect(success).toHaveBeenCalledWith(
-      expect.stringMatching(
-        /booked: PKR 3,000 held on card for no-shows\. Dinner is PKR 3,000 per seat, charged at check-in\./,
-      ),
-    )
+    expect(within(rows[0]).queryByRole('button', { name: 'Release' })).not.toBeInTheDocument()
+    expect(within(rows[0]).queryByRole('button', { name: 'Refund' })).not.toBeInTheDocument()
   })
 
-  const tableLookup = http.get('*/api/v1/restaurants/:rid/lookups/interest-tables', () =>
-    HttpResponse.json({
-      success: true,
-      data: { items: [{ interestTableId: 'it-1', interestTableName: 'Friday Wine Evening' }] },
-    }),
-  )
-  const bookAtTable = async (user: ReturnType<typeof userEvent.setup>) => {
-    await screen.findByText('GM-000101')
-    await user.click(screen.getByRole('button', { name: /Sandbox booking/ }))
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getAllByRole('combobox')[0])
-    await user.click(await screen.findByTitle('Aurelia Dining'))
-    await user.click(within(dialog).getAllByRole('combobox')[1])
-    await user.click(await screen.findByTitle('Friday Wine Evening'))
-    await user.click(within(dialog).getByRole('button', { name: 'Place card hold' }))
-  }
-
-  it('says so when a table booking places no hold', async () => {
-    const success = vi.spyOn(antd.message, 'success')
-    server.use(
-      tableLookup,
-      http.post('*/api/v1/admin/bookings/sandbox', () =>
-        HttpResponse.json(
-          {
-            success: true,
-            data: {
-              booking: { id: 'bk-1', bookingRef: 'GM-555555', seats: 2, penaltyPerSeatPkr: 0 },
-              holds: [],
-              heldTotalPkr: 0,
-            },
-          },
-          { status: 201 },
-        ),
-      ),
+  describe('creating a test booking', () => {
+    const open = async (user: ReturnType<typeof userEvent.setup>) => {
+      await screen.findByText('GM-000101')
+      await user.click(screen.getByRole('button', { name: /Create a test booking/ }))
+      return screen.findByRole('dialog')
+    }
+    const fill = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) => {
+      await user.click(within(dialog).getAllByRole('combobox')[0])
+      await user.click(await screen.findByTitle('Aurelia Dining'))
+      await user.click(within(dialog).getAllByRole('combobox')[1])
+      await user.click(await screen.findByTitle('Friday Wine Evening'))
+      await user.click(within(dialog).getAllByRole('combobox')[2])
+      await user.click(await screen.findByTitle(/Osama Siddiqui/))
+    }
+    const tableLookup = http.get('*/api/v1/restaurants/:rid/lookups/interest-tables', () =>
+      HttpResponse.json({
+        success: true,
+        data: { items: [{ interestTableId: 'it-1', interestTableName: 'Friday Wine Evening' }] },
+      }),
     )
-    renderPage()
-    await bookAtTable(userEvent.setup())
-    await waitFor(() =>
+
+    it('asks for a restaurant, an interest table and a Mingler the admin added', async () => {
+      const user = userEvent.setup()
+      renderPage()
+      const dialog = await open(user)
+      expect(within(dialog).queryByPlaceholderText('Zara Ali')).not.toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Create booking' }))
+      expect(await within(dialog).findByText('Choose a restaurant')).toBeInTheDocument()
+      expect(await within(dialog).findByText('Choose an interest table')).toBeInTheDocument()
+      expect(await within(dialog).findByText('Choose a Mingler')).toBeInTheDocument()
+    })
+
+    it('books the seats: each one paid upfront and held in escrow', async () => {
+      const success = vi.spyOn(antd.message, 'success')
+      server.use(tableLookup)
+      const user = userEvent.setup()
+      renderPage()
+      const dialog = await open(user)
+      await fill(user, dialog)
+      await user.click(within(dialog).getByRole('button', { name: 'Create booking' }))
+      expect(await screen.findByText('8 transactions')).toBeInTheDocument()
+      expect(screen.getAllByText(/Osama Siddiqui · 1 guest/)).toHaveLength(2)
+      expect(screen.getAllByText('Paid out with the monthly or 15-day payout')).toHaveLength(2)
       expect(success).toHaveBeenCalledWith(
-        'GM-555555 booked. No card hold: this restaurant has no no-show penalty.',
-      ),
-    )
+        expect.stringMatching(/booked: PKR 7,000 paid and held in escrow\./),
+      )
+    })
+
+    it('says so when the table has no price', async () => {
+      const success = vi.spyOn(antd.message, 'success')
+      server.use(
+        tableLookup,
+        http.post('*/api/v1/escrow/test-booking', () =>
+          HttpResponse.json(
+            {
+              success: true,
+              data: {
+                bookingId: 'bk-1',
+                bookingRef: 'GM-555555',
+                status: 'PENDING',
+                seats: 2,
+                amountPkr: 0,
+                items: [],
+              },
+            },
+            { status: 201 },
+          ),
+        ),
+      )
+      const user = userEvent.setup()
+      renderPage()
+      const dialog = await open(user)
+      await fill(user, dialog)
+      await user.click(within(dialog).getByRole('button', { name: 'Create booking' }))
+      await waitFor(() =>
+        expect(success).toHaveBeenCalledWith(
+          'GM-555555 booked. This table has no price, so nothing was charged.',
+        ),
+      )
+    })
+
+    it('surfaces a booking failure and keeps the form open', async () => {
+      const error = vi.spyOn(antd.message, 'error')
+      server.use(
+        tableLookup,
+        http.post('*/api/v1/escrow/test-booking', () =>
+          HttpResponse.json(
+            {
+              success: false,
+              error: { code: 'ERR_TABLE_FULL', message: 'Only 1 seat left at this table.' },
+            },
+            { status: 409 },
+          ),
+        ),
+      )
+      const user = userEvent.setup()
+      renderPage()
+      const dialog = await open(user)
+      await fill(user, dialog)
+      await user.click(within(dialog).getByRole('button', { name: 'Create booking' }))
+      await waitFor(() => expect(error).toHaveBeenCalledWith('Only 1 seat left at this table.'))
+      expect(screen.getByRole('dialog')).toBeInTheDocument()
+    })
+
+    it('points to Minglers when none has been added yet', async () => {
+      server.use(
+        http.get('*/api/v1/minglers/options', () =>
+          HttpResponse.json({ success: true, data: { items: [] } }),
+        ),
+      )
+      const user = userEvent.setup()
+      renderPage()
+      const dialog = await open(user)
+      expect(
+        await within(dialog).findByText(
+          'There are no active Minglers yet. Add one in Minglers first.',
+        ),
+      ).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Go to Minglers' }))
+      expect(await screen.findByText('Minglers home')).toBeInTheDocument()
+    })
   })
 
-  it('surfaces a table booking failure and keeps the form open', async () => {
-    const error = vi.spyOn(antd.message, 'error')
-    server.use(
-      tableLookup,
-      http.post('*/api/v1/admin/bookings/sandbox', () =>
-        HttpResponse.json(
-          {
-            success: false,
-            error: { code: 'ERR_TABLE_FULL', message: 'Only 1 seat left at this table.' },
-          },
-          { status: 409 },
-        ),
-      ),
-    )
-    renderPage()
-    await bookAtTable(userEvent.setup())
-    await waitFor(() => expect(error).toHaveBeenCalledWith('Only 1 seat left at this table.'))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  describe('releasing a payout', () => {
+    const lastMonth = dayjs().subtract(1, 'month')
+
+    it("previews and releases a restaurant's payments for last month as one payout", async () => {
+      addMockPaidBooking(2, lastMonth.date(5).hour(19).toISOString())
+      const success = vi.spyOn(antd.message, 'success')
+      const user = userEvent.setup()
+      renderPage()
+      await screen.findByText('GM-000101')
+      await user.click(screen.getByRole('button', { name: /Release payout/ }))
+      const dialog = await screen.findByRole('dialog')
+      expect(within(dialog).getByRole('radio', { name: 'Monthly' })).toBeChecked()
+      expect(
+        within(dialog).queryByRole('radio', { name: /individual|table/i }),
+      ).not.toBeInTheDocument()
+      await user.click(within(dialog).getByRole('combobox'))
+      await user.click(await screen.findByTitle('Aurelia Dining'))
+      expect(await within(dialog).findByText('PKR 7,000')).toBeInTheDocument()
+      await user.click(within(dialog).getByRole('button', { name: 'Release payout' }))
+      await waitFor(() =>
+        expect(success).toHaveBeenCalledWith(expect.stringMatching(/released for 2 payments/)),
+      )
+      await waitFor(async () => {
+        const rows = (await screen.findAllByText('GM-PAID01')).map(
+          (c) => c.closest('tr') as HTMLElement,
+        )
+        expect(within(rows[0]).getByText('Released')).toBeInTheDocument()
+        expect(within(rows[1]).getByText('Released')).toBeInTheDocument()
+      })
+    })
+
+    it('pays every 15 days by half of the month', async () => {
+      addMockPaidBooking(1, lastMonth.date(20).hour(19).toISOString())
+      const user = userEvent.setup()
+      renderPage()
+      await screen.findByText('GM-000101')
+      await user.click(screen.getByRole('button', { name: /Release payout/ }))
+      const dialog = await screen.findByRole('dialog')
+      await user.click(within(dialog).getAllByRole('combobox')[0])
+      await user.click(await screen.findByTitle('Aurelia Dining'))
+      await user.click(within(dialog).getByText('Every 15 days'))
+      await user.click(within(dialog).getAllByRole('combobox')[1])
+      await user.click(await screen.findByTitle('1st – 15th'))
+      expect(
+        await within(dialog).findByText('Nothing to release for this period.'),
+      ).toBeInTheDocument()
+      expect(within(dialog).getByRole('button', { name: 'Release payout' })).toBeDisabled()
+    })
   })
 
   describe('failed collections', () => {
-    const section = () => screen.getByRole('region', { name: 'Failed collections' })
+    const section = () => screen.getByRole('region', { name: 'Failed refunds' })
 
     it('says so when nothing has failed', async () => {
       renderPage()
       await screen.findByText('GM-000101')
       expect(
-        within(section()).getByText(
-          'Nothing has failed. Every collection and release went through.',
-        ),
+        within(section()).getByText('Nothing has failed. Every refund went through.'),
       ).toBeInTheDocument()
       expect(within(section()).queryByRole('table')).not.toBeInTheDocument()
     })
@@ -491,9 +548,9 @@ describe('EscrowPage', () => {
       const view = within(section())
       expect(view.getByText('2 need attention')).toBeInTheDocument()
       expect(view.getByText('Supper Club · seat 1')).toBeInTheDocument()
-      expect(view.getByText('Collecting the no-show penalty')).toBeInTheDocument()
-      expect(view.getByText('Releasing the card hold')).toBeInTheDocument()
-      expect(view.getByText('PKR 1,500')).toBeInTheDocument()
+      expect(view.getByText('Refunding a cancelled booking')).toBeInTheDocument()
+      expect(view.getByText('Releasing a card hold')).toBeInTheDocument()
+      expect(view.getByText('PKR 3,500')).toBeInTheDocument()
       expect(view.getByText('Safepay 503')).toBeInTheDocument()
       expect(view.getByText('3 attempts')).toBeInTheDocument()
       expect(view.getAllByText('Farid Ahmed')).toHaveLength(2)
@@ -531,14 +588,12 @@ describe('EscrowPage', () => {
       await screen.findByText('#1')
       await user.click(within(section()).getByRole('button', { name: 'Close…' }))
       const dialog = await screen.findByRole('dialog')
-      expect(within(dialog).getByText('Close this failed collection?')).toBeInTheDocument()
+      expect(within(dialog).getByText('Close this failed refund?')).toBeInTheDocument()
       await user.click(within(dialog).getByRole('button', { name: 'Close it' }))
       expect(await within(dialog).findByText('Please enter a reason')).toBeInTheDocument()
       await user.type(within(dialog).getByRole('textbox'), 'Paid in cash at the restaurant')
       await user.click(within(dialog).getByRole('button', { name: 'Close it' }))
-      await waitFor(() =>
-        expect(success).toHaveBeenCalledWith('#1: closed. The card hold was released.'),
-      )
+      await waitFor(() => expect(success).toHaveBeenCalledWith('#1: closed.'))
       expect(await within(section()).findByText(/Nothing has failed/)).toBeInTheDocument()
     })
 
@@ -572,23 +627,6 @@ describe('EscrowPage', () => {
       await user.click(within(section()).getByRole('button', { name: 'Retry' }))
       await waitFor(() => expect(error).toHaveBeenCalledWith('The retry did not go through.'))
     })
-  })
-
-  it('surfaces a test booking failure', async () => {
-    const error = vi.spyOn(antd.message, 'error')
-    server.use(
-      http.post('*/api/v1/escrow/test-booking', () => HttpResponse.json({}, { status: 500 })),
-    )
-    const user = userEvent.setup()
-    renderPage()
-    await screen.findByText('GM-000101')
-    await user.click(screen.getByRole('button', { name: /Sandbox booking/ }))
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getAllByRole('combobox')[0])
-    await user.click(await screen.findByTitle(/Saffron Terrace/))
-    await user.click(within(dialog).getByRole('button', { name: 'Place card hold' }))
-    await waitFor(() => expect(error).toHaveBeenCalled())
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('filters by status', async () => {

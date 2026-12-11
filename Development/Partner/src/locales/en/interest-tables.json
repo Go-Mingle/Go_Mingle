@@ -290,7 +290,7 @@
     "cancelTable": {
       "action": "Cancel table",
       "confirmTitle": "Cancel this interest table?",
-      "confirmDesc": "All active bookings are cancelled; card holds are released and confirmed charges refunded.",
+      "confirmDesc": "All active bookings are cancelled and every Mingler is refunded in full.",
       "ok": "Cancel table",
       "keep": "Keep table"
     },
@@ -304,7 +304,7 @@
     "cancelBooking": {
       "action": "Cancel",
       "confirmTitle": "Cancel this booking?",
-      "confirmDesc": "The card hold is released, or the charge refunded if already confirmed.",
+      "confirmDesc": "Only bookings not yet confirmed can be cancelled. The Mingler is refunded in full.",
       "ok": "Cancel booking",
       "keep": "Keep booking"
     }

@@ -257,7 +257,7 @@
     "confirm": "Confirm cancellation",
     "keep": "Keep booking",
     "toast": "Booking {{bookingId}} cancelled.",
-    "confirmDesc": "The card hold is released, or the charge refunded if already confirmed."
+    "confirmDesc": "Only bookings not yet confirmed can be cancelled. The Mingler is refunded in full."
   },
   "mainTabs": {
     "bookings": "Bookings",
@@ -271,6 +271,6 @@
     "suspendedCascade": "{{name}} suspended — active bookings cancelled and refunded.",
     "prominglerSet": "Designated as Promingler.",
     "prominglerRemoved": "Promingler designation removed.",
-    "bookingCancelled": "Booking cancelled — card hold released or charge refunded."
+    "bookingCancelled": "Booking cancelled and refunded in full."
   }
 }

@@ -7,7 +7,7 @@ import { VIEWPORTS, checkRoute } from './support/responsive'
 const seed = () => JSON.parse(fs.readFileSync(SEED_FILE, 'utf8'))
 const ROUTES = [
   '/dashboard', '/restaurants', '/approval-queue', '/interest-tables', '/minglers', '/finances', '/finances/escrow',
-  '/amenities', '/categories', '/email-templates', '/loyalty', '/preference-questions', '/roles-access', '/interests',
+  '/amenities', '/categories', '/email-templates', '/preference-questions', '/roles-access', '/interests',
   '/interest-topics', '/users', '/notifications', '/change-log', '/timer-settings'
 ]
 

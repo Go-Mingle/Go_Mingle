@@ -13,7 +13,7 @@ const records: FinanceRecord[] = [
     restaurant: 'Alpha',
     restaurantId: 'a',
     bookingId: 'B1',
-    mingler: 'M1',
+    seats: 2,
     totalAmount: 125,
     date: '01-01-2024',
     restaurantCity: 'NYC',
@@ -25,7 +25,7 @@ const records: FinanceRecord[] = [
     restaurant: 'Beta',
     restaurantId: 'b',
     bookingId: 'B2',
-    mingler: 'M2',
+    seats: 3,
     totalAmount: 67,
     date: '01-02-2024',
   },
@@ -94,7 +94,7 @@ describe('buildFinanceColumns', () => {
             restaurant: 'Gamma',
             restaurantId: 'g',
             bookingId: 'B9',
-            mingler: 'mg',
+            seats: 1,
             totalAmount: 16,
             date: '01-01-2024',
           },
@@ -114,7 +114,6 @@ describe('buildFinanceColumns', () => {
     const sortableKeys = new Set([
       'bookingId',
       'restaurant',
-      'mingler',
       'interestTableTopic',
       'date',
       'totalAmount',
@@ -132,31 +131,38 @@ describe('buildFinanceColumns', () => {
 
   it('search columns have no active filteredValue when queryParams has no search', () => {
     const cols = buildFinanceColumns(noFilters, () => {})
-    const [bookingId, restaurant, mingler, interestTable] = cols
+    const [bookingId, restaurant, interestTable] = cols
     expect((bookingId as { filteredValue?: unknown[] }).filteredValue).toEqual([])
     expect((restaurant as { filteredValue?: unknown[] }).filteredValue).toEqual([])
-    expect((mingler as { filteredValue?: unknown[] }).filteredValue).toEqual([])
     expect((interestTable as { filteredValue?: unknown[] }).filteredValue).toEqual([])
   })
 
   it('bookingId column reflects an active bookingRef search via filteredValue', () => {
     const cols = buildFinanceColumns({ bookingRef: 'B1' }, () => {})
     const bookingId = cols[0] as { filteredValue?: unknown[] }
-    const mingler = cols[2] as { filteredValue?: unknown[] }
+    const interestTable = cols[2] as { filteredValue?: unknown[] }
     expect(bookingId.filteredValue).toEqual(['B1'])
     // Columns without a term of their own stay inactive.
-    expect(mingler.filteredValue).toEqual([])
+    expect(interestTable.filteredValue).toEqual([])
   })
 
-  it('mingler column reflects an active mingler search via filteredValue', () => {
-    const cols = buildFinanceColumns({ mingler: 'M1' }, () => {})
-    const mingler = cols[2] as { filteredValue?: unknown[] }
-    expect(mingler.filteredValue).toEqual(['M1'])
+  it('has no Mingler column and shows the seats of each booking', () => {
+    const cols = buildFinanceColumns(noFilters, () => {})
+    expect(cols.map((c) => (c as { key?: string }).key)).not.toContain('mingler')
+    const seats = cols[3] as { key?: string; sorter?: unknown; filterDropdown?: unknown }
+    expect(seats.key).toBe('seats')
+    expect(seats.sorter).toBeUndefined()
+    expect(seats.filterDropdown).toBeUndefined()
+    renderWithProviders(
+      <Table<FinanceRecord> columns={cols} dataSource={records} rowKey="id" pagination={false} />,
+    )
+    expect(screen.getByText('Seats')).toBeInTheDocument()
+    expect(screen.getByText('3')).toBeInTheDocument()
   })
 
   it('interestTable column reflects an active interestTable search via filteredValue', () => {
     const cols = buildFinanceColumns({ interestTable: 'Wine' }, () => {})
-    const interestTable = cols[3] as { filteredValue?: unknown[] }
+    const interestTable = cols[2] as { filteredValue?: unknown[] }
     expect(interestTable.filteredValue).toEqual(['Wine'])
   })
 
@@ -217,7 +223,7 @@ describe('buildFinanceColumns', () => {
 
   it('restaurant column name is clickable when onRestaurantClick provided', async () => {
     const onRestaurantClick = vi.fn()
-    const cols = buildFinanceColumns(noFilters, () => {}, undefined, onRestaurantClick)
+    const cols = buildFinanceColumns(noFilters, () => {}, onRestaurantClick)
     renderWithProviders(
       <Table<FinanceRecord> columns={cols} dataSource={records} rowKey="id" pagination={false} />,
     )
@@ -236,7 +242,7 @@ describe('buildFinanceColumns', () => {
 
   it('restaurant column popover hidden when restaurantInfo absent', () => {
     const onRestaurantClick = vi.fn()
-    const cols = buildFinanceColumns(noFilters, () => {}, undefined, onRestaurantClick)
+    const cols = buildFinanceColumns(noFilters, () => {}, onRestaurantClick)
     renderWithProviders(
       <Table<FinanceRecord>
         columns={cols}
@@ -246,7 +252,7 @@ describe('buildFinanceColumns', () => {
             restaurant: 'NoInfo',
             restaurantId: 'ni',
             bookingId: 'B99',
-            mingler: 'mg',
+            seats: 1,
             totalAmount: 16,
             date: '01-01-2024',
           },
@@ -268,7 +274,7 @@ describe('buildFinanceColumns', () => {
 
   it('clicking the restaurant name triggers onRestaurantClick and hover toggles the underline', async () => {
     const onRestaurantClick = vi.fn()
-    const cols = buildFinanceColumns(noFilters, () => {}, undefined, onRestaurantClick)
+    const cols = buildFinanceColumns(noFilters, () => {}, onRestaurantClick)
     renderWithProviders(
       <Table<FinanceRecord> columns={cols} dataSource={records} rowKey="id" pagination={false} />,
     )
@@ -282,38 +288,6 @@ describe('buildFinanceColumns', () => {
 
     await user.click(name)
     expect(onRestaurantClick).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }))
-  })
-
-  it('clicking the mingler name triggers onMinglerClick and hover toggles the underline', async () => {
-    const onMinglerClick = vi.fn()
-    const cols = buildFinanceColumns(noFilters, () => {}, onMinglerClick)
-    renderWithProviders(
-      <Table<FinanceRecord>
-        columns={cols}
-        dataSource={[{ ...records[0], minglerId: 'm1' }]}
-        rowKey="id"
-        pagination={false}
-      />,
-    )
-    const user = (await import('@testing-library/user-event')).default.setup()
-    const name = screen.getByText('M1')
-
-    await user.hover(name)
-    expect(name.style.textDecoration).toBe('underline')
-    await user.unhover(name)
-    expect(name.style.textDecoration).toBe('none')
-
-    await user.click(name)
-    expect(onMinglerClick).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }))
-  })
-
-  it('mingler name is not clickable when minglerId is absent', () => {
-    const onMinglerClick = vi.fn()
-    const cols = buildFinanceColumns(noFilters, () => {}, onMinglerClick)
-    renderWithProviders(
-      <Table<FinanceRecord> columns={cols} dataSource={records} rowKey="id" pagination={false} />,
-    )
-    expect(screen.getByText('M1')).not.toHaveAttribute('role')
   })
 
   it('partnerShare and gomingleShare render formatted amounts when present, and a dash when absent', () => {

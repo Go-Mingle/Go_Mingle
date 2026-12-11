@@ -31,7 +31,7 @@ export function formatBytes(bytes: number | null | undefined): string {
 }
 
 /**
- * A UTC timestamp rendered in Asia/Karachi as `DD-MM-YYYY HH:MM` (F1 BR-15).
+ * A UTC timestamp rendered in Asia/Karachi as `DD-MM-YYYY h:mm AM` (F1 BR-15).
  *
  * Unlike every other date in the portal, `uploadedAt` arrives as raw UTC ISO
  * rather than pre-converted by the backend — so this is the one place the
@@ -45,9 +45,9 @@ const KARACHI_FORMAT = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit',
   month: '2-digit',
   year: 'numeric',
-  hour: '2-digit',
+  hour: 'numeric',
   minute: '2-digit',
-  hour12: false,
+  hourCycle: 'h12',
 })
 
 export function formatUploadedAt(value: string | null | undefined): string {
@@ -56,8 +56,11 @@ export function formatUploadedAt(value: string | null | undefined): string {
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return DASH
 
-  // en-GB gives "01/05/2026, 13:12"; the portal's convention is "01-05-2026 13:12".
-  return KARACHI_FORMAT.format(parsed).replace(/\//g, '-').replace(', ', ' ')
+  // en-GB gives "01/05/2026, 1:12 pm"; the portal shows "01-05-2026 1:12 PM".
+  return KARACHI_FORMAT.format(parsed)
+    .replace(/\//g, '-')
+    .replace(', ', ' ')
+    .replace(/\s?(am|pm)$/i, (_m, p: string) => ` ${p.toUpperCase()}`)
 }
 
 /** `bar.jpg` → `JPG`. Used where the server has not already derived a type. */

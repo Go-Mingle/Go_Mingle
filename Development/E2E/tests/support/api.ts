@@ -77,3 +77,26 @@ export function* badNumbers(j: Json, path = ''): Generator<string> {
 
 /** "3500" -> "3,500": how the portals print money. */
 export const grouped = (n: number) => Math.round(n).toLocaleString('en-US')
+
+/**
+ * A Mingler added in the Admin Panel, made on first use and found by email
+ * after that. Bookings are made for Minglers the admin added, never by name.
+ */
+export async function minglerFor(token: string, fullName: string): Promise<string> {
+  const slug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '')
+  const email = `${slug}@e2e.gomingle.test`
+  const found = itemsOf(await ok('GET', `${ADMIN_API}/minglers?email=${encodeURIComponent(email)}`, token)).find(
+    (m) => String(m.email).toLowerCase() === email,
+  )
+  if (found) return found.id as string
+  let n = 0
+  for (const ch of fullName) n = (n * 31 + ch.charCodeAt(0)) % 10_000_000
+  const created = unwrap(
+    await ok('POST', `${ADMIN_API}/minglers`, token, {
+      fullName: fullName.replace(/[^\p{L} .'-]/gu, '').trim() || 'Test Mingler',
+      email,
+      phone: `0300${String(n).padStart(7, '0')}`,
+    }),
+  )
+  return created.id as string
+}

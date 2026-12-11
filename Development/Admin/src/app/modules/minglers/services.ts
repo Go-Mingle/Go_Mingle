@@ -6,6 +6,8 @@ import type {
   MinglerSuspendResult,
   MinglerReactivateResult,
   MinglerProminglerResult,
+  MinglerProfileInput,
+  MinglerDeleteResult,
   MinglerEatingPreferencesResponse,
   MinglerPaymentMethodsResponse,
   SetDefaultPaymentMethodResult,
@@ -45,6 +47,16 @@ export const minglersService = {
   getById: (id: string): Promise<MinglerDetail> =>
     httpClient.get<MinglerDetail>(MINGLERS_ENDPOINTS.byId(id)),
 
+  create: (body: MinglerProfileInput): Promise<MinglerDetail> =>
+    httpClient.post<MinglerDetail>(MINGLERS_ENDPOINTS.list, body),
+
+  update: (id: string, body: Partial<MinglerProfileInput>): Promise<MinglerDetail> =>
+    httpClient.patch<MinglerDetail>(MINGLERS_ENDPOINTS.byId(id), body),
+
+  /** Removes the account; past bookings keep the name, bookings not yet confirmed are refunded. */
+  remove: (id: string): Promise<MinglerDeleteResult> =>
+    httpClient.delete<MinglerDeleteResult>(MINGLERS_ENDPOINTS.byId(id)),
+
   suspend: (id: string, reason: string): Promise<MinglerSuspendResult> =>
     httpClient.post<MinglerSuspendResult>(MINGLERS_ENDPOINTS.suspend(id), { reason }),
 
@@ -58,6 +70,29 @@ export const minglersService = {
 
   setPromingler: (id: string, isPromingler: boolean): Promise<MinglerProminglerResult> =>
     httpClient.patch<MinglerProminglerResult>(MINGLERS_ENDPOINTS.promingler(id), { isPromingler }),
+
+  /** The Interests catalogue (GET /interests/active). */
+  interestOptions: async (): Promise<{ id: string; name: string; groupName: string | null }[]> => {
+    const res = await httpClient.get<{
+      items: { id: string; name: string; groupName: string | null }[]
+    }>('/api/v1/interests/active')
+    return res.items ?? []
+  },
+
+  /** The onboarding preference questions with their answers (GET /preference-questions/active). */
+  preferenceQuestions: async (): Promise<
+    { id: string; question: string; type: string | null; options: { id: string; text: string }[] }[]
+  > => {
+    const res = await httpClient.get<{
+      items: {
+        id: string
+        question: string
+        type: string | null
+        options: { id: string; text: string }[]
+      }[]
+    }>('/api/v1/preference-questions/active')
+    return res.items ?? []
+  },
 
   getEatingPreferences: (id: string): Promise<MinglerEatingPreferencesResponse> =>
     httpClient.get<MinglerEatingPreferencesResponse>(MINGLERS_ENDPOINTS.eatingPreferences(id)),

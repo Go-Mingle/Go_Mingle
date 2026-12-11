@@ -35,14 +35,15 @@ export const minglers = pgTable(
     phone: text('phone').notNull(),
     /** YYYY-MM-DD */
     dateOfBirth: text('date_of_birth'),
-    /** MALE | FEMALE | OTHER | PREFER_NOT_TO_SAY */
+    /** MALE | FEMALE | PREFER_NOT_TO_SAY */
     gender: text('gender'),
     city: text('city'),
     area: text('area'),
-    /** Interest ids from the Interests catalogue. */
+    /** Interest ids from the Interests catalogue: 3 to 10, or none yet. */
     interestIds: jsonb('interest_ids').$type<string[]>().notNull().default([]),
-    /** Dietary restrictions (Figma: Restrictions). */
+    /** Culinary restrictions: Halal, Vegetarian, Vegan, No beef. */
     restrictions: jsonb('restrictions').$type<string[]>().notNull().default([]),
+    /** Up to 3 of Pakistani, Thai, French, Korean, Italian. */
     favouriteCuisines: jsonb('favourite_cuisines').$type<string[]>().notNull().default([]),
     about: jsonb('about').$type<MinglerAbout>().notNull().default({}),
     /** Eating preferences: preference question id → chosen option ids. */

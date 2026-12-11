@@ -78,7 +78,6 @@ function partnerRoutes(itId: string): string[] {
     '/restaurant/media',
     '/restaurant/documents',
     '/restaurant/payout-account',
-    '/restaurant/no-show-policy',
     '/restaurant/menu-options',
     '/restaurant/tables',
     '/restaurant/menu-pdf',

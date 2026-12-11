@@ -6,8 +6,12 @@ import type {
   EscrowOverview,
   EscrowStatus,
   InterestTableOption,
-  TableBookingResult,
+  MinglerOption,
+  PayoutPreview,
+  PayoutRequest,
+  PayoutResult,
   TestBookingRequest,
+  TestBookingResult,
   TestCardRequest,
   CheckoutStart,
   CheckoutConfirmation,
@@ -19,18 +23,30 @@ export const escrowService = {
       status ? `${ESCROW_ENDPOINTS.overview}?status=${status}` : ESCROW_ENDPOINTS.overview,
     ),
 
-  createTestBooking: (body: TestBookingRequest): Promise<EscrowItem> =>
-    httpClient.post<EscrowItem>(ESCROW_ENDPOINTS.testBooking, body),
+  /** A real booking for an Admin-added Mingler: paid upfront, one payment per seat. */
+  createTestBooking: (req: TestBookingRequest): Promise<TestBookingResult> => {
+    // The restaurant only narrows the form's table list; the API takes the table.
+    const body: Omit<TestBookingRequest, 'restaurantId'> & { restaurantId?: string } = { ...req }
+    delete body.restaurantId
+    return httpClient.post<TestBookingResult>(ESCROW_ENDPOINTS.testBooking, body)
+  },
 
-  /** Books seats at an interest table; the card hold is the no-show penalty × seats. */
-  createTableBooking: (body: {
-    interestTableId: string
-    minglerName: string
-    minglerEmail?: string
-    seats: number
-    seatPricePkr?: number
-  }): Promise<TableBookingResult> =>
-    httpClient.post<TableBookingResult>(ESCROW_ENDPOINTS.tableBooking, body),
+  listMinglers: (): Promise<{ items: MinglerOption[] }> =>
+    httpClient.get<{ items: MinglerOption[] }>(ESCROW_ENDPOINTS.minglerOptions),
+
+  /** What a monthly or 15-day payout to a restaurant would release. */
+  previewPayout: (req: PayoutRequest): Promise<PayoutPreview> => {
+    const qs = new URLSearchParams({
+      restaurantId: req.restaurantId,
+      period: req.period,
+      month: req.month,
+    })
+    if (req.half) qs.set('half', String(req.half))
+    return httpClient.get<PayoutPreview>(`${ESCROW_ENDPOINTS.releasable}?${qs.toString()}`)
+  },
+
+  releasePayout: (req: PayoutRequest): Promise<PayoutResult> =>
+    httpClient.post<PayoutResult>(ESCROW_ENDPOINTS.releaseBatch, req),
 
   listInterestTables: (restaurantId: string): Promise<{ items: InterestTableOption[] }> =>
     httpClient.get<{ items: InterestTableOption[] }>(ESCROW_ENDPOINTS.interestTables(restaurantId)),

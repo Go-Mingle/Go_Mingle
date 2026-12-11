@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { mockMinglers, mockMinglerBookings, mockPaymentMethods } from '../data/index'
+import type { MinglerProfileInput } from '../../app/modules/minglers/types'
 
 const BASE = '/api/v1/minglers'
 
@@ -38,10 +39,69 @@ function toMinglerListItem(m: MockMingler) {
   }
 }
 
+/** Profiles saved through the Create and Edit Mingler form, by Mingler id. */
+const savedProfiles = new Map<string, MinglerProfileInput>()
+
+function profileOf(m: MockMingler): MinglerProfileInput {
+  const saved = savedProfiles.get(m.id)
+  if (saved) return saved
+  const energy = m.identity?.energyDrive
+  return {
+    fullName: m.name,
+    email: m.email,
+    phone: m.phone,
+    dateOfBirth: m.identity?.birthdate ?? null,
+    gender: null,
+    city: null,
+    area: null,
+    interestIds: [],
+    restrictions: [],
+    favouriteCuisines: [],
+    about: {
+      ...(energy === 'Introvert' || energy === 'Extrovert' ? { energyDrive: energy } : {}),
+      profession: m.identity?.profession,
+      professionIndustry: m.identity?.professionIndustry,
+      footballTeam: m.identity?.footballTeam,
+      pets: m.identity?.pets,
+      budget: m.identity?.budget,
+      enneagramType: m.identity?.enneagramType,
+    },
+    preferences: {},
+    isProMingler: resolveIsPromingler(m),
+  }
+}
+
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+
+/** 409 when another Mingler already has this email or phone. */
+function duplicateOf(body: MinglerProfileInput, exceptId?: string) {
+  const digits = (p: string) => p.replace(/\D/g, '').slice(-10)
+  const fields: Record<string, string> = {}
+  for (const m of mockMinglers) {
+    if (m.id === exceptId) continue
+    if (m.email.toLowerCase() === body.email.trim().toLowerCase())
+      fields.email = 'Another Mingler already uses this email.'
+    if (digits(m.phone) === digits(body.phone))
+      fields.phone = 'Another Mingler already uses this number.'
+  }
+  return Object.keys(fields).length
+    ? errorEnvelope('ERR_MINGLER_EXISTS', 'A Mingler with these details already exists.', 409, {
+        fields,
+      })
+    : null
+}
+
 function toMinglerDetail(m: MockMingler) {
   const identity = m.identity
   const childrenNum = identity?.children ? parseInt(identity.children, 10) : NaN
   return {
+    profile: profileOf(m),
     id: m.id,
     fullName: m.name,
     avatarUrl: null,
@@ -191,6 +251,59 @@ export const minglersHandlers = [
       .filter((m) => resolveIsPromingler(m))
       .map((m) => ({ id: m.id, fullName: m.name, phone: m.phone, email: m.email }))
     return HttpResponse.json(envelope({ items }))
+  }),
+
+  // POST /api/v1/minglers — the admin adds a Mingler
+  http.post(BASE, async ({ request }) => {
+    const body = (await request.json()) as MinglerProfileInput
+    const taken = duplicateOf(body)
+    if (taken) return taken
+    const id = `m-new-${String(mockMinglers.length + 1)}`
+    const m = {
+      ...mockMinglers[0],
+      id,
+      name: body.fullName,
+      email: body.email,
+      phone: body.phone,
+      joined: new Date().toISOString().slice(0, 10),
+      bookings: 0,
+      points: 0,
+      status: 'ACTIVE',
+      initials: initialsOf(body.fullName),
+      identity: undefined,
+    } as unknown as MockMingler
+    mockMinglers.unshift(m)
+    savedProfiles.set(id, body)
+    prominglerOverrides.set(id, Boolean(body.isProMingler))
+    return HttpResponse.json(envelope(toMinglerDetail(m)), { status: 201 })
+  }),
+
+  // PATCH /api/v1/minglers/:id — the admin edits a Mingler
+  http.patch(`${BASE}/:id`, async ({ params, request }) => {
+    const m = mockMinglers.find((x) => x.id === params.id)
+    if (!m) return errorEnvelope('ERR_MINGLER_NOT_FOUND', 'Mingler not found.', 404)
+    const body = { ...profileOf(m), ...((await request.json()) as Partial<MinglerProfileInput>) }
+    const taken = duplicateOf(body, m.id)
+    if (taken) return taken
+    Object.assign(m, {
+      name: body.fullName,
+      email: body.email,
+      phone: body.phone,
+      initials: initialsOf(body.fullName),
+    })
+    savedProfiles.set(m.id, body)
+    if (body.isProMingler !== undefined) prominglerOverrides.set(m.id, body.isProMingler)
+    return HttpResponse.json(envelope(toMinglerDetail(m)))
+  }),
+
+  // DELETE /api/v1/minglers/:id — removes the account; past bookings keep the name
+  http.delete(`${BASE}/:id`, ({ params }) => {
+    const index = mockMinglers.findIndex((x) => x.id === params.id)
+    if (index < 0) return errorEnvelope('ERR_MINGLER_NOT_FOUND', 'Mingler not found.', 404)
+    mockMinglers.splice(index, 1)
+    return HttpResponse.json(
+      envelope({ id: String(params.id), deleted: true, bookingsCancelled: 1 }),
+    )
   }),
 
   // GET /api/v1/minglers/:id — full detail record

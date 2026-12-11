@@ -106,7 +106,7 @@
     "rejectedResubmit": "Please review your restaurant details and submit again for approval.",
     "paymentModal": {
       "title": "Set up payments",
-      "body": "GoMingle collects Mingler payments through Safepay and holds them in escrow until each event is completed, then pays your share to your bank account. Add the account we should pay into.",
+      "body": "Minglers pay in full when they book. GoMingle holds the money in escrow and pays your share to your bank account monthly or every 15 days, for events that have taken place. Add the account we should pay into.",
       "proceed": "Add payout account",
       "comingSoon": "Safepay onboarding will be available soon."
     },
@@ -587,8 +587,7 @@
     "contacts": "Contacts",
     "interestTables": "Interest tables",
     "availableInterestTables": "Available interest tables",
-    "payoutAccount": "Payout account",
-    "noShowPolicy": "No-Show Policy"
+    "payoutAccount": "Payout account"
   },
   "availableSlots": {
     "loading": "Loading availability…",
@@ -1093,10 +1092,10 @@
       "mingler": "Mingler",
       "menuOption": "Menu option",
       "date": "Date",
-      "bill": "Bill",
+      "amount": "Amount",
       "status": "Status",
       "seats": "Seats",
-      "attendance": "Attendance"
+      "payment": "Payment"
     },
     "bookingsEmptyTitle": "No bookings yet",
     "bookingsEmptyDesc": "Bookings appear here as Minglers reserve their seats.",
@@ -1119,7 +1118,7 @@
       "date": "Date",
       "time": "Time",
       "status": "Status",
-      "bill": "Bill"
+      "amount": "Amount paid"
     },
     "minglerModal": {
       "title": "Mingler profile",
@@ -1132,7 +1131,7 @@
     "cancelBooking": "Cancel booking",
     "cancelBookingAction": "Cancel {{name}}’s booking",
     "cancelBookingTitle": "Cancel this booking?",
-    "cancelBookingBody": "The card hold is released, or the charge refunded if already confirmed.",
+    "cancelBookingBody": "The booking is not yet confirmed, so the Mingler is refunded in full and the seats go back on sale.",
     "bookingCancelled": "Booking cancelled.",
     "cancelInvite": "Cancel invite",
     "cancelInviteAction": "Cancel the invite for {{name}}",
@@ -1147,28 +1146,12 @@
       "readOnly": "Your restaurant needs to be active before you can cancel bookings or invites.",
       "notFound": "That interest table is no longer available."
     },
-    "guestsArrived": "Guests arrived",
-    "guestsArrivedTitle": "Mark guests as arrived?",
-    "guestsArrivedBody": "Every open booking on this table is checked in, the card holds are released and the table is completed. Record any no-shows first: this can’t be undone.",
-    "guestsArrivedDone_one": "{{count}} guest checked in. The table is completed.",
-    "guestsArrivedDone_other": "{{count}} guests checked in. The table is completed.",
-    "noShow": "No-show",
-    "noShowAction": "Record a no-show for {{name}}",
-    "noShowTitle": "Record a no-show for “{{name}}”?",
-    "noShowBody": "The penalty for the empty seats is collected and the card holds on the other seats are released. This can’t be undone.",
-    "noShowEmptySeats": "Empty seats",
-    "noShowOfSeats": "of {{count}} booked",
-    "noShowPenalty": "Penalty to collect: {{amount}}",
-    "noShowNoPenalty": "No penalty applies to this booking.",
-    "noShowRecorded": "No-show recorded.",
-    "attendance": {
-      "ARRIVED": "Arrived",
-      "PARTIAL": "{{empty}} of {{seats}} seats empty",
-      "NO_SHOW": "No-show"
-    },
-    "penaltyCharged": "{{amount}} penalty",
-    "penaltyFailed": "Penalty not collected yet",
-    "penaltyPartly": "{{amount}} collected so far"
+    "payment": {
+      "PAID": "Paid, in escrow",
+      "AWAITING_PAYMENT": "Awaiting payment",
+      "REFUNDED": "Refunded",
+      "NOT_DUE": "—"
+    }
   },
   "partnerReviews": {
     "emptyTitle": "No reviews yet",
@@ -1243,28 +1226,5 @@
     "saved": "Payout account saved.",
     "editAria": "Edit payout account",
     "loadFailed": "Your payout account could not be loaded."
-  },
-  "noShowPolicy": {
-    "title": "No-show policy",
-    "explainer": "When a Mingler books, a hold for the penalty is placed on their card for each seat. If guests arrive, the holds are released. If seats stay empty, the holds for those seats are collected and paid to you through escrow. Changes apply to new bookings only.",
-    "fields": {
-      "penalty": "Penalty per empty seat",
-      "window": "Free cancellation window"
-    },
-    "penaltyValue": "{{amount}} per seat",
-    "noPenalty": "No penalty",
-    "windowValue_one": "Up to {{count}} hour before the table starts",
-    "windowValue_other": "Up to {{count}} hours before the table starts",
-    "penaltyHelp": "Enter 0 for no penalty. No card hold is placed and nothing is charged.",
-    "windowHelp": "Minglers can cancel free of charge until this many hours before the start.",
-    "hours": "hours",
-    "save": "Save policy",
-    "saved": "No-show policy saved.",
-    "editAria": "Edit no-show policy",
-    "loadFailed": "The no-show policy could not be loaded.",
-    "errors": {
-      "penalty": "Enter an amount of 0 or more.",
-      "window": "Enter a whole number of hours, 0 or more."
-    }
   }
 }

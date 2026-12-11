@@ -1,14 +1,12 @@
 {
   "section": "Finances",
   "title": "Finances",
-  "subtitle": "What GoMingle has earned. Mingler payments are held in Safepay escrow and released to restaurants after each event.",
+  "subtitle": "What GoMingle has earned. Minglers pay upfront; the payments are held in Safepay escrow and paid out to restaurants monthly or every 15 days.",
   "summary": {
     "overallRevenue": "Overall revenue",
     "payments": "{{count}} payments",
     "commissionsLabel": "Commissions",
-    "ofRevenue": "{{pct}}% of revenue",
-    "penalties": "Penalties",
-    "noShows": "{{count}} no-shows"
+    "ofRevenue": "{{pct}}% of revenue"
   },
   "table": {
     "headers": {
@@ -24,12 +22,12 @@
       "gomingleShare": "GoMingle share",
       "loyaltyUsed": "Loyalty points used",
       "vat": "VAT",
-      "tip": "TIP"
+      "tip": "TIP",
+      "seats": "Seats"
     }
   },
   "types": {
-    "bookingCommission": "Booking commission",
-    "penalty": "Penalty"
+    "bookingCommission": "Booking commission"
   },
   "detail": {
     "title": "Transaction details",
@@ -68,7 +66,6 @@
   "search": {
     "bookingId": "Search booking ID…",
     "restaurant": "Search restaurant…",
-    "mingler": "Search mingler…",
     "totalAmount": "Search total amount…",
     "interestTable": "Search interest table…",
     "combo": "Search combo…"
@@ -77,7 +74,9 @@
     "bookingId": "Booking ID",
     "date": "Date",
     "totalAmount": "Total amount",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats"
   },
   "pagination": {
     "showing": "{{start}}–{{end}} of {{total}}"
@@ -97,8 +96,7 @@
   "viewDetails": "View details",
   "filters": {
     "all": "All",
-    "commission": "Commission",
-    "penalty": "Penalty"
+    "commission": "Commission"
   },
   "tabs": {
     "bookings": "Bookings",
@@ -122,18 +120,16 @@
     "title": "Escrow & payouts",
     "back": "Back to finances",
     "summary": {
-      "authorized": "Held on cards",
       "inEscrow": "In escrow",
       "released": "Paid to restaurants",
       "refunded": "Refunded",
       "platformFees": "GoMingle fees"
     },
     "summaryHint": {
-      "authorized": "Authorised, not yet captured",
-      "inEscrow": "Captured, awaiting the event",
+      "inEscrow": "Paid upfront by Minglers, awaiting payout",
       "released": "Net of platform fee",
       "refunded": "Returned to Minglers",
-      "platformFees": "{{pct}}% of released bookings"
+      "platformFees": "{{pct}}% of paid-out bookings"
     },
     "status": {
       "PENDING_PAYMENT": "Awaiting payment",
@@ -165,7 +161,7 @@
       "refund": "Refund"
     },
     "confirm": {
-      "void": "Void the card hold for {{ref}}?",
+      "void": "Void the payment for {{ref}}?",
       "refund": "Refund {{ref}} to the Mingler?"
     },
     "done": {
@@ -183,36 +179,32 @@
     "reasonRequired": "Please enter a reason",
     "reasonPlaceholder": "e.g. Event cancelled by the restaurant",
     "testBooking": {
-      "open": "Sandbox booking",
-      "title": "Create a sandbox booking",
-      "submit": "Place card hold",
-      "body": "Places a Safepay sandbox card hold, as the Mingler app does when a seat is booked.",
+      "open": "Create a test booking",
+      "title": "Create a test booking",
+      "submit": "Create booking",
+      "body": "Books seats at an interest table for a Mingler you added. The full amount is paid upfront and held in escrow, as in the Mingler app.",
       "restaurant": "Restaurant",
       "restaurantRequired": "Choose a restaurant",
-      "restaurantPlaceholder": "Choose an active restaurant",
-      "mingler": "Mingler name",
-      "guests": "Guests",
-      "amountPerGuest": "Amount per guest (PKR)",
-      "done": "{{ref}}: {{amount}} held on card",
+      "restaurantPlaceholder": "Select an active restaurant",
       "interestTable": "Interest table",
-      "interestTablePlaceholder": "Choose an interest table",
-      "interestTableOptional": "Optional. Leave empty to place a plain payment hold.",
-      "interestTableHelp": "Books seats at this table. One card hold per seat for the restaurant's no-show penalty; the dinner itself is charged at check-in.",
+      "interestTablePlaceholder": "Select an interest table",
+      "interestTableRequired": "Choose an interest table",
+      "interestTableHelp": "Each seat is paid at the table's menu price and held in escrow until the restaurant's payout.",
+      "mingler": "Mingler",
+      "minglerPlaceholder": "Select a Mingler",
+      "minglerRequired": "Choose a Mingler",
+      "noMinglers": "There are no active Minglers yet. Add one in Minglers first.",
+      "addMingler": "Go to Minglers",
       "seats": "Seats",
-      "tableDone": "{{ref}} booked: {{amount}} held on card for no-shows.",
-      "tableDoneNoHold": "{{ref}} booked. No card hold: this restaurant has no no-show penalty.",
-      "seatPrice": "Dinner price per seat (PKR)",
-      "seatPriceHelp": "Charged for each seat that arrives when the table is checked in, and shown in Finances. If the table has a menu option, that price is used instead.",
-      "billNote": " Dinner is {{price}} per seat, charged at check-in.",
-      "minglerEmail": "Mingler email (optional)",
-      "minglerEmailHelp": "If a no-show is recorded on this booking, the penalty email goes here.",
-      "minglerEmailInvalid": "Enter a valid email address."
+      "seatPrice": "Seat price (PKR)",
+      "seatPriceHelp": "Only used if the table has no menu option.",
+      "done": "{{ref}} booked: {{amount}} paid and held in escrow.",
+      "doneFree": "{{ref}} booked. This table has no price, so nothing was charged."
     },
-    "noShowHold": "no-show hold, seat {{seat}}",
     "failures": {
-      "title": "Failed collections",
-      "subtitle": "No-show penalties and hold releases that Safepay refused. Retry them, or close one with a note if it was settled another way.",
-      "empty": "Nothing has failed. Every collection and release went through.",
+      "title": "Failed refunds",
+      "subtitle": "Refunds Safepay refused when a booking was cancelled. Retry them, or close one with a note if it was settled another way.",
+      "empty": "Nothing has failed. Every refund went through.",
       "count_one": "{{count}} needs attention",
       "count_other": "{{count}} need attention",
       "col": {
@@ -227,8 +219,9 @@
       },
       "seat": "seat {{seat}}",
       "action": {
-        "capture": "Collecting the no-show penalty",
-        "void": "Releasing the card hold"
+        "refund": "Refunding a cancelled booking",
+        "capture": "Collecting a payment",
+        "void": "Releasing a card hold"
       },
       "attempts_one": "{{count}} attempt",
       "attempts_other": "{{count}} attempts",
@@ -236,41 +229,61 @@
       "close": "Close…",
       "retried": "{{ref}}: went through on retry.",
       "retryFailed": "The retry did not go through.",
-      "closeTitle": "Close this failed collection?",
+      "closeTitle": "Close this failed refund?",
       "closeConfirm": "Close it",
-      "closed": "{{ref}}: closed. The card hold was released.",
+      "closed": "{{ref}}: closed.",
       "closeFailed": "It could not be closed."
     },
-    "settledAtCheckIn": "Settled at check-in",
     "testCard": {
       "open": "Add test card",
       "title": "Add a test card for {{ref}}",
-      "submit": "Place the hold",
+      "submit": "Pay with this card",
       "warningTitle": "Test cards only",
-      "warning": "This stands in for the Mingler app's card step. Use {{cards}} (approved) or {{declined}} (declined). Never enter a real card. One card covers every seat of the booking. The hold is simulated and nothing is sent to Safepay.",
+      "warning": "This stands in for the Mingler app's payment step. Use {{cards}} (approved) or {{declined}} (declined). Never enter a real card. One card pays for every seat of the booking, and the payment is held in escrow. The payment is simulated and nothing is sent to Safepay.",
       "number": "Card number",
       "expiry": "Expiry",
       "cvc": "Security code",
       "onlyTestCards": "Only the test card numbers above are accepted.",
       "expiryInvalid": "Enter the expiry as MM/YY.",
       "cvcInvalid": "Enter the 3 or 4 digit security code.",
-      "done_one": "{{ref}}: card added, {{count}} hold placed.",
-      "done_other": "{{ref}}: card added, {{count}} holds placed.",
+      "done_one": "{{ref}}: paid with the test card, {{count}} seat payment held in escrow.",
+      "done_other": "{{ref}}: paid with the test card, {{count}} seat payments held in escrow.",
       "onHold": "{{brand}} •••• {{last4}} (test card)"
     },
-    "bill_one": "dinner bill, {{count}} seat",
-    "bill_other": "dinner bill, {{count}} seats",
     "checkout": {
       "open": "Pay on Safepay",
-      "openHint": "Opens Safepay's own checkout page. Pay there with a Safepay sandbox test card; one payment covers every seat of this booking, and it then shows as paid in your Safepay dashboard.",
+      "openHint": "Opens Safepay's own checkout page. Pay there with a Safepay sandbox test card; one payment covers every seat of this booking and is held in escrow.",
       "check": "Check payment",
       "started": "Safepay checkout opened, not paid yet",
       "paid": "Paid on Safepay",
-      "confirmed_one": "{{ref}}: paid on Safepay, {{count}} hold placed.",
-      "confirmed_other": "{{ref}}: paid on Safepay, {{count}} holds placed.",
+      "confirmed_one": "{{ref}}: paid on Safepay, {{count}} seat payment held in escrow.",
+      "confirmed_other": "{{ref}}: paid on Safepay, {{count}} seat payments held in escrow.",
       "alreadyConfirmed": "This payment was already confirmed.",
       "notPaid": "Safepay has not received this payment yet (it reports {{state}}). Finish paying on the Safepay page, then check again.",
-      "failed": "Safepay could not be reached. Try again, or add a test card instead."
-    }
+      "failed": "Safepay could not be reached. Try again, or pay with a test card instead."
+    },
+    "payout": {
+      "open": "Release payout",
+      "title": "Release a payout",
+      "body": "Pays a restaurant everything held in escrow for events in the chosen period that have already taken place, as one payout.",
+      "restaurant": "Restaurant",
+      "period": "Payout period",
+      "monthly": "Monthly",
+      "halfMonthly": "Every 15 days",
+      "month": "Month",
+      "half": "Half of the month",
+      "firstHalf": "1st – 15th",
+      "secondHalf": "16th – {{last}}th",
+      "payments": "Booking payments",
+      "gross": "Paid by Minglers",
+      "fee": "GoMingle commission",
+      "net": "To the restaurant",
+      "nothing": "Nothing to release for this period.",
+      "noAccount": "This restaurant has not added a payout bank account yet.",
+      "submit": "Release payout",
+      "done": "{{ref}}: {{amount}} released for {{count}} payments ({{period}})."
+    },
+    "seat": "seat {{seat}}",
+    "paidOutByPeriod": "Paid out with the monthly or 15-day payout"
   }
 }

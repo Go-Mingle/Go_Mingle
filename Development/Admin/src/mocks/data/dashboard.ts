@@ -52,16 +52,10 @@ export function mockDashboardOverview(days: number): Insights {
     },
     daily,
     outcome: {
-      arrived: Math.round(bookings * 0.62),
-      partial: Math.round(bookings * 0.12),
-      noShow: Math.round(bookings * 0.04),
+      completed: Math.round(bookings * 0.7),
+      confirmed: Math.round(bookings * 0.12),
       cancelled: Math.round(bookings * 0.07),
-      upcoming:
-        bookings -
-        Math.round(bookings * 0.62) -
-        Math.round(bookings * 0.12) -
-        Math.round(bookings * 0.04) -
-        Math.round(bookings * 0.07),
+      pending: bookings - Math.round(bookings * 0.7) - Math.round(bookings * 0.12) - Math.round(bookings * 0.07),
     },
     escrow: {
       heldPkr: 42_000,

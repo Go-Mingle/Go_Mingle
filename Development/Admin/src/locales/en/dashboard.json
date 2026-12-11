@@ -39,15 +39,14 @@
     "summary_other": "{{total}} bookings over the last {{count}} days."
   },
   "outcome": {
-    "title": "How bookings turned out",
+    "title": "How bookings stand",
     "hint": "Bookings made in this period.",
     "empty": "No bookings in this period yet.",
-    "arrived": "Everyone arrived",
-    "partial": "Some seats empty",
-    "noShow": "No-show",
+    "completed": "Completed",
+    "confirmed": "Confirmed",
+    "pending": "Paid, not yet confirmed",
     "cancelled": "Cancelled",
-    "upcoming": "Still to come",
-    "summary": "{{arrived}} arrived in full, {{partial}} with empty seats, {{noShow}} no-shows, {{cancelled}} cancelled, {{upcoming}} still to come."
+    "summary": "{{completed}} completed, {{confirmed}} confirmed, {{pending}} paid and not yet confirmed, {{cancelled}} cancelled."
   },
   "seats": {
     "title": "Upcoming tables",

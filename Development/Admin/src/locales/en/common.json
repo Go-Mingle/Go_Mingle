@@ -111,7 +111,6 @@
     "pending": "Pending",
     "suspended": "Suspended",
     "deactivated": "Deactivated",
-    "noShow": "No-show",
     "completed": "Completed",
     "cancelled": "Cancelled",
     "partialCancel": "Partial cancel",
@@ -189,14 +188,14 @@
       "coming_soon": "Announced to Minglers. Booking has not opened yet.",
       "confirmed": "Going ahead. Enough Minglers have booked.",
       "completed": "The dinner took place.",
-      "cancelled": "Called off. Any bookings were cancelled and card holds released."
+      "cancelled": "Called off. Every booking was cancelled and refunded in full."
     },
     "booking": {
       "draft": "Not placed yet.",
       "pending": "Placed and waiting for the table to be confirmed.",
       "coming_soon": "Waiting for booking to open.",
       "confirmed": "The seats are held for this Mingler.",
-      "completed": "Checked in. The dinner took place.",
+      "completed": "The event took place.",
       "cancelled": "Cancelled. Nothing is held on the card."
     }
   },

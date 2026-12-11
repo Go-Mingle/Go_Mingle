@@ -7,15 +7,14 @@ import { buildRestaurantColumn } from './FinanceComplexColumns'
 export function buildFinanceColumns(
   queryParams: ListFinancesQueryParams,
   _onViewRecord: (record: FinanceRecord) => void,
-  onMinglerClick?: (record: FinanceRecord) => void,
   onRestaurantClick?: (record: FinanceRecord) => void,
 ): ColumnsType<FinanceRecord> {
-  const basic = buildBasicFinanceColumns(queryParams, onMinglerClick)
+  const basic = buildBasicFinanceColumns(queryParams)
   return [
     basic.bookingId,
     buildRestaurantColumn(queryParams, onRestaurantClick),
-    basic.mingler,
     basic.interestTable,
+    basic.seats,
     basic.date,
     basic.totalAmount,
     basic.partnerShare,

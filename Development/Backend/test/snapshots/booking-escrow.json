@@ -69,7 +69,7 @@
       "email": "Enter a valid email address.",
       "fullName": "Enter the full name.",
       "gender": "Choose a gender from the list.",
-      "interestIds": "One of the interests no longer exists. Refresh and choose again.",
+      "interestIds": "Choose at least 3 interests.",
       "phone": "Enter a Pakistani mobile number, e.g. 0300 1234567."
      }
     },
@@ -86,14 +86,13 @@
     "about": {
      "birthdate": "1996-04-12",
      "children": 0,
-     "dietaryRestrictions": "No pork",
-     "energyDrive": "Ambivert",
+     "dietaryRestrictions": "Halal",
+     "energyDrive": "Extrovert",
      "favouriteCuisines": "Pakistani, Thai",
      "gender": "FEMALE",
      "location": "DHA, Karachi",
-     "personalInterests": "Desi Food, BBQ & Grills",
-     "profession": "Architect",
-     "relationshipStatus": "Single"
+     "personalInterests": "Desi Food, BBQ & Grills, Street Food",
+     "profession": "Architect"
     },
     "avatarUrl": null,
     "createdBy": "Hira Mansoor",
@@ -107,9 +106,8 @@
     "profile": {
      "about": {
       "children": 0,
-      "energyDrive": "Ambivert",
-      "profession": "Architect",
-      "relationshipStatus": "Single"
+      "energyDrive": "Extrovert",
+      "profession": "Architect"
      },
      "area": "DHA",
      "city": "Karachi",
@@ -123,7 +121,8 @@
      "gender": "FEMALE",
      "interestIds": [
       "in-desi-food",
-      "in-bbq-and-grills"
+      "in-bbq-and-grills",
+      "in-street-food"
      ],
      "isProMingler": false,
      "phone": "+923001234567",
@@ -137,7 +136,7 @@
       ]
      },
      "restrictions": [
-      "No pork"
+      "Halal"
      ]
     },
     "status": "ACTIVE",

@@ -7,7 +7,6 @@ import type { FinanceRecord } from './financeTypes'
 interface FinancesCardListProps {
   data: FinanceRecord[]
   onView: (record: FinanceRecord) => void
-  onMinglerClick: (record: FinanceRecord) => void
 }
 
 const LABEL_CLS =
@@ -17,7 +16,6 @@ const VALUE_BASE_CLS = 'text-[13px] font-[var(--font-ui)]'
 export const FinancesCardList = memo(function FinancesCardList({
   data,
   onView,
-  onMinglerClick,
 }: FinancesCardListProps) {
   const { t } = useTranslation('finances')
 
@@ -36,7 +34,7 @@ export const FinancesCardList = memo(function FinancesCardList({
           }}
           className="bg-[var(--color-card)] rounded-xl p-4 flex flex-col gap-3 cursor-pointer transition-[background] duration-150 ease-out hover:bg-[rgba(15,167,157,0.02)]"
         >
-          {/* Row 1: avatar + restaurant/mingler */}
+          {/* Row 1: avatar + restaurant and seats */}
           <div className="flex items-center gap-2.5 min-w-0">
             <TableAvatar
               name={record.restaurant}
@@ -48,19 +46,8 @@ export const FinancesCardList = memo(function FinancesCardList({
               <div className="text-sm font-semibold text-[var(--color-text)] font-[var(--font-ui)] whitespace-nowrap overflow-hidden text-ellipsis">
                 {record.restaurant}
               </div>
-              <div
-                role={record.minglerId ? 'button' : undefined}
-                onClick={
-                  record.minglerId
-                    ? (e) => {
-                        e.stopPropagation()
-                        onMinglerClick(record)
-                      }
-                    : undefined
-                }
-                className={`text-xs font-[var(--font-ui)] mt-0.5 ${record.minglerId ? 'text-[var(--color-accent)] cursor-pointer' : 'text-[var(--color-text-muted)] cursor-default'}`}
-              >
-                {record.mingler}
+              <div className="text-xs font-[var(--font-ui)] mt-0.5 text-[var(--color-text-muted)]">
+                {t('finances:card.seats', { count: record.seats ?? 0 })}
               </div>
             </div>
           </div>

@@ -11,15 +11,10 @@ export interface FinanceListRestaurant {
   avatarUrl: string | null
 }
 
-export interface FinanceListMingler {
-  id: string
-  name: string
-}
-
 export interface FinanceListItem {
   bookingRef: string
   restaurant: FinanceListRestaurant
-  mingler: FinanceListMingler
+  seats: number
   interestTableName: string
   date: string
   eventStart: string
@@ -50,14 +45,8 @@ export interface FinanceListResponse {
 //   express one active column filter at a time (MET-753).
 // dateFrom/dateTo: ISO date bounds (inclusive, on booked_at); dateFrom > dateTo → 400
 // sortBy: omitted/invalid → service default (date desc)
-export type FinanceSearchField = 'bookingRef' | 'restaurant' | 'mingler' | 'interestTable'
-export type FinanceSortField =
-  | 'bookingRef'
-  | 'restaurant'
-  | 'mingler'
-  | 'interestTable'
-  | 'date'
-  | 'total'
+export type FinanceSearchField = 'bookingRef' | 'restaurant' | 'interestTable'
+export type FinanceSortField = 'bookingRef' | 'restaurant' | 'interestTable' | 'date' | 'total'
 export type FinanceSortOrder = 'asc' | 'desc'
 
 /** Per-column search terms, keyed by the API's parameter name (CR-62). */
@@ -91,8 +80,7 @@ export interface FinanceRecord {
   restaurant: string
   restaurantId: string
   bookingId: string
-  mingler: string
-  minglerId?: string
+  seats?: number
   interestTableTopic?: string
   totalAmount: number
   partnerShare?: number

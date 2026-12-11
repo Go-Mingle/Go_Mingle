@@ -27,6 +27,12 @@ describe('displayDate / displayTime — rendered as received', () => {
     expect(displayTime('7:00 PM')).toBe('7:00 PM')
   })
 
+  it('shows a 24-hour HH:mm time as 12-hour', () => {
+    expect(displayTime('19:30')).toBe('7:30 PM')
+    expect(displayTime('00:15')).toBe('12:15 AM')
+    expect(displayTime('12:00')).toBe('12:00 PM')
+  })
+
   it('does not reformat, reorder, or reparse the value', () => {
     expect(displayDate('01-12-2026')).toBe('01-12-2026')
     expect(displayTime('12:30 AM')).toBe('12:30 AM')

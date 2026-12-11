@@ -285,34 +285,28 @@ export function InsightsDashboard({
             empty={t('outcome.empty')}
             parts={[
               {
-                key: 'arrived',
-                label: t('outcome.arrived'),
-                value: data.outcome.arrived,
+                key: 'completed',
+                label: t('outcome.completed'),
+                value: data.outcome.completed,
                 colour: 'var(--color-success)',
               },
               {
-                key: 'partial',
-                label: t('outcome.partial'),
-                value: data.outcome.partial,
+                key: 'confirmed',
+                label: t('outcome.confirmed'),
+                value: data.outcome.confirmed,
                 colour: 'var(--chart-4)',
               },
               {
-                key: 'noShow',
-                label: t('outcome.noShow'),
-                value: data.outcome.noShow,
-                colour: 'var(--color-error)',
+                key: 'pending',
+                label: t('outcome.pending'),
+                value: data.outcome.pending,
+                colour: 'var(--chart-3)',
               },
               {
                 key: 'cancelled',
                 label: t('outcome.cancelled'),
                 value: data.outcome.cancelled,
                 colour: 'var(--chart-neutral)',
-              },
-              {
-                key: 'upcoming',
-                label: t('outcome.upcoming'),
-                value: data.outcome.upcoming,
-                colour: 'var(--chart-3)',
               },
             ]}
           />

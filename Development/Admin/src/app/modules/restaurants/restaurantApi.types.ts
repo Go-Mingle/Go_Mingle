@@ -300,7 +300,7 @@ export interface BookingDetail {
   isTickProMingler: boolean
   prominglerLabel: string | null
   status: string
-  billPkr: number | null
+  amountPkr: number | null
 }
 
 // ── Bookings list (J10C read view, e.g. scoped by interestTableId) ──────────
@@ -321,7 +321,7 @@ export interface BookingRow {
   date: string
   time: string
   status: string
-  billPkr: number | null
+  amountPkr: number | null
   /** Seats this booking holds. Absent on older payloads, where it means one. */
   seats?: number
 }

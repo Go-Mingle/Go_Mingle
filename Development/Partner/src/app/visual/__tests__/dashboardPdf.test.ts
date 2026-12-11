@@ -26,7 +26,7 @@ const data: Insights = {
     paidOutPkr: (i % 4) * 5280,
     feesPkr: (i % 4) * 720,
   })),
-  outcome: { upcoming: 3, arrived: 30, partial: 4, noShow: 2, cancelled: 3 },
+  outcome: { pending: 3, confirmed: 4, completed: 32, cancelled: 3 },
   escrow: { heldPkr: 14000, inEscrowPkr: 8400, paidOutPkr: 221760, refundedPkr: 4200, feePct: 12 },
   upcoming: [
     {
@@ -75,7 +75,7 @@ describe('dashboard PDF', () => {
       'Headline figures',
       'PKR 252,000',
       '+40%',
-      'How bookings turned out',
+      'How bookings stand',
       'Where the money is',
       'Startup Mixer',
       'Day by day',

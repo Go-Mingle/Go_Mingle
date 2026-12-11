@@ -185,7 +185,7 @@
     "partySize": "Party size",
     "partyPeople": "{{count}} people",
     "status": "Status",
-    "bill": "Bill",
+    "bill": "Paid",
     "billNotFound": "Booking details not found.",
     "close": "Close"
   },
@@ -197,7 +197,7 @@
       "guest": "Mingler",
       "date": "Date",
       "party": "Party",
-      "bill": "Bill",
+      "bill": "Paid",
       "status": "Status",
       "interestTable": "Interest table",
       "combo": "Menu option"

@@ -134,7 +134,7 @@ describe('BookingDetailsModal — states', () => {
             date: '28-04-2026',
             time: '7:00 PM',
             status: 'PENDING',
-            billPkr: null,
+            amountPkr: null,
           },
         }),
       ),

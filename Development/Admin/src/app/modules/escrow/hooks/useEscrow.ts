@@ -1,7 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ESCROW_QUERY_KEY } from '../constants'
 import { escrowService } from '../services'
-import type { EscrowAction, EscrowStatus, TestBookingRequest, TestCardRequest } from '../types'
+import type {
+  EscrowAction,
+  EscrowStatus,
+  PayoutRequest,
+  TestBookingRequest,
+  TestCardRequest,
+} from '../types'
 
 export function useEscrowQuery(status?: EscrowStatus) {
   return useQuery({
@@ -40,23 +46,35 @@ export function useInterestTableOptions(restaurantId: string | undefined) {
   })
 }
 
-export function useTableBookingMutation() {
+/** Active Minglers for the test booking form. */
+export function useMinglerOptions(enabled: boolean) {
+  return useQuery({
+    queryKey: [...ESCROW_QUERY_KEY, 'minglers'],
+    queryFn: () => escrowService.listMinglers(),
+    enabled,
+  })
+}
+
+/** What the chosen payout would release; refetched when the choice changes. */
+export function usePayoutPreview(req: PayoutRequest | null) {
+  return useQuery({
+    queryKey: [...ESCROW_QUERY_KEY, 'payout-preview', req],
+    queryFn: () => escrowService.previewPayout(req!),
+    enabled: req !== null,
+  })
+}
+
+export function useReleasePayoutMutation() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (body: {
-      interestTableId: string
-      minglerName: string
-      minglerEmail?: string
-      seats: number
-      seatPricePkr?: number
-    }) => escrowService.createTableBooking(body),
+    mutationFn: (req: PayoutRequest) => escrowService.releasePayout(req),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ESCROW_QUERY_KEY })
     },
   })
 }
 
-/** Tries a failed collection or release again. */
+/** Tries a failed refund again. */
 export function useRetryFailureMutation() {
   const qc = useQueryClient()
   return useMutation({

@@ -49,11 +49,11 @@ export interface EscrowItem {
   payout?: EscrowPayout
   payoutTo: string | null
   /**
-   * Set on no-show penalty holds. A booking places one hold per seat (Safepay
-   * cannot collect part of a hold): a no-show collects the empty seats' holds
-   * and releases the others.
+   * BOOKING: one seat of a booking, paid upfront and held in escrow. It is
+   * refunded with its booking, or paid out with the restaurant's monthly or
+   * 15-day payout, never by hand. NO_SHOW_HOLD and BILL are old entries.
    */
-  kind?: 'NO_SHOW_HOLD' | 'BILL'
+  kind?: 'BOOKING' | 'NO_SHOW_HOLD' | 'BILL'
   bookingId?: string | null
   seatNo?: number | null
   /** TEMPORARY (GM-255): a test card an admin added; such a hold is settled by the simulator. */
@@ -89,8 +89,8 @@ export interface TestCardRequest {
 /** A collection or release the gateway refused, waiting for a person. */
 export interface PaymentFailure {
   id: number
-  /** `capture`: a no-show penalty was not collected. `void`: a hold was not released. */
-  action: 'capture' | 'void'
+  /** `refund`: a cancelled booking's payment was not refunded. Older entries may say `capture` or `void`. */
+  action: 'refund' | 'capture' | 'void'
   amount: number | null
   message: string
   at: string
@@ -136,19 +136,14 @@ export interface EscrowOverview {
   paymentFailures?: PaymentFailure[]
 }
 
+/** A test booking: a real booking at an interest table for a Mingler added in the Admin Panel. */
 export interface TestBookingRequest {
   restaurantId: string
-  minglerName: string
-  /** Interest-table bookings only: where the no-show penalty email goes. */
-  minglerEmail?: string
-  guests: number
-  amountPerGuest: number
-  eventName?: string
-  /**
-   * Books seats at this interest table instead of placing a plain payment hold.
-   * The hold is then the restaurant's no-show penalty × seats (none when it is zero).
-   */
-  interestTableId?: string
+  interestTableId: string
+  minglerId: string
+  seats: number
+  /** Only for a table without a menu option: the price of one seat. */
+  seatPricePkr?: number
 }
 
 export interface InterestTableOption {
@@ -156,16 +151,56 @@ export interface InterestTableOption {
   interestTableName: string
 }
 
-/** What a sandbox booking at an interest table returns. */
-export interface TableBookingResult {
-  booking: {
-    id: string
-    bookingRef: string
-    seats: number
-    penaltyPerSeatPkr: number
-    seatPricePkr?: number
-  }
-  /** One hold per seat; empty when the restaurant's no-show penalty is zero. */
-  holds: EscrowItem[]
-  heldTotalPkr: number
+/** A Mingler to book for. */
+export interface MinglerOption {
+  id: string
+  fullName: string
+  email: string
+  phone: string
+  isPromingler: boolean
+}
+
+export interface TestBookingResult {
+  bookingId: string
+  bookingRef: string
+  status: 'PENDING'
+  seats: number
+  amountPkr: number
+  items: EscrowItem[]
+}
+
+/** Payouts are released monthly or every 15 days. */
+export type PayoutPeriod = 'MONTH' | 'HALF_MONTH'
+
+export interface PayoutRequest {
+  restaurantId: string
+  period: PayoutPeriod
+  /** YYYY-MM */
+  month: string
+  /** 1: the 1st–15th, 2: the 16th–end. HALF_MONTH only. */
+  half?: 1 | 2
+}
+
+/** What a payout would release: payments in escrow for events in the period that have taken place. */
+export interface PayoutPreview {
+  from: string
+  to: string
+  label: string
+  count: number
+  gross: number
+  platformFee: number
+  net: number
+  hasPayoutAccount: boolean
+  items: EscrowItem[]
+}
+
+export interface PayoutResult {
+  reference: string
+  count: number
+  gross: number
+  platformFee: number
+  net: number
+  bank: string
+  ibanMasked: string
+  label: string
 }

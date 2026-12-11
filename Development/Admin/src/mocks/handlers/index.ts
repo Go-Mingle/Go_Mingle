@@ -23,7 +23,6 @@ import type {
 import {
   mockRestaurants,
   mockApplications,
-  mockMinglers,
   mockFinances,
   mockChangeLogs,
   mockLoyalty,
@@ -299,7 +298,7 @@ export const handlers = [
   // in frontend-only dev; the Node test server uses these for coverage.
   ...notificationsHandlers,
 
-  // Finances — items joined from mockRestaurants/mockMinglers, shaped like
+  // Finances — items joined from mockRestaurants, shaped like
   // the real admin API's { items, pagination } envelope.
   http.get(`${BASE}/v1/admin/finances`, ({ request }) => {
     const url = new URL(request.url)
@@ -316,7 +315,6 @@ export const handlers = [
 
     let items = mockFinances.map((f) => {
       const restaurant = mockRestaurants.find((r) => r.id === f.restaurantId)
-      const mingler = mockMinglers.find((m) => m.name === f.mingler)
       return {
         bookingRef: f.bookingId,
         restaurant: {
@@ -328,10 +326,7 @@ export const handlers = [
           lng: null,
           avatarUrl: restaurant?.avatarUrl ?? null,
         },
-        mingler: {
-          id: mingler?.id ?? f.mingler,
-          name: f.mingler,
-        },
+        seats: Math.max(1, Math.round(f.totalAmount / 3500)),
         interestTableName: f.interestTableTopic ?? '',
         date: f.date,
         eventStart: '19:30',
@@ -347,7 +342,6 @@ export const handlers = [
     const searchableByField: Record<string, (item: (typeof items)[number]) => string> = {
       bookingRef: (item) => item.bookingRef,
       restaurant: (item) => item.restaurant.name,
-      mingler: (item) => item.mingler.name,
       interestTable: (item) => item.interestTableName,
     }
     for (const [field, getter] of Object.entries(searchableByField)) {
@@ -370,7 +364,6 @@ export const handlers = [
     const sortableByField: Record<string, (item: (typeof items)[number]) => string | number> = {
       bookingRef: (item) => item.bookingRef,
       restaurant: (item) => item.restaurant.name,
-      mingler: (item) => item.mingler.name,
       interestTable: (item) => item.interestTableName,
       date: (item) => toComparableDate(item.date),
       total: (item) => item.totalAmountPkr,

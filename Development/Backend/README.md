@@ -132,30 +132,31 @@ moved.
 
 `npm run reset-data` deletes the built-in database (stop the server first).
 
-## Bookings, guests arrived and no-show
+## Bookings and payments
 
-- Each restaurant sets a **no-show policy** in the Partner Portal (Restaurant
-  Profile → No-Show Policy): a penalty per empty seat and a free-cancellation
-  window. A penalty of 0 is valid. A change applies to new bookings only.
-- A booking places one Safepay hold per seat, each for the penalty amount.
-  Safepay cannot collect part of a hold, so a no-show collects the empty
-  seats' holds in full and releases the others. Until the Mingler app
-  exists, bookings are made from the Admin Panel: Finances → Escrow & payouts →
-  Sandbox booking → choose an interest table.
-- On the interest table, restaurant staff press **Guests Arrived** (from one
-  hour before the start) to check everyone in and release the holds, or record
-  a **No-show** on a booking (once the start time has passed) for some or all of
-  its seats. The penalty for the empty seats goes into escrow and is paid to the
-  restaurant like any other payout.
-- A collection the gateway refuses is listed under Finances → Escrow & payouts →
-  Failed collections, where it can be retried or closed with a note.
-- Bookings nobody checks in within an hour of the start time become no-shows
-  automatically (checked every 15 minutes; on Vercel on incoming requests).
+- One booking policy for every restaurant: a Mingler pays the full amount for
+  every seat when booking, and the payment is held in Safepay escrow (one
+  escrow entry per seat). There is no no-show penalty.
+- A paid booking is **confirmed 24 hours before** the table starts. Until then
+  it can be cancelled for a full refund; once confirmed it can't be cancelled.
+  A booking still unpaid when the table starts is cancelled. At the start time
+  the table and its bookings are completed. Checked every 15 minutes (on Vercel,
+  on incoming requests).
+- Payouts are released by hand from the Admin Panel (Finances → Escrow &
+  payouts → Release payout), per restaurant, **monthly or every 15 days**
+  (1st–15th, 16th–end of month): every payment in escrow for events in that
+  period that already took place goes out as one payout, less the category's
+  commission.
+- Until the Mingler app exists, bookings are made from the Admin Panel:
+  Finances → Escrow & payouts → Create a test booking → choose an interest table
+  and a Mingler added under Minglers.
+- A refund the gateway refuses is listed under Finances → Escrow & payouts →
+  Failed refunds, where it can be retried or closed with a note.
 - All table dates and times are **Pakistan time (UTC+05:00)**. A table can't be
   published with a start that has passed in Pakistan, and takes no bookings
   once it has started.
-- Cancelling a table cancels all its bookings and gives each Mingler's money
-  back: card holds are let go, payments taken on Safepay are refunded.
+- Cancelling a table cancels all its bookings, confirmed ones included, and
+  refunds every Mingler in full.
 - A table without bookings can be deleted; one with bookings must be cancelled.
 
 The card step (until the Mingler app does it) is done by an admin on

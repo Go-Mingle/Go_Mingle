@@ -103,9 +103,8 @@ function seed(): Map<string, EscrowItem> {
 
 let ledger = seed()
 
-/** Restores the seeded ledger (called between tests). */
-/** The no-show penalty per seat the mock restaurant charges. */
-export const MOCK_NO_SHOW_PENALTY_PKR = 1500
+/** The seat price of the mock interest table. */
+export const MOCK_SEAT_PRICE_PKR = 3500
 
 let failures: PaymentFailure[] = []
 let gatewayMode: 'simulator' | 'live' = 'simulator'
@@ -118,24 +117,38 @@ export function setMockGatewayLive(state = 'TRACKER_STARTED') {
   checkoutState = state
 }
 
-/** Test helper: a dinner bill charged at check-in. */
-export function addMockBill(seats = 4) {
-  const id = 'esc-000950'
-  ledger.set(id, {
-    ...makeItem(id, 'rest1', 'Ayesha Noor', seats, 3200, 'Seafront Supper', 'IN_ESCROW'),
-    bookingRef: 'GM-BILL01',
-    kind: 'BILL',
-    bookingId: 'bk-bill',
-    gateway: 'Simulated',
-  })
+/**
+ * Test helper: a booking paid upfront, one payment per seat held in escrow,
+ * for an event on `eventAt` (an ISO time) at the first restaurant.
+ */
+export function addMockPaidBooking(seats: number, eventAt: string) {
+  for (let seat = 1; seat <= seats; seat += 1) {
+    const id = `esc-00095${String(seat)}`
+    ledger.set(id, {
+      ...makeItem(
+        id,
+        'rest1',
+        'Ayesha Noor',
+        1,
+        MOCK_SEAT_PRICE_PKR,
+        'Seafront Supper',
+        'IN_ESCROW',
+      ),
+      bookingRef: 'GM-PAID01',
+      kind: 'BOOKING',
+      bookingId: 'bk-paid',
+      seatNo: seat,
+      eventAt,
+    })
+  }
 }
 
-/** Test helper: puts failed collections on the escrow screen. */
+/** Test helper: puts failed refunds on the escrow screen. */
 export function setMockPaymentFailures(next: Partial<PaymentFailure>[]) {
   failures = next.map((f, index) => ({
     id: index + 1,
-    action: 'capture',
-    amount: 1500,
+    action: 'refund',
+    amount: 3500,
     message: 'Safepay 503',
     at: '2026-11-10T19:30:00.000Z',
     attempts: 1,
@@ -164,12 +177,12 @@ export function addMockPendingBooking(seats = 2) {
         'rest1',
         'Farid Ahmed',
         1,
-        MOCK_NO_SHOW_PENALTY_PKR,
+        MOCK_SEAT_PRICE_PKR,
         'Supper Club',
         'PENDING_PAYMENT',
       ),
       bookingRef: 'GM-PEND01',
-      kind: 'NO_SHOW_HOLD',
+      kind: 'BOOKING',
       bookingId,
       seatNo: seat,
     })
@@ -186,6 +199,85 @@ export function resetMockEscrow() {
   failures = []
   gatewayMode = 'simulator'
   checkoutState = 'TRACKER_STARTED'
+}
+
+/** Minglers added in the Admin Panel, as the test booking form lists them. */
+export const MOCK_MINGLER_OPTIONS = [
+  {
+    id: 'mg-sana',
+    fullName: 'Sana Khan',
+    email: 'sana@example.com',
+    phone: '+923001234567',
+    isPromingler: true,
+  },
+  {
+    id: 'mg-osama',
+    fullName: 'Osama Siddiqui',
+    email: 'osama@example.com',
+    phone: '+923211234567',
+    isPromingler: false,
+  },
+]
+
+/** The payments a payout would release: booking payments in escrow for events in the period that already happened. */
+function payoutSelection(
+  restaurantId: string | null,
+  period: string | null,
+  month: string | null,
+  half: string | null,
+) {
+  if (!restaurantId) return { error: error(422, 'ERR_VALIDATION', 'Choose a restaurant.') }
+  if (!month || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
+    return { error: error(422, 'ERR_VALIDATION', 'Choose a month (YYYY-MM).') }
+  const last = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate()
+  let from = `${month}-01`
+  let to = `${month}-${String(last)}`
+  let label = month
+  if (period === 'HALF_MONTH') {
+    if (half === '1') {
+      to = `${month}-15`
+      label = `${month} (1–15)`
+    } else if (half === '2') {
+      from = `${month}-16`
+      label = `${month} (16–${String(last)})`
+    } else
+      return {
+        error: error(422, 'ERR_VALIDATION', 'Choose the first or second half of the month.'),
+      }
+  } else if (period !== 'MONTH')
+    return {
+      error: error(422, 'ERR_VALIDATION', 'Choose a payout period: a month or half a month.'),
+    }
+  const now = Date.now()
+  const rows = [...ledger.values()].filter((i) => {
+    const at = Date.parse(i.eventAt)
+    const day = i.eventAt.slice(0, 10)
+    return (
+      i.restaurantId === restaurantId &&
+      i.kind === 'BOOKING' &&
+      i.status === 'IN_ESCROW' &&
+      at <= now &&
+      day >= from &&
+      day <= to
+    )
+  })
+  const gross = round(rows.reduce((t, i) => t + i.amount, 0))
+  const platformFee = round(rows.reduce((t, i) => t + i.platformFee, 0))
+  const hasPayoutAccount = RESTAURANTS.find((r) => r.id === restaurantId)?.hasPayoutAccount ?? false
+  return {
+    rows,
+    preview: {
+      from,
+      to,
+      label,
+      count: rows.length,
+      gross,
+      platformFee,
+      net: round(gross - platformFee),
+      hasPayoutAccount,
+      items: rows,
+    },
+  }
 }
 
 function overview(status: EscrowStatus | null): EscrowOverview {
@@ -282,7 +374,7 @@ export const escrowHandlers = [
       .map((i) => {
         const next: EscrowItem = {
           ...i,
-          status: 'AUTHORIZED',
+          status: i.kind === 'BOOKING' ? 'IN_ESCROW' : 'AUTHORIZED',
           checkout: { ...i.checkout!, paidAt: '2026-11-11T10:05:00.000Z' },
         }
         ledger.set(i.id, next)
@@ -323,7 +415,7 @@ export const escrowHandlers = [
     const items = waiting.map((i) => {
       const next: EscrowItem = {
         ...i,
-        status: 'AUTHORIZED',
+        status: i.kind === 'BOOKING' ? 'IN_ESCROW' : 'AUTHORIZED',
         testCard: { brand, last4: number.slice(-4) },
       }
       ledger.set(i.id, next)
@@ -337,72 +429,132 @@ export const escrowHandlers = [
     return HttpResponse.json({ success: true, data: overview(status) })
   }),
 
+  // A test booking for an Admin-added Mingler: paid upfront, one payment per seat, held in escrow.
   http.post(`${BASE}/test-booking`, async ({ request }) => {
-    const body = (await request.json()) as TestBookingRequest
-    if (!RESTAURANTS.some((r) => r.id === body.restaurantId)) {
-      return error(422, 'ERR_VALIDATION', 'Choose an active restaurant.')
-    }
-    const id = `esc-${String(ledger.size + 101).padStart(6, '0')}`
-    const item = makeItem(
-      id,
-      body.restaurantId,
-      body.minglerName || 'Sandbox Mingler',
-      body.guests,
-      body.amountPerGuest,
-      body.eventName ?? 'Interest Table',
-      'AUTHORIZED',
-    )
-    ledger.set(id, item)
-    return HttpResponse.json({ success: true, data: item }, { status: 201 })
-  }),
-
-  // A sandbox booking at an interest table: one hold per seat, each for the no-show penalty.
-  http.post('*/api/v1/admin/bookings/sandbox', async ({ request }) => {
-    const body = (await request.json()) as {
-      interestTableId?: string
-      minglerName?: string
-      seats?: number
-      seatPricePkr?: number
-    }
+    const body = (await request.json()) as Omit<TestBookingRequest, 'restaurantId'>
     if (!body.interestTableId) return error(422, 'ERR_VALIDATION', 'Choose an interest table.')
+    if (!body.minglerId) return error(422, 'ERR_VALIDATION', 'Choose a Mingler.')
+    const mingler = MOCK_MINGLER_OPTIONS.find((m) => m.id === body.minglerId)
+    if (!mingler) return error(422, 'ERR_VALIDATION', 'Choose a Mingler.')
     const seats = body.seats ?? 2
+    const price = body.seatPricePkr ?? MOCK_SEAT_PRICE_PKR
     const bookingId = `bk-${String(ledger.size + 101)}`
-    const holds = Array.from({ length: seats }, (_unused, index) => {
+    const bookingRef = `GM-${String(500000 + ledger.size)}`
+    const items = Array.from({ length: seats }, (_unused, index) => {
       const id = `esc-${String(ledger.size + 101).padStart(6, '0')}`
-      const hold: EscrowItem = {
+      const seat: EscrowItem = {
         ...makeItem(
           id,
           RESTAURANTS[0].id,
-          body.minglerName || 'Test Mingler',
+          mingler.fullName,
           1,
-          MOCK_NO_SHOW_PENALTY_PKR,
+          price,
           'Friday Wine Evening',
-          'AUTHORIZED',
+          'IN_ESCROW',
         ),
-        kind: 'NO_SHOW_HOLD',
+        bookingRef,
+        kind: 'BOOKING',
         bookingId,
         seatNo: index + 1,
       }
-      ledger.set(id, hold)
-      return hold
+      ledger.set(id, seat)
+      return seat
     })
     return HttpResponse.json(
       {
         success: true,
         data: {
-          booking: {
-            id: bookingId,
-            bookingRef: holds[0].bookingRef,
-            seats,
-            penaltyPerSeatPkr: MOCK_NO_SHOW_PENALTY_PKR,
-            seatPricePkr: body.seatPricePkr ?? 0,
-          },
-          holds,
-          heldTotalPkr: seats * MOCK_NO_SHOW_PENALTY_PKR,
+          bookingId,
+          bookingRef,
+          status: 'PENDING',
+          seats,
+          amountPkr: round(seats * price),
+          items,
         },
       },
       { status: 201 },
     )
+  }),
+
+  http.get('*/api/v1/minglers/options', () =>
+    HttpResponse.json({ success: true, data: { items: MOCK_MINGLER_OPTIONS } }),
+  ),
+
+  // Payouts: every booking payment in escrow for the restaurant, released together.
+  http.get(`${BASE}/releasable`, ({ request }) => {
+    const q = new URL(request.url).searchParams
+    const picked = payoutSelection(
+      q.get('restaurantId'),
+      q.get('period'),
+      q.get('month'),
+      q.get('half'),
+    )
+    if ('error' in picked) return picked.error
+    return HttpResponse.json({ success: true, data: picked.preview })
+  }),
+
+  http.post(`${BASE}/release-batch`, async ({ request }) => {
+    const body = (await request.json()) as {
+      restaurantId?: string
+      period?: string
+      month?: string
+      half?: number
+    }
+    const picked = payoutSelection(
+      body.restaurantId ?? null,
+      body.period ?? null,
+      body.month ?? null,
+      body.half ? String(body.half) : null,
+    )
+    if ('error' in picked) return picked.error
+    const { preview, rows } = picked
+    if (preview.count === 0)
+      return error(
+        409,
+        'ERR_NOTHING_TO_RELEASE',
+        'There are no held payments for events that have already taken place in this period.',
+      )
+    if (!preview.hasPayoutAccount)
+      return error(
+        409,
+        'ERR_NO_PAYOUT_ACCOUNT',
+        'This restaurant has not added a payout bank account yet.',
+      )
+    const reference = `PO-${String(ledger.size).padStart(6, '0')}`
+    const at = new Date().toISOString()
+    rows.forEach((item) => {
+      ledger.set(item.id, {
+        ...item,
+        status: 'RELEASED',
+        updatedAt: at,
+        timeline: [
+          ...item.timeline,
+          { status: 'RELEASED', at, by: 'Admin', note: `Released in payout ${reference}` },
+        ],
+        payout: {
+          reference,
+          amount: item.restaurantNet,
+          platformFee: item.platformFee,
+          accountTitle: '',
+          bank: 'HBL',
+          ibanMasked: 'PK** **** 6702',
+          paidAt: at,
+        },
+      })
+    })
+    return HttpResponse.json({
+      success: true,
+      data: {
+        reference,
+        count: preview.count,
+        gross: preview.gross,
+        platformFee: preview.platformFee,
+        net: preview.net,
+        bank: 'HBL',
+        ibanMasked: 'PK** **** 6702',
+        label: preview.label,
+      },
+    })
   }),
 
   http.post(`${BASE}/failures/:id/retry`, ({ params }) => {

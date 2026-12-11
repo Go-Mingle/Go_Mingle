@@ -23,7 +23,7 @@ describe('financesService', () => {
     })
   })
 
-  it('maps the nested restaurant/mingler list API shape to flat FinanceRecords', async () => {
+  it('maps the nested restaurant list API shape to flat FinanceRecords', async () => {
     server.use(
       http.get('/api/v1/admin/finances', () =>
         HttpResponse.json({
@@ -41,7 +41,7 @@ describe('financesService', () => {
                   lng: null,
                   avatarUrl: null,
                 },
-                mingler: { id: '7cd3b872-bac9-4d0f-9fa2-526f18179281', name: 'Laila Farooqui' },
+                seats: 2,
                 interestTableName: 'Wine & Dine Evening',
                 date: '29-06-2026',
                 eventStart: '',
@@ -67,8 +67,7 @@ describe('financesService', () => {
         restaurantCity: 'Karachi',
         restaurantAddress: undefined,
         restaurantInfo: { name: 'Aurelia Dining', address: '', city: 'Karachi' },
-        mingler: 'Laila Farooqui',
-        minglerId: '7cd3b872-bac9-4d0f-9fa2-526f18179281',
+        seats: 2,
         interestTableTopic: 'Wine & Dine Evening',
         date: '29-06-2026',
         totalAmount: 261,
