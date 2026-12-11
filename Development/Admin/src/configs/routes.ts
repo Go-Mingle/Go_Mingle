@@ -17,4 +17,7 @@ export const ROUTES = {
   PROFILE: '/profile',
   /** Public — no auth guard. Deep-link hand-off for shared mobile links. */
   OPEN_APP: '/open-app',
+  /** Public — no auth guard. Legal pages linked from Google sign-in and the apps. */
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
 } as const

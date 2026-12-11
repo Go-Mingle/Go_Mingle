@@ -16,6 +16,12 @@ const LoginPage = lazy(() =>
 const AppRedirectPage = lazy(() =>
   import('./modules/open-app/AppRedirectPage').then((m) => ({ default: m.AppRedirectPage })),
 )
+const PrivacyPage = lazy(() =>
+  import('./modules/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
+)
+const TermsPage = lazy(() =>
+  import('./modules/legal/TermsPage').then((m) => ({ default: m.TermsPage })),
+)
 const RolesAccessPage = lazy(() =>
   import('./modules/roles-access/RolesAccessPage').then((m) => ({ default: m.RolesAccessPage })),
 )
@@ -116,6 +122,9 @@ export const router = createBrowserRouter([
     path: ROUTES.OPEN_APP,
     element: wrap(<AppRedirectPage />),
   },
+  // Public legal pages (Google OAuth consent screen, app stores, sign-up links).
+  { path: ROUTES.PRIVACY, element: wrap(<PrivacyPage />) },
+  { path: ROUTES.TERMS, element: wrap(<TermsPage />) },
   {
     element: (
       <ErrorBoundary>
