@@ -1,0 +1,16 @@
+import 'dart:async';
+
+/// Runs an action once calls stop arriving for [duration] (search as you type).
+class Debouncer {
+  Debouncer({this.duration = const Duration(milliseconds: 350)});
+
+  final Duration duration;
+  Timer? _timer;
+
+  void run(void Function() action) {
+    _timer?.cancel();
+    _timer = Timer(duration, action);
+  }
+
+  void dispose() => _timer?.cancel();
+}
