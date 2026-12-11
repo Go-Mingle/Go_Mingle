@@ -205,14 +205,23 @@ describe('minglers, bookings and escrow', () => {
     }
     expect(h1.items.map((h) => h.status)).toEqual(['PENDING_PAYMENT'])
 
-    // ── 24 hours before: paid bookings are confirmed, no refund after ────
+    // A second, paid booking: the table now has 3 paid seats, the minimum to go ahead.
+    const o2 = await book('booking: osama again', friday, osama.id, 1)
+    expect(o2.items.map((h) => h.status)).toEqual(['IN_ESCROW'])
+
+    // ── 24 hours before: the table is decided ────────────────────────────
+    // With at least 3 paid seats, paid bookings are confirmed (no refund after)
+    // and bookings still unpaid are cancelled.
     await moveTo(friday, 20 * 60)
-    expect(await check('booking check: confirm')).toMatchObject({ confirmed: 1, completed: 0, cancelledUnpaid: 0 })
-    expect((await rows('partner bookings confirmed', friday)).map((b) => [b.minglerName, b.status, b.paymentStatus, b.cancellable])).toEqual([
-      ['Sana Khan', 'CONFIRMED', 'PAID', false],
-      ['Osama Siddiqui', 'CANCELLED', 'REFUNDED', false],
-      ['Hina Raza Khan', 'PENDING', 'AWAITING_PAYMENT', true],
+    expect(await check('booking check: confirm')).toMatchObject({ confirmed: 2, completed: 0, cancelledUnpaid: 1, tablesCancelled: 0 })
+    expect((await rows('partner bookings confirmed', friday)).map((b) => [b.minglerName, b.status, b.cancellable])).toEqual([
+      ['Sana Khan', 'CONFIRMED', false],
+      ['Osama Siddiqui', 'CANCELLED', false],
+      ['Hina Raza Khan', 'CANCELLED', false],
+      ['Osama Siddiqui', 'CONFIRMED', false],
     ])
+    expect(await paymentsOf(h1.bookingId)).toEqual([[1, 'VOIDED', 3200]])
+    expect(data(await p.req('table confirmed', 'GET', `${P}/interest-tables/${friday}`, { ...A, compare: false })).status).toBe('CONFIRMED')
     const confirmMail = outbox.find((m) => m.to === 'sana@example.com')
     expect(confirmMail?.email.subject).toMatch(/^Your booking at Kolachi is confirmed \(GM-\d{6}\)$/)
     expect(confirmMail?.email.text).toContain('can no longer be cancelled or refunded')
@@ -225,14 +234,22 @@ describe('minglers, bookings and escrow', () => {
     expect(data(await p.req('mingler: options', 'GET', `${MG}/options`, { ...AA, compare: false })).items.map((m: { fullName: string }) => m.fullName)).toEqual(['Hina Raza Khan', 'Osama Siddiqui'])
     expect(data(await p.req('mingler: reactivate', 'POST', `${MG}/${sana.id}/reactivate`, { ...AA, compare: false }))).toMatchObject({ status: 'ACTIVE' })
 
-    // The card step for Hina's booking, done late: the seat goes straight into escrow.
+    // A booking made after the table was confirmed: confirmed at the next check once paid.
+    process.env.GM_SIMULATE_PENDING_CARD = '1'
+    let h2: Awaited<ReturnType<typeof book>>
+    try {
+      h2 = await book('booking: after confirmation, card to do', friday, hina.id, 1)
+    } finally {
+      delete process.env.GM_SIMULATE_PENDING_CARD
+    }
     const visa = { cardNumber: '4111 1111 1111 1111', expMonth: 12, expYear: new Date().getFullYear() + 2, cvc: '123' }
-    const paid = data(await p.req('card: added', 'POST', `${ESC}/${h1.items[0].id}/test-card`, { ...AA, compare: false, body: visa }))
+    const paid = data(await p.req('card: added', 'POST', `${ESC}/${h2.items[0].id}/test-card`, { ...AA, compare: false, body: visa }))
     expect(paid.items.map((h: Pay & { testCard: object }) => [h.status, h.testCard])).toEqual([['IN_ESCROW', { brand: 'Visa', last4: '1111' }]])
-    expect(await check('booking check: confirm the late payer')).toMatchObject({ confirmed: 1 })
+    expect(await check('booking check: confirm the late booking')).toMatchObject({ confirmed: 1 })
 
-    // ── The start time: bookings and the table complete on their own ─────
+    // ── Too few seats 24 hours before: the table is cancelled, all refunded ─
     const tonight = await table('table later today', 'Chai & Conversations', 6 * 60)
+    const t1 = await book('booking: paid, at a table that falls short', tonight, hina.id, 2)
     process.env.GM_SIMULATE_PENDING_CARD = '1'
     let never: Awaited<ReturnType<typeof book>>
     try {
@@ -240,21 +257,35 @@ describe('minglers, bookings and escrow', () => {
     } finally {
       delete process.env.GM_SIMULATE_PENDING_CARD
     }
-    await moveTo(friday, -30)
-    await moveTo(tonight, -10)
-    const ran = await check('booking check: after the start')
-    expect(ran).toMatchObject({ completed: 2, cancelledUnpaid: 1, tablesCompleted: 2 })
+
+    // ── 4 hours before: the table closes and is marked completed ─────────
+    await moveTo(friday, 3 * 60)
+    const closed = await p.req('booking: after the table closed', 'POST', `${ESC}/test-booking`, { ...AA, compare: false, body: { interestTableId: friday, minglerId: osama.id, seats: 1 } })
+    expect([closed.neu.status, closed.neu.json.error.code]).toEqual([409, 'ERR_TABLE_STARTED'])
+    const ran = await check('booking check: close and fall short')
+    expect(ran).toMatchObject({ completed: 3, cancelledUnpaid: 1, tablesCompleted: 1, tablesCancelled: 1 })
     expect((await rows('completed bookings', friday)).map((b) => [b.minglerName, b.status])).toEqual([
       ['Sana Khan', 'COMPLETED'],
       ['Osama Siddiqui', 'CANCELLED'],
+      ['Hina Raza Khan', 'CANCELLED'],
+      ['Osama Siddiqui', 'COMPLETED'],
       ['Hina Raza Khan', 'COMPLETED'],
+    ])
+    expect(data(await p.req('table completed', 'GET', `${P}/interest-tables/${friday}`, { ...A, compare: false })).status).toBe('COMPLETED')
+    expect(data(await p.req('table cancelled: too few seats', 'GET', `${P}/interest-tables/${tonight}`, { ...A, compare: false })).status).toBe('CANCELLED')
+    expect(await paymentsOf(t1.bookingId)).toEqual([
+      [1, 'REFUNDED', 3200],
+      [2, 'REFUNDED', 3200],
     ])
     expect(await paymentsOf(never.bookingId)).toEqual([
       [1, 'VOIDED', 3200],
       [2, 'VOIDED', 3200],
     ])
-    expect(data(await p.req('table completed', 'GET', `${P}/interest-tables/${friday}`, { ...A, compare: false })).status).toBe('COMPLETED')
+    const shortNote = data(await p.req('partner notifications', 'GET', `${P}/notifications`, { ...A, compare: false })).items.find((n: { title: string }) => /too few seats/.test(n.title))
+    expect(shortNote?.body).toMatch(/had 2 of the 3 seats it needed 24 hours before the start, so it was cancelled\. 1 booking was refunded in full/)
     expect(status(await p.req('guests arrived is gone', 'POST', `${P}/interest-tables/${friday}/guests-arrived`, { ...A, compare: false }))).toBe(404)
+    // The dinner then takes place.
+    await moveTo(friday, -30)
 
     // ── Finances: one row per paid booking ───────────────────────────────
     const fee = (n: number) => Math.round(n * 12) / 100 // the Premium category takes 12%
@@ -262,6 +293,7 @@ describe('minglers, bookings and escrow', () => {
     expect(fin.map((r) => [r.interestTableName, r.seats, r.totalAmountPkr, r.gomingleSharePkr, r.paidOut]).sort()).toEqual(
       [
         ['Seafront Supper', 2, 6400, fee(6400), false],
+        ['Seafront Supper', 1, 3200, fee(3200), false],
         ['Seafront Supper', 1, 3200, fee(3200), false],
       ].sort(),
     )
@@ -276,8 +308,8 @@ describe('minglers, bookings and escrow', () => {
     const half = Number(today.slice(8, 10)) <= 15 ? 1 : 2
     const preview = data(await p.req('releasable: this month', 'GET', `${ESC}/releasable?restaurantId=rest1&period=MONTH&month=${month}`, { ...AA, compare: false }))
     // The event next week has not taken place, so its payment is not releasable yet.
-    expect(preview).toMatchObject({ count: 3, gross: 9600, platformFee: fee(9600), net: 9600 - fee(9600), hasPayoutAccount: true })
-    expect(data(await p.req('releasable: this half', 'GET', `${ESC}/releasable?restaurantId=rest1&period=HALF_MONTH&month=${month}&half=${half}`, { ...AA, compare: false })).count).toBe(3)
+    expect(preview).toMatchObject({ count: 4, gross: 12800, platformFee: fee(12800), net: 12800 - fee(12800), hasPayoutAccount: true })
+    expect(data(await p.req('releasable: this half', 'GET', `${ESC}/releasable?restaurantId=rest1&period=HALF_MONTH&month=${month}&half=${half}`, { ...AA, compare: false })).count).toBe(4)
     expect(data(await p.req('releasable: the other half', 'GET', `${ESC}/releasable?restaurantId=rest1&period=HALF_MONTH&month=${month}&half=${3 - half}`, { ...AA, compare: false })).count).toBe(0)
     expect(data(await p.req('releasable: another month', 'GET', `${ESC}/releasable?restaurantId=rest1&period=MONTH&month=2020-01`, { ...AA, compare: false })).count).toBe(0)
     expect(status(await p.req('releasable: no period', 'GET', `${ESC}/releasable?restaurantId=rest1&month=${month}`, AA))).toBe(422)
@@ -287,22 +319,23 @@ describe('minglers, bookings and escrow', () => {
     expect(status(await p.req('release one booking payment', 'POST', `${ESC}/${s1.items[0].id}/release`, { ...AA, compare: false }))).toBe(409)
     const monthly = { restaurantId: 'rest1', period: 'MONTH', month }
     const batch = data(await p.req('release: this month', 'POST', `${ESC}/release-batch`, { ...AA, compare: false, body: monthly }))
-    expect(batch).toMatchObject({ count: 3, gross: 9600, platformFee: fee(9600), net: 9600 - fee(9600), bank: 'HBL', from: `${month}-01` })
+    expect(batch).toMatchObject({ count: 4, gross: 12800, platformFee: fee(12800), net: 12800 - fee(12800), bank: 'HBL', from: `${month}-01` })
     expect(batch.reference).toMatch(/^PO-[0-9A-F]{6}$/)
     const released = ((await console_()).items as { status: string; payout?: { reference: string } }[]).filter((h) => h.status === 'RELEASED')
-    expect(released.map((h) => h.payout?.reference)).toEqual([batch.reference, batch.reference, batch.reference])
+    expect(released.map((h) => h.payout?.reference)).toEqual([batch.reference, batch.reference, batch.reference, batch.reference])
     expect(status(await p.req('release: nothing left', 'POST', `${ESC}/release-batch`, { ...AA, compare: false, body: monthly }))).toBe(409)
-    expect((await p.req('dashboard revenue', 'GET', '/admin/api/dashboard/revenue-chart', { ...AA, compare: false })).neu.json).toMatchObject({ total: fee(9600), commissions: fee(9600) })
+    expect((await p.req('dashboard revenue', 'GET', '/admin/api/dashboard/revenue-chart', { ...AA, compare: false })).neu.json).toMatchObject({ total: fee(12800), commissions: fee(12800) })
 
     // ── A cancelled table refunds everyone, confirmed or not ─────────────
     const sunday = await table('table on sunday', 'Sunday Brunch', 30 * 60)
-    const z = await book('booking: confirmed at a table that gets cancelled', sunday, sana.id, 2)
+    const z = await book('booking: confirmed at a table that gets cancelled', sunday, sana.id, 3)
     await moveTo(sunday, 20 * 60)
     await check('booking check: confirm sunday')
     expect(status(await p.req('cancel the table', 'POST', `${AD}/interest-tables/${sunday}/cancel`, { ...AA, compare: false, body: { reason: 'Kitchen closed for repairs' } }))).toBe(200)
     expect(await paymentsOf(z.bookingId)).toEqual([
       [1, 'REFUNDED', 3200],
       [2, 'REFUNDED', 3200],
+      [3, 'REFUNDED', 3200],
     ])
 
     // ── A refund the gateway refuses is never lost ───────────────────────

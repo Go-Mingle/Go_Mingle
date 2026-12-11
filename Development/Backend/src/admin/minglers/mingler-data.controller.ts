@@ -195,7 +195,7 @@ export class TimerSettingsController {
   @Get('timer-settings')
   timerSettings() {
     const hours = (s: number) => Math.round(s / 3600)
-    const t = (key: string, group: string, name: string, value: number, unit: 'minutes' | 'hours' | 'days', appliesTo: string, source: 'PLATFORM_FIXED' | 'PER_RESTAURANT') => ({
+    const t = (key: string, group: string, name: string, value: number, unit: 'minutes' | 'hours' | 'days' | 'seats', appliesTo: string, source: 'PLATFORM_FIXED' | 'PER_RESTAURANT') => ({
       key,
       group,
       name,
@@ -205,8 +205,10 @@ export class TimerSettingsController {
       source,
     })
     return [
-      t('confirm-window', 'Bookings', 'Booking confirmation', BOOKING_POLICY.confirmHoursBefore, 'hours', "Paid bookings are confirmed this long before the event starts. Until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.", 'PLATFORM_FIXED'),
-      t('booking-check', 'Bookings', 'Booking check', 15, 'minutes', 'How often bookings are confirmed, unpaid bookings cancelled at the start time, and started tables completed.', 'PLATFORM_FIXED'),
+      t('confirm-window', 'Bookings', 'Table confirmation', BOOKING_POLICY.confirmHoursBefore, 'hours', `This long before the start a table needs at least ${BOOKING_POLICY.minSeatsToConfirm} paid seats, or it is cancelled and every Mingler refunded. If it has them, its paid bookings are confirmed: until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.`, 'PLATFORM_FIXED'),
+      t('min-seats', 'Bookings', 'Seats needed to confirm a table', BOOKING_POLICY.minSeatsToConfirm, 'seats', `Paid seats a table needs ${BOOKING_POLICY.confirmHoursBefore} hours before the start, whatever its size (4 to 8).`, 'PLATFORM_FIXED'),
+      t('close-window', 'Bookings', 'Table closes', BOOKING_POLICY.closeHoursBefore, 'hours', 'This long before the start the table is marked completed and booking stops. It leaves the Mingler App feed and stays visible only to the Minglers who booked it.', 'PLATFORM_FIXED'),
+      t('booking-check', 'Bookings', 'Booking check', 15, 'minutes', 'How often tables are confirmed or cancelled, unpaid bookings cancelled, and closing tables completed.', 'PLATFORM_FIXED'),
       t('reset-code', 'Sign-in', 'Password reset code', 10, 'minutes', 'How long an emailed reset code stays valid.', 'PLATFORM_FIXED'),
       t('lockout', 'Sign-in', 'Account lockout', config.lockout.lockMinutes, 'minutes', `After ${config.lockout.maxFailures} wrong passwords in a row, sign-in is blocked for this long.`, 'PLATFORM_FIXED'),
       t('session', 'Sign-in', 'Session length', hours(config.accessTokenTtlSeconds), 'hours', 'A sign-in renews itself silently within this time.', 'PLATFORM_FIXED'),

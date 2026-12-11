@@ -24,9 +24,9 @@ test('Ctrl+K opens search and jumps to a page', async ({ page }) => {
   const input = page.getByTestId('command-input')
   await expect(input).toBeFocused()
   await input.fill('payouts')
-  await expect(page.getByRole('option', { name: /Finances/ })).toBeVisible()
+  await expect(page.getByRole('option', { name: /^Payouts/ })).toBeVisible()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/finances$/)
+  await expect(page).toHaveURL(/\/finances\/escrow$/)
   expect(w.errors).toEqual([])
 })
 

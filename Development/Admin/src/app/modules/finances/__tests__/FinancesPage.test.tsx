@@ -130,7 +130,7 @@ describe('FinancesPage', () => {
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
   })
 
-  it('opens Escrow & payouts from the header', async () => {
+  it('opens Payouts from the header', async () => {
     renderWithProviders(
       <Routes>
         <Route path="/finances" element={<FinancesPage />} />
@@ -138,7 +138,7 @@ describe('FinancesPage', () => {
       </Routes>,
       { route: '/finances' },
     )
-    await userEvent.click(await screen.findByRole('button', { name: /escrow & payouts/i }))
+    await userEvent.click(await screen.findByRole('button', { name: /^payouts$/i }))
     expect(await screen.findByText('Escrow console')).toBeInTheDocument()
   })
 

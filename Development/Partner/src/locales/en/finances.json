@@ -1,7 +1,7 @@
 {
   "section": "Finances",
   "title": "Finances",
-  "subtitle": "What you have earned. Mingler payments are held in Safepay escrow and paid to your bank account after each event.",
+  "subtitle": "What you have earned. Mingler payments are held in Safepay escrow and paid to your bank account monthly or every 15 days, for events that have taken place.",
   "payoutInfo": {
     "active": "Payout account active",
     "notConfigured": "Payout account not configured. Set up your payout info to receive payments.",

@@ -2,7 +2,7 @@
   "title": "Timer settings",
   "description": "No timer settings have been configured yet.",
   "loadingError": "Failed to load timer settings. Please try again.",
-  "intro": "Every timer GoMingle runs, with its current value. They are fixed by the platform rules and can't be changed here. The booking rules are the same for every restaurant: a booking can be cancelled for free until it is confirmed 24 hours before the event, and there is no no-show penalty.",
+  "intro": "Every timer and booking rule GoMingle runs, with its current value. They are fixed by the platform rules and can't be changed here. The booking rules are the same for every restaurant: 24 hours before the start a table needs at least 3 paid seats or it is cancelled and refunded; bookings can be cancelled for free until then; 4 hours before the start the table closes. There is no no-show penalty.",
   "fixed": "Platform-fixed",
   "perRestaurant": "Set by each restaurant",
   "units": {
@@ -11,6 +11,8 @@
     "hours_one": "{{count}} hour",
     "hours_other": "{{count}} hours",
     "days_one": "{{count}} day",
-    "days_other": "{{count}} days"
+    "days_other": "{{count}} days",
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats"
   }
 }

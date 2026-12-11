@@ -80,7 +80,7 @@ describe('dashboard insights', () => {
     await must('POST', `${A}/admin/bookings/${gone.id ?? gone.booking?.id}/cancel`, undefined, admin)
 
     // A table earlier today, completed and paid out to the restaurant for the month.
-    const soon = new Date(Date.now() + 5 * 3_600_000 + 3 * 3_600_000).toISOString()
+    const soon = new Date(Date.now() + 5 * 3_600_000 + 6 * 3_600_000).toISOString()
     const brunch = await must('POST', `${A}/restaurants/${rid}/interest-tables`, {
       name: 'Brunch Club', maxGuests: 6, startDate: soon.slice(0, 10), startTime: soon.slice(11, 16), durationMinutes: 120,
       availabilityMode: 'AVAILABLE_NOW', publish: true, topicId, restaurantTableId: table.id, menuOptionIds: [menu.comboId],

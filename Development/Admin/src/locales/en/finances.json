@@ -23,7 +23,7 @@
       "loyaltyUsed": "Loyalty points used",
       "vat": "VAT",
       "tip": "TIP",
-      "seats": "Seats"
+      "seats": "Booked seats"
     }
   },
   "types": {
@@ -115,9 +115,9 @@
     "interestTableLabel": "Interest table",
     "bookingsLabel": "Bookings"
   },
-  "escrowButton": "Escrow & payouts",
+  "escrowButton": "Payouts",
   "escrow": {
-    "title": "Escrow & payouts",
+    "title": "Payouts",
     "back": "Back to finances",
     "summary": {
       "inEscrow": "In escrow",

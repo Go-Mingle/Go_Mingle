@@ -178,8 +178,10 @@ Rules these flowcharts follow:
   - A table cannot be published, or booked, once its start time has passed.
 - **Booking**
   - A Mingler pays the full amount upfront; it is held in escrow.
+  - 24 hours before the start a table needs at least 3 paid seats, or it is cancelled and everyone refunded.
   - Free cancellation, with a full refund, until the booking is confirmed 24 hours before the start. After that it can't be cancelled.
-  - There is no no-show penalty and no check-in: at the start time the table completes on its own.
+  - 4 hours before the start the table closes: it is marked completed and leaves the Mingler App feed, staying visible to the Minglers who booked it.
+  - There is no no-show penalty and no check-in.
 - **Cancelling**
   - Cancelling a table cancels all its bookings, confirmed ones too, and refunds every Mingler in full.
 - **Sign-in**

@@ -441,16 +441,34 @@
   "status": 200,
   "body": [
    {
-    "appliesTo": "Paid bookings are confirmed this long before the event starts. Until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.",
+    "appliesTo": "This long before the start a table needs at least 3 paid seats, or it is cancelled and every Mingler refunded. If it has them, its paid bookings are confirmed: until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.",
     "group": "Bookings",
     "key": "<gen>",
-    "name": "Booking confirmation",
+    "name": "Table confirmation",
     "source": "PLATFORM_FIXED",
     "unit": "hours",
     "value": 24
    },
    {
-    "appliesTo": "How often bookings are confirmed, unpaid bookings cancelled at the start time, and started tables completed.",
+    "appliesTo": "Paid seats a table needs 24 hours before the start, whatever its size (4 to 8).",
+    "group": "Bookings",
+    "key": "<gen>",
+    "name": "Seats needed to confirm a table",
+    "source": "PLATFORM_FIXED",
+    "unit": "seats",
+    "value": 3
+   },
+   {
+    "appliesTo": "This long before the start the table is marked completed and booking stops. It leaves the Mingler App feed and stays visible only to the Minglers who booked it.",
+    "group": "Bookings",
+    "key": "<gen>",
+    "name": "Table closes",
+    "source": "PLATFORM_FIXED",
+    "unit": "hours",
+    "value": 4
+   },
+   {
+    "appliesTo": "How often tables are confirmed or cancelled, unpaid bookings cancelled, and closing tables completed.",
     "group": "Bookings",
     "key": "<gen>",
     "name": "Booking check",
