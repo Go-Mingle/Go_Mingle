@@ -3059,8 +3059,7 @@
    "data": {
     "assignedTable": "Window Table",
     "availabilityMode": "AVAILABLE_NOW",
-    "canCheckIn": false,
-    "checkInOpensAt": "<iso>",
+    "confirmsAt": "<iso>",
     "copyLinkEligible": true,
     "createdAt": "<stamp>",
     "durationMinutes": 150,
@@ -3089,8 +3088,7 @@
    "data": {
     "assignedTable": "Garden Patio",
     "availabilityMode": "COMING_SOON",
-    "canCheckIn": false,
-    "checkInOpensAt": "<iso>",
+    "confirmsAt": "<iso>",
     "copyLinkEligible": true,
     "createdAt": "<stamp>",
     "durationMinutes": 150,
@@ -3465,8 +3463,7 @@
    "data": {
     "assignedTable": "Garden Patio",
     "availabilityMode": "AVAILABLE_NOW",
-    "canCheckIn": false,
-    "checkInOpensAt": "<iso>",
+    "confirmsAt": "<iso>",
     "copyLinkEligible": true,
     "createdAt": "<stamp>",
     "durationMinutes": 90,
@@ -3729,8 +3726,7 @@
    "data": {
     "assignedTable": "Garden Patio",
     "availabilityMode": "AVAILABLE_NOW",
-    "canCheckIn": false,
-    "checkInOpensAt": "<iso>",
+    "confirmsAt": "<iso>",
     "copyLinkEligible": false,
     "createdAt": "<stamp>",
     "durationMinutes": 150,

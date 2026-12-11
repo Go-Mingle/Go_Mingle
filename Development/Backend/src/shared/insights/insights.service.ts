@@ -90,13 +90,12 @@ export class InsightsService {
     }
 
     // ── How the period's bookings turned out ────────────────────────────────
-    const outcome = { upcoming: 0, arrived: 0, partial: 0, noShow: 0, cancelled: 0 }
+    const outcome = { pending: 0, confirmed: 0, completed: 0, cancelled: 0 }
     for (const { b } of inWindow(made)) {
       if (b.status === 'CANCELLED') outcome.cancelled += 1
-      else if (b.attendance === 'ARRIVED') outcome.arrived += 1
-      else if (b.attendance === 'PARTIAL') outcome.partial += 1
-      else if (b.attendance === 'NO_SHOW') outcome.noShow += 1
-      else outcome.upcoming += 1
+      else if (b.status === 'COMPLETED') outcome.completed += 1
+      else if (b.status === 'CONFIRMED') outcome.confirmed += 1
+      else outcome.pending += 1
     }
 
     // ── Tables still to come, soonest first, with how full they are ─────────

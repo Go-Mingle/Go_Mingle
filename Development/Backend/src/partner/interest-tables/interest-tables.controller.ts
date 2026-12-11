@@ -1,6 +1,6 @@
 import { Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common'
-import { Body, Query } from '../../common/http'
-import { BookingsService, CHECK_IN_OPENS_MINUTES, startsAt, type Booking } from '../../shared/bookings/bookings.service'
+import { Query } from '../../common/http'
+import { BookingsService, confirmsAt, type Booking } from '../../shared/bookings/bookings.service'
 import { karachiStamp } from '../../common/time'
 import { InterestTablesService, to12h, type InterestTable } from '../../shared/interest-tables/interest-tables.service'
 import { RestaurantsService } from '../../shared/restaurants/restaurants.service'
@@ -61,8 +61,7 @@ export class PartnerInterestTablesController {
       createdAt: karachiStamp(new Date(t.created)),
       copyLinkEligible: t.status !== 'CANCELLED',
       // When staff can press "Guests Arrived" (one hour before the start time, while the table is still open).
-      checkInOpensAt: new Date(startsAt(t) - CHECK_IN_OPENS_MINUTES * 60_000).toISOString(),
-      canCheckIn: !['CANCELLED', 'COMPLETED'].includes(t.status) && t.seatsBooked > 0 && Date.now() >= startsAt(t) - CHECK_IN_OPENS_MINUTES * 60_000,
+      confirmsAt: t.startDate && t.startTime ? new Date(confirmsAt(t)).toISOString() : null,
     }
   }
 
@@ -89,9 +88,8 @@ export class PartnerInterestTablesController {
     return { success: true, data: { items } }
   }
 
-  /** One row of the Bookings tab. `cancellable` and `canMarkNoShow` are decided here, never by the screen. */
-  private row(b: Booking, t: InterestTable, active: boolean) {
-    const open = b.status === 'PENDING' || b.status === 'CONFIRMED'
+  /** One row of the Bookings tab. `cancellable` is decided here, never by the screen. */
+  private async row(b: Booking, t: InterestTable, active: boolean) {
     const [y, m, d] = String(t.startDate ?? '').split('-')
     return {
       bookingId: b.id,
@@ -101,17 +99,12 @@ export class PartnerInterestTablesController {
       proMingler: { isProMingler: false, kind: 'NONE' },
       menuOption: b.menuOption,
       date: y && m && d ? `${d}-${m}-${y}` : String(t.startDate ?? ''),
-      billPkr: b.billPkr,
       status: b.status,
-      cancellable: open && active,
       seats: b.seats,
-      attendance: b.attendance,
-      arrivedSeats: b.arrivedSeats,
-      emptySeats: b.emptySeats,
-      penaltyPerSeatPkr: b.penaltyPerSeatPkr,
-      penaltyChargedPkr: b.penaltyChargedPkr,
-      penaltyStatus: b.penaltyStatus,
-      canMarkNoShow: open && active && Date.now() >= startsAt(t),
+      amountPkr: b.amountPkr,
+      paymentStatus: await this.bookings.paymentState(b),
+      confirmedAt: b.confirmedAt,
+      cancellable: active && this.bookings.cancellable(b),
     }
   }
 
@@ -119,16 +112,7 @@ export class PartnerInterestTablesController {
   async listBookings(@CurrentPartner() user: PartnerUser, @Param('itId') itId: string) {
     const t = await this.one(user, itId)
     const active = (await this.restaurants.ensure(user.restaurantId)).status === 'ACTIVE'
-    return { success: true, data: { items: (await this.bookings.ofTable(t.id)).map((b) => this.row(b, t, active)) } }
-  }
-
-  /** "Guests Arrived" (GM-38): checks in every open booking, lets the card holds go and completes the table. */
-  @Post('interest-tables/:itId/guests-arrived')
-  @HttpCode(200)
-  async guestsArrived(@CurrentPartner() user: PartnerUser, @Param('itId') itId: string) {
-    await this.requireActive(user)
-    const t = await this.one(user, itId)
-    return { success: true, data: await this.bookings.guestsArrived(t, user.fullName) }
+    return { success: true, data: { items: await Promise.all((await this.bookings.ofTable(t.id)).map((b) => this.row(b, t, active))) } }
   }
 
   /** A booking of this restaurant, with its (live) interest table. */
@@ -138,16 +122,6 @@ export class PartnerInterestTablesController {
     const table = (await this.live(user)).find((x) => x.id === booking.interestTableId)
     if (!table) throw bookingNotFound()
     return { booking, table }
-  }
-
-  /** No-show (GM-203): `emptySeats` of the booking stayed empty (all of them when left out). */
-  @Post('bookings/:bookingId/no-show')
-  @HttpCode(200)
-  async noShow(@CurrentPartner() user: PartnerUser, @Param('bookingId') bookingId: string, @Body() body: Record<string, unknown>) {
-    await this.requireActive(user)
-    const { booking, table } = await this.myBooking(user, bookingId)
-    const updated = await this.bookings.noShow(booking, body.emptySeats, user.fullName)
-    return { success: true, data: this.row(updated, table, true) }
   }
 
   @Post('interest-tables/:itId/invitees/:inviteeId/cancel')
@@ -197,17 +171,14 @@ export class PartnerInterestTablesController {
   async cancelBooking(@CurrentPartner() user: PartnerUser, @Param('bookingId') bookingId: string) {
     await this.requireActive(user)
     const { booking } = await this.myBooking(user, bookingId)
-    const cancelled = await this.bookings.cancel(booking, user.fullName)
-    if (!cancelled) {
-      throw profileError('ERR_BOOKING_NOT_CANCELLABLE', 'This booking can no longer be cancelled.', 409, { status: booking.status })
-    }
+    await this.bookings.cancel(booking, user.fullName)
     return { success: true, data: { bookingId: booking.id, status: 'CANCELLED' } }
   }
 
   @Get('bookings/:bookingId')
   async booking(@CurrentPartner() user: PartnerUser, @Param('bookingId') bookingId: string) {
     const { booking, table } = await this.myBooking(user, bookingId)
-    const row = this.row(booking, table, true)
+    const row = await this.row(booking, table, true)
     return {
       success: true,
       data: {
@@ -220,12 +191,10 @@ export class PartnerInterestTablesController {
         date: row.date,
         time: to12h(table.startTime),
         status: row.status,
-        billPkr: row.billPkr,
         seats: row.seats,
-        attendance: row.attendance,
-        emptySeats: row.emptySeats,
-        penaltyPerSeatPkr: row.penaltyPerSeatPkr,
-        penaltyChargedPkr: row.penaltyChargedPkr,
+        amountPkr: row.amountPkr,
+        paymentStatus: row.paymentStatus,
+        confirmedAt: row.confirmedAt,
       },
     }
   }

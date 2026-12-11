@@ -1,5 +1,6 @@
 import { Controller, Get, UseGuards } from '@nestjs/common'
 import { Query } from '../common/http'
+import { MinglersService } from '../shared/minglers/minglers.service'
 import { InsightsService } from '../shared/insights/insights.service'
 import { EscrowService } from '../shared/payments/escrow.service'
 import { AdminGuard } from './access/admin.guard'
@@ -19,9 +20,8 @@ function trend(current: number, previous: number): string {
  * Dashboard figures, computed from what is in the database:
  * /admin/api/dashboard/{stats,revenue-chart,bookings-chart}
  *
- * Revenue is GoMingle's fee on payouts released from escrow, split into its
- * fee on dinners (commissions) and on no-show penalties. Trends compare the last 30 days with
- * the 30 before.
+ * Revenue is GoMingle's commission on booking payments released from escrow.
+ * Trends compare the last 30 days with the 30 before.
  */
 @Controller('admin/api/dashboard')
 @UseGuards(AdminGuard)
@@ -30,12 +30,12 @@ export class DashboardController {
     private readonly directory: AdminRestaurantsService,
     private readonly escrow: EscrowService,
     private readonly insights: InsightsService,
+    private readonly minglers: MinglersService,
   ) {}
 
   private async fees() {
     const released = (await this.escrow.list({ status: 'RELEASED' })).map((h) => ({
       fee: h.platformFee,
-      penalty: 'kind' in h && h.kind === 'NO_SHOW_HOLD',
       at: Date.parse(h.payout?.paidAt ?? h.updatedAt),
     }))
     const now = Date.now()
@@ -43,8 +43,6 @@ export class DashboardController {
     const within = (from: number, to: number) => sum(released.filter((r) => r.at > now - from * DAY && r.at <= now - to * DAY))
     return {
       total: sum(released),
-      // GoMingle's fee on no-show penalties, against its fee on dinners.
-      penalties: sum(released.filter((r) => r.penalty)),
       last30: within(30, 0),
       previous30: within(60, 30),
     }
@@ -81,8 +79,7 @@ export class DashboardController {
     return {
       activeRestaurants: restaurants.filter((r) => r.status === 'ACTIVE' && !r.suspended).length,
       pendingApprovals: pending.length,
-      // Minglers sign up in the Mingler app, which is not built yet.
-      activeMinglers: 0,
+      activeMinglers: (await this.minglers.live()).filter((m) => m.status === 'ACTIVE').length,
       earnings: fees.total,
       oldestPendingDays: pending.length && Number.isFinite(oldest) ? Math.max(0, Math.floor((Date.now() - oldest) / DAY)) : 0,
       trendRestaurants: '0%',
@@ -94,15 +91,9 @@ export class DashboardController {
   @Get('revenue-chart')
   async revenue() {
     const fees = await this.fees()
-    const penalties = fees.penalties
-    const commissions = round(fees.total - penalties)
-    const total = round(commissions + penalties)
     return {
-      total,
-      commissions,
-      penalties,
-      commissionPct: total ? Math.round((commissions / total) * 100) : 0,
-      penaltyPct: total ? Math.round((penalties / total) * 100) : 0,
+      total: fees.total,
+      commissions: fees.total,
       trend: trend(fees.last30, fees.previous30),
     }
   }

@@ -60,9 +60,15 @@ describe('dashboard insights', () => {
     const topicId = (Array.isArray(topics) ? topics : (topics.items ?? []))[0]?.id
     const it = await must('POST', `${A}/restaurants/${rid}/interest-tables`, {
       name: 'Startup Mixer', maxGuests: 8, startDate: start, startTime: '19:30', durationMinutes: 150,
-      availabilityMode: 'AVAILABLE_NOW', publish: true, topicId, restaurantTableId: table.id, menuOptionIds: [menu.id],
+      availabilityMode: 'AVAILABLE_NOW', publish: true, topicId, restaurantTableId: table.id, menuOptionIds: [menu.comboId],
     }, admin)
-    const book = (minglerName: string, seats: number) => must('POST', `${A}/admin/bookings/sandbox`, { interestTableId: it.id, minglerName, seats }, admin)
+    // Bookings are made for Minglers added in the Admin Panel.
+    let phone = 0
+    const mingler = async (fullName: string) =>
+      (await must('POST', `${A}/minglers`, { fullName, email: `${fullName.toLowerCase().replace(/[^a-z]+/g, '.')}@example.com`, phone: `030012345${String(phone++).padStart(2, '0')}` }, admin)).id as string
+    const book = async (minglerName: string, seats: number, interestTableId: string = it.id) =>
+      must('POST', `${A}/admin/bookings/sandbox`, { interestTableId, minglerId: await mingler(minglerName), seats }, admin)
+    // Each seat is paid upfront (PKR 3,500) and held in escrow.
     const sana = await book('Sana Khan', 4)
     // Global search finds a booking by its reference and links to its table (GM-344).
     const ref = (sana.bookingRef ?? sana.booking?.bookingRef) as string
@@ -70,16 +76,20 @@ describe('dashboard insights', () => {
     expect(found).toMatchObject({ bookingRef: ref, interestTableId: it.id, restaurantId: rid })
     await book('Osama Siddiqui', 2)
     const gone = await book('Ali Raza', 1)
+    // Cancelled before confirmation: refunded in full.
     await must('POST', `${A}/admin/bookings/${gone.id ?? gone.booking?.id}/cancel`, undefined, admin)
 
-    // Money through escrow: one payment collected, one collected and paid out.
-    const pay = async (name: string, guests: number, each: number) =>
-      (await must('POST', `${A}/escrow/test-booking`, { restaurantId: rid, minglerName: name, guests, amountPerGuest: each, eventName: 'Startup Mixer' }, admin)).id as string
-    const held = await pay('Hina Baig', 2, 4200)
-    await must('POST', `${A}/escrow/${held}/capture`, undefined, admin)
-    const done = await pay('Zara Ali', 3, 3500)
-    await must('POST', `${A}/escrow/${done}/capture`, undefined, admin)
-    await must('POST', `${A}/escrow/${done}/release`, undefined, admin)
+    // A table earlier today, completed and paid out to the restaurant for the month.
+    const soon = new Date(Date.now() + 5 * 3_600_000 + 3 * 3_600_000).toISOString()
+    const brunch = await must('POST', `${A}/restaurants/${rid}/interest-tables`, {
+      name: 'Brunch Club', maxGuests: 6, startDate: soon.slice(0, 10), startTime: soon.slice(11, 16), durationMinutes: 120,
+      availabilityMode: 'AVAILABLE_NOW', publish: true, topicId, restaurantTableId: table.id, menuOptionIds: [menu.comboId],
+    }, admin)
+    await book('Zara Ali', 3, brunch.id)
+    const past = new Date(Date.now() + 5 * 3_600_000 - 60_000).toISOString()
+    await s.database.pool.query('UPDATE interest_tables SET start_date = $1, start_time = $2 WHERE id = $3', [past.slice(0, 10), past.slice(11, 16), brunch.id])
+    await must('POST', `${A}/admin/bookings/booking-check`, undefined, admin)
+    await must('POST', `${A}/escrow/release-batch`, { restaurantId: rid, period: 'MONTH', month: past.slice(0, 7) }, admin)
   })
   afterAll(async () => {
     await s?.close()
@@ -89,20 +99,20 @@ describe('dashboard insights', () => {
     const d = (await call('GET', `${P}/dashboard?days=7`, undefined, partner)).json.data
     expect(d.days).toBe(7)
     expect(d.daily).toHaveLength(7)
-    expect(d.kpis.bookings).toEqual({ value: 3, previous: 0 })
-    expect(d.kpis.seats.value).toBe(7)
-    // 2 × 4,200 + 3 × 3,500 collected; the released one paid out after the 12% fee.
-    expect(d.kpis.collectedPkr.value).toBe(18_900)
+    expect(d.kpis.bookings).toEqual({ value: 4, previous: 0 })
+    expect(d.kpis.seats.value).toBe(10)
+    // 10 seats × 3,500 were paid upfront (1 later refunded); Zara's 3 were paid out after the 12% fee.
+    expect(d.kpis.collectedPkr.value).toBe(35_000)
     expect(d.kpis.paidOutPkr.value).toBe(9_240)
     expect(d.kpis.feesPkr.value).toBe(1_260)
-    expect(d.outcome).toEqual({ upcoming: 2, arrived: 0, partial: 0, noShow: 0, cancelled: 1 })
+    expect(d.outcome).toEqual({ pending: 2, confirmed: 0, completed: 1, cancelled: 1 })
     expect(d.kpis.upcomingTables).toBe(1)
     expect(d.kpis.upcomingSeats).toEqual({ booked: 6, capacity: 8 })
     expect(d.upcoming[0]).toMatchObject({ name: 'Startup Mixer', maxGuests: 8, bookedSeats: 6, restaurantName: 'Kolachi Seafront' })
-    expect(d.escrow).toMatchObject({ inEscrowPkr: 8_400, paidOutPkr: 9_240, feePct: 12 })
+    expect(d.escrow).toMatchObject({ inEscrowPkr: 21_000, paidOutPkr: 9_240, refundedPkr: 3_500, feePct: 12 })
     // Everything happened today (Pakistan time): the last day carries it all.
     const today = d.daily.at(-1)
-    expect(today).toMatchObject({ date: d.to, bookings: 3, seats: 7, collectedPkr: 18_900, paidOutPkr: 9_240, feesPkr: 1_260 })
+    expect(today).toMatchObject({ date: d.to, bookings: 4, seats: 10, collectedPkr: 35_000, paidOutPkr: 9_240, feesPkr: 1_260 })
     expect(d.daily.slice(0, -1).every((x: { bookings: number; collectedPkr: number }) => x.bookings === 0 && x.collectedPkr === 0)).toBe(true)
     // A restaurant never sees the platform's restaurant ranking.
     expect(d.topRestaurants).toBeUndefined()
@@ -111,10 +121,10 @@ describe('dashboard insights', () => {
   it('gives the admin the platform view, with restaurant counts and the ranking', async () => {
     const d = (await call('GET', `/admin/api/dashboard/overview?days=30`, undefined, admin)).json.data
     expect(d.daily).toHaveLength(30)
-    expect(d.kpis.bookings.value).toBe(3)
-    expect(d.kpis.collectedPkr.value).toBe(18_900)
+    expect(d.kpis.bookings.value).toBe(4)
+    expect(d.kpis.collectedPkr.value).toBe(35_000)
     expect(d.restaurants).toEqual({ active: 1, suspended: 0, pendingApproval: 0 })
-    expect(d.topRestaurants).toEqual([{ id: rid, name: 'Kolachi Seafront', bookings: 3, collectedPkr: 18_900 }])
+    expect(d.topRestaurants).toEqual([{ id: rid, name: 'Kolachi Seafront', bookings: 4, collectedPkr: 35_000 }])
   })
 
   it('falls back to 30 days for an unknown range, and needs a token', async () => {

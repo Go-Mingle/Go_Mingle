@@ -1,7 +1,7 @@
 import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, index } from 'drizzle-orm/pg-core'
 
 /**
- * Interest tables: themed dinners GoMingle sets up at a restaurant.
+ * Interest tables: themed meals GoMingle sets up at a restaurant.
  * Created and managed in the Admin Panel; the restaurant sees them read-only.
  *
  * status: DRAFT → (publish) PENDING | COMING_SOON → CONFIRMED → COMPLETED, or CANCELLED.

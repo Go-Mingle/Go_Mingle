@@ -144,8 +144,7 @@ export class PartnerFinancesController {
         loyaltyDeductionPkr: 0,
         loyaltyDeductionPoints: 0,
         totalAmountPkr: r.totalPkr,
-        billPkr: r.billPkr,
-        penaltyPkr: r.penaltyPkr,
+        seats: r.seats,
         paidOut: r.paidOut,
       },
     }
