@@ -1,12 +1,12 @@
 # GoMingle app (Mingler)
 
-The Android app for Minglers: find interest tables at restaurants, join one, pay the hold and turn up for dinner. Built with Flutter; delivered as an APK.
+The Android app for Minglers: find interest tables at restaurants, join one, pay upfront (held in escrow until the table is confirmed) and turn up for the meal. Built with Flutter; delivered as an APK.
 
 | | |
 |---|---|
-| Stack | Flutter (stable channel), Dart 3, flutter_bloc, go_router, easy_localization, Hive, http |
+| Stack | Flutter (stable channel), Dart 3, Clean Architecture (data / domain / presentation per feature), flutter_bloc Cubits with freezed states, fpdart `Either`, Dio, get_it, go_router, easy_localization, Hive, flutter_secure_storage, flutter_map |
 | Flavors | `production` (com.gomingle.customer), `staging` (.stg), `development` (.dev); they install side by side |
-| API | `https://gomingle-api.vercel.app/mingler/` (production and staging); `http://10.0.2.2:4000/mingler/` (development, the emulator reaching a local API). Override with `--dart-define=API_BASE_URL=...` |
+| API | `https://gomingle-api.vercel.app/mingler/api/v1/` (production and staging); `http://10.0.2.2:4000/mingler/api/v1/` (development, the emulator reaching a local API). Override with `--dart-define=API_BASE_URL=...` |
 | Tests | `flutter test` (unit and widget); app flows against the API with `integration_test` on an Android emulator |
 | Builds | GitHub Actions (`.github/workflows/mingler.yml`) |
 
@@ -16,6 +16,7 @@ Needs Flutter (stable) and the Android SDK.
 
 ```bash
 flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # freezed and json_serializable code
 flutter run --flavor development -t lib/main_development.dart   # against a local API
 flutter run --flavor production  -t lib/main_production.dart    # against the live API
 ```
@@ -32,22 +33,40 @@ Every pull request that touches this folder runs the **Mingler app** workflow: a
 
 Release builds are signed with the debug key until a release keystore is added to the repository secrets (`ANDROID_KEYSTORE_*`). They install fine for testing; the Play Store needs the real key.
 
+## What the app does (Sprint 5)
+
+| Story | Screens | API |
+|---|---|---|
+| GM-1, GM-2 Sign-up and log-in | Welcome, number or email, optional email, code, then name, date of birth, gender, interests, culinary restrictions, cuisines; location and notification permission; account suspended | `POST auth/code`, `auth/verify`, `auth/register`, `auth/refresh`, `auth/logout` |
+| GM-3 Profile | Profile tab (photo, details, interests, eating preferences, dark mode, logout) and the edit screens | `GET/PATCH me`, `PUT/DELETE me/photo`, `GET catalog` |
+| GM-9 Discovery | Home: Happening Now (today, this week, this month), Curated for you, Near Me (1, 10, 50 km) | `GET tables` |
+| GM-10 Search | Search with recent searches and cuisine filters | `GET tables?q=`, `GET restaurants?q=` |
+| GM-11, GM-12 Listing and detail | Restaurant cards and the restaurant page (photos, about, amenities, hours, menu, contact, this week's tables) | `GET restaurants`, `GET restaurants/:id` |
+| GM-13 Map | Explore: OpenStreetMap with restaurant pins, reloaded as the map moves | `GET restaurants/map` |
+
+Sign-in has no password: the Mingler types a mobile number or an email and gets a 6-digit code, sent to every way the account can be reached (text message and email). No SMS provider is paid for, so texts are written to the API's log (and `sms_log`); while no email provider is set, the demo code `123456` also works. Guests can browse Home, Explore and restaurants without an account.
+
 ## Layout
 
 ```
 lib/
   main_<flavor>.dart   entry point per flavor
-  bootstrap.dart       start-up: localisation, cache, theme, bloc observer
-  app/                 the app widget, app-level bloc, router host
-  core/                auth (API, repository), cache, theme
-  utils/               API client, router, validators, locale strings, helpers
-assets/                fonts (Poppins, Bricolage Grotesque), images, translations
+  bootstrap.dart       start-up: localisation, cache, dependencies, bloc observer
+  app/                 the app widget, router (session-driven redirects), bottom navigation
+  core/                config, dependency injection, errors and failures, Dio client with token
+                       refresh, theme tokens from Figma, shared widgets, validators, formatters
+  features/<feature>/  data (datasources, models, repositories), domain (entities,
+                       repositories, use cases), presentation (bloc, pages, widgets)
+                       auth, catalog, discovery, profile, permissions
+assets/                fonts (Poppins, Bricolage Grotesque), translations
 test/                  unit and widget tests, mirroring lib/
 android/               Gradle (Kotlin DSL), flavors and signing
 ```
 
+Generated files (`*.freezed.dart`, `*.g.dart`) are not committed; CI and the run steps above create them.
+
 ## Conventions
 
-- Screens read colours and type from `Theme.of(context)`; tokens live in `core/theme/`.
+- Screens read colours with `context.gm` and type from `GmText`; tokens (Figma variables) live in `core/theme/`.
 - Strings go through `easy_localization` (`assets/translations/`).
 - Each change is logged in the version history in the root `README.md` and on Jira.

@@ -55,6 +55,20 @@ const P = {
 } satisfies Record<string, Placeholder>
 
 export const TEMPLATE_DEFAULTS: TemplateDefault[] = [
+  // ── Minglers ──────────────────────────────────────────────────────────────
+  {
+    key: 'mingler_sign_in_code',
+    audience: 'mingler',
+    name: 'Mingler sign-in code',
+    description: 'Sent when a Mingler signs up or logs in to the GoMingle app with this email.',
+    required: true,
+    placeholders: [P.name, P.code, P.minutes],
+    subject: 'Your GoMingle code: {{code}}',
+    heading: 'Your sign-in code',
+    body: 'Hi {{name}},\n\nUse this code to continue in the GoMingle app:\n\n{{code}}\n\nIt works for {{minutes}} minutes. If you did not ask for it, you can ignore this email.',
+    buttonLabel: '',
+    buttonUrl: null,
+  },
   // ── Partners ──────────────────────────────────────────────────────────────
   {
     key: 'partner_signup_code',

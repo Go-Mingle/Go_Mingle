@@ -162,6 +162,13 @@
       "when": 1796970855505,
       "tag": "0022_booking_escrow_and_minglers",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797011518575,
+      "tag": "0023_mingler_app_accounts",
+      "breakpoints": true
     }
   ]
 }

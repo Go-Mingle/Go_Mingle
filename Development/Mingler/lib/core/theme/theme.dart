@@ -1,63 +1,113 @@
 import 'package:flutter/material.dart';
 import 'package:gomingle_customer_mobile/core/cache_client/cache_client.dart';
-import 'package:gomingle_customer_mobile/core/theme/gomingle_brand_colors.dart';
-import 'package:gomingle_customer_mobile/core/theme/gomingle_status_colors.dart';
+import 'package:gomingle_customer_mobile/core/theme/gm_colors.dart';
+import 'package:gomingle_customer_mobile/core/theme/gm_spacing.dart';
+import 'package:gomingle_customer_mobile/core/theme/gm_text.dart';
 
-export 'package:gomingle_customer_mobile/core/theme/gomingle_brand_colors.dart';
-export 'package:gomingle_customer_mobile/core/theme/gomingle_display_text.dart';
-export 'package:gomingle_customer_mobile/core/theme/gomingle_status_colors.dart';
+export 'package:gomingle_customer_mobile/core/theme/gm_colors.dart';
+export 'package:gomingle_customer_mobile/core/theme/gm_spacing.dart';
+export 'package:gomingle_customer_mobile/core/theme/gm_text.dart';
 
-/// Light and dark themes for the Mingler app.
-///
-/// This is the foundation only: colours, fonts and shapes from the brand
-/// tokens. The redesign replaces the tokens; screens read them through
-/// `Theme.of(context)` so they follow automatically.
+/// Light and dark themes of the Mingler app, built from the design tokens.
 abstract final class GoMingleTheme {
-  static const String bodyFont = 'Poppins';
-  static const String displayFont = 'BricolageGrotesque';
+  static const String bodyFont = GmText.family;
 
-  static ThemeData light() => _build(
-        ColorScheme.fromSeed(
-          seedColor: GoMingleBrandColors.teal,
-          primary: GoMingleBrandColors.tealDark,
-          secondary: GoMingleBrandColors.coral,
-          error: GoMingleBrandColors.coralDark,
-        ),
-        GoMingleStatusColors.light,
-      );
+  static ThemeData light() => _build(GmColors.light, Brightness.light);
 
-  static ThemeData dark() => _build(
-        ColorScheme.fromSeed(
-          seedColor: GoMingleBrandColors.teal,
-          brightness: Brightness.dark,
-          primary: GoMingleBrandColors.teal,
-          secondary: GoMingleBrandColors.coral,
-          error: GoMingleBrandColors.coral,
-          surface: GoMingleBrandColors.surfaceBase,
-          onSurface: GoMingleBrandColors.textPrimary,
-        ),
-        GoMingleStatusColors.dark,
-      );
+  static ThemeData dark() => _build(GmColors.dark, Brightness.dark);
 
-  static ThemeData _build(ColorScheme scheme, GoMingleStatusColors status) {
+  static ThemeData _build(GmColors c, Brightness brightness) {
+    final scheme = ColorScheme(
+      brightness: brightness,
+      primary: c.brand,
+      onPrimary: c.onBrand,
+      secondary: c.accent,
+      onSecondary: c.onBrand,
+      error: c.danger,
+      onError: c.onBrand,
+      surface: c.bgPrimary,
+      onSurface: c.contentPrimary,
+      surfaceContainerHighest: c.bgSecondary,
+      outline: c.borderPrimary,
+      outlineVariant: c.borderSecondary,
+    );
+    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(GmRadius.pill));
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(GmRadius.pill),
+          borderSide: BorderSide(color: color),
+        );
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: scheme,
-      fontFamily: bodyFont,
-      scaffoldBackgroundColor: scheme.surface,
-      extensions: [status],
+      fontFamily: GmText.family,
+      scaffoldBackgroundColor: c.bgPrimary,
+      extensions: [c],
+      textTheme: TextTheme(
+        headlineLarge: GmText.h2.copyWith(color: c.contentPrimary),
+        headlineMedium: GmText.h3.copyWith(color: c.contentPrimary),
+        titleLarge: GmText.h4.copyWith(color: c.contentPrimary),
+        titleMedium: GmText.h5.copyWith(color: c.contentPrimary),
+        titleSmall: GmText.h6.copyWith(color: c.contentPrimary),
+        bodyLarge: GmText.bodyL.copyWith(color: c.contentPrimary),
+        bodyMedium: GmText.bodyS.copyWith(color: c.contentSecondary),
+        bodySmall: GmText.micro.copyWith(color: c.contentSecondary),
+        labelLarge: GmText.button.copyWith(color: c.onBrand),
+        labelMedium: GmText.bodySEm.copyWith(color: c.contentSecondary),
+        labelSmall: GmText.microEm.copyWith(color: c.contentSecondary),
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: c.bgPrimary,
+        foregroundColor: c.contentPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: GmText.h5.copyWith(color: c.contentPrimary),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        fillColor: c.bgInput,
+        hintStyle: GmText.bodyL.copyWith(color: c.contentTertiary),
+        contentPadding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.l),
+        border: border(c.borderSecondary),
+        enabledBorder: border(c.borderSecondary),
+        focusedBorder: border(c.accent),
+        errorBorder: border(c.danger),
+        focusedErrorBorder: border(c.danger),
+        errorStyle: GmText.micro.copyWith(color: c.danger),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+          backgroundColor: c.brand,
+          foregroundColor: c.onBrand,
+          disabledBackgroundColor: c.bgTertiary,
+          disabledForegroundColor: c.contentTertiary,
+          minimumSize: const Size.fromHeight(56),
+          textStyle: GmText.button,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(GmRadius.button)),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: c.brand, textStyle: GmText.microEm),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: c.contentPrimary,
+          backgroundColor: c.bgSecondary,
+          side: BorderSide(color: c.borderSecondary),
+          minimumSize: const Size.fromHeight(56),
+          textStyle: GmText.button,
+          shape: pill,
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.bgSecondary, surfaceTintColor: Colors.transparent),
+      dialogTheme: DialogThemeData(backgroundColor: c.bgSecondary, surfaceTintColor: Colors.transparent),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: c.bgInverse,
+        contentTextStyle: GmText.bodyS.copyWith(color: c.bgPrimary),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brand),
+      dividerTheme: DividerThemeData(color: c.borderSecondary, thickness: 1),
     );
   }
 }
@@ -76,7 +126,8 @@ class ThemeController extends ValueNotifier<ThemeMode> {
     final saved = cache?.read<String>(key: cacheKey);
     return ThemeMode.values.firstWhere(
       (mode) => mode.name == saved,
-      orElse: () => ThemeMode.system,
+      // The app is designed dark-first.
+      orElse: () => ThemeMode.dark,
     );
   }
 

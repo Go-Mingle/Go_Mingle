@@ -23,8 +23,8 @@ const emptyPage = (page: number, pageSize: number, totalKey: 'totalItems' | 'tot
 
 const SORTS: Record<string, (m: Mingler, bookings: number) => string | number> = {
   name: (m) => m.fullName.toLowerCase(),
-  phone: (m) => m.phone,
-  email: (m) => m.email,
+  phone: (m) => m.phone ?? '',
+  email: (m) => m.email ?? '',
   joined_at: (m) => m.createdAt,
   bookings: (_m, n) => n,
   loyalty_points: (m) => m.loyaltyPoints,
@@ -47,7 +47,7 @@ export class MinglersController {
     const page = Math.max(1, num(one('page'), 1))
     const pageSize = Math.min(100, Math.max(1, num(one('pageSize'), 25)))
     const statuses = ([] as string[]).concat(q.statuses ?? []).flatMap((x) => String(x).split(',')).filter(Boolean)
-    const has = (value: string, term: string) => !term || value.toLowerCase().includes(term.trim().toLowerCase())
+    const has = (value: string | null, term: string) => !term || (value ?? '').toLowerCase().includes(term.trim().toLowerCase())
     const from = one('joinedFrom')
     const to = one('joinedTo')
     let rows = (await this.minglers.live()).filter(

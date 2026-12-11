@@ -9,7 +9,8 @@ import { refreshTokens } from '../db/schema'
 
 export const ADMIN_AUDIENCE = 'gomingle-admin'
 export const PARTNER_AUDIENCE = 'gomingle-partner'
-export type Audience = typeof ADMIN_AUDIENCE | typeof PARTNER_AUDIENCE
+export const MINGLER_AUDIENCE = 'gomingle-mingler'
+export type Audience = typeof ADMIN_AUDIENCE | typeof PARTNER_AUDIENCE | typeof MINGLER_AUDIENCE
 
 export interface TokenSubject {
   id: string

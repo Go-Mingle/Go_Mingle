@@ -30,9 +30,10 @@ export const minglers = pgTable(
     id: text('id').primaryKey(),
     seq: serial('seq').notNull(),
     fullName: text('full_name').notNull(),
-    email: text('email').notNull(),
-    /** +92 format, as entered. */
-    phone: text('phone').notNull(),
+    /** Optional for app sign-ups that started with a phone number; at least one of email and phone is set. */
+    email: text('email'),
+    /** +92 format, as entered. Optional for app sign-ups that started with an email. */
+    phone: text('phone'),
     /** YYYY-MM-DD */
     dateOfBirth: text('date_of_birth'),
     /** MALE | FEMALE | PREFER_NOT_TO_SAY */
@@ -56,6 +57,9 @@ export const minglers = pgTable(
     suspendedAt: text('suspended_at'),
     suspendedReason: text('suspended_reason'),
     deletedAt: text('deleted_at'),
+    /** Profile photo shown in the app: an uploaded file id (served by the API), or null for the initials avatar. */
+    photoId: text('photo_id'),
+    lastSignInAt: text('last_sign_in_at'),
     /** Who added the account: an admin's name, or "Mingler app". */
     createdBy: text('created_by').notNull(),
     createdAt: text('created_at').notNull(),

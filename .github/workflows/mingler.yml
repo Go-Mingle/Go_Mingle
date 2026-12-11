@@ -38,6 +38,8 @@ jobs:
           cache: true
       - run: flutter --version
       - run: flutter pub get
+      - name: Generate code (freezed, json_serializable)
+        run: dart run build_runner build --delete-conflicting-outputs
       - name: Analyze
         run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests
@@ -71,6 +73,8 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('Development/Mingler/android/**/*.gradle.kts', 'Development/Mingler/android/gradle/wrapper/gradle-wrapper.properties') }}
       - run: flutter pub get
+      - name: Generate code (freezed, json_serializable)
+        run: dart run build_runner build --delete-conflicting-outputs
       - name: Build APKs (production and staging)
         run: |
           flutter build apk --release --flavor production -t lib/main_production.dart
