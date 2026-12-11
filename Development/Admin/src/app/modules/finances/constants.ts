@@ -14,12 +14,11 @@ export const FINANCES_PAGE_SIZE_OPTIONS = PAGE_SIZE_OPTIONS
 export const FINANCES_DEFAULT_PERIOD = 'all_time' as const
 
 // Maps a finance table column key to its own search parameter on the list API
-// (CR-62). Only these four columns support server-side search, and the backend
+// (CR-62). Only these three columns support server-side search, and the backend
 // AND-combines whichever of them are present.
 export const FINANCE_SEARCH_FIELD_BY_COLUMN_KEY: Record<string, FinanceSearchField> = {
   bookingId: 'bookingRef',
   restaurant: 'restaurant',
-  mingler: 'mingler',
   interestTableTopic: 'interestTable',
 }
 

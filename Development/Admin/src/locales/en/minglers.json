@@ -128,7 +128,7 @@
     "restaurant": "Restaurant",
     "date": "Date",
     "party": "Party",
-    "bill": "Bill",
+    "bill": "Paid",
     "loyaltyRedeemed": "Loyalty points redeemed",
     "status": "Status"
   },
@@ -184,7 +184,7 @@
     "partySize": "Party size",
     "partyPeople": "{{count}} people",
     "status": "Status",
-    "bill": "Bill",
+    "bill": "Paid",
     "notFound": "Booking details not found.",
     "interestTable": "Interest table",
     "combo": "Menu option"
@@ -218,7 +218,7 @@
     "party": "Party",
     "status": "Status",
     "loyaltyRedeemed": "Loyalty pts redeemed",
-    "bill": "Bill",
+    "bill": "Paid",
     "interestTable": "Interest table",
     "combo": "Menu option",
     "captainTooltip": "Captain of this interest table"
@@ -257,7 +257,7 @@
     "confirm": "Confirm cancellation",
     "keep": "Keep booking",
     "toast": "Booking {{bookingId}} cancelled.",
-    "confirmDesc": "The card hold is released, or the charge refunded if already confirmed."
+    "confirmDesc": "Only bookings not yet confirmed can be cancelled. The Mingler is refunded in full."
   },
   "mainTabs": {
     "bookings": "Bookings",
@@ -270,7 +270,12 @@
     "reactivated": "{{name}} has been reactivated.",
     "defaultCardChanged": "Default card changed.",
     "alreadyActioned": "This Mingler has already been actioned by another admin.",
-    "prominglerUpdated": "Pro Mingler status updated for {{name}}."
+    "prominglerUpdated": "Pro Mingler status updated for {{name}}.",
+    "created": "{{name}} was added.",
+    "updated": "{{name}} was updated.",
+    "deleted_one": "{{name}} was deleted. {{count}} booking not yet confirmed was cancelled and refunded.",
+    "deleted_other": "{{name}} was deleted. {{count}} bookings not yet confirmed were cancelled and refunded.",
+    "deleted_zero": "{{name}} was deleted."
   },
   "bulk": {
     "suspend_one": "Suspend {{count}}",
@@ -297,5 +302,66 @@
     "points": "Loyalty points",
     "joined": "Joined",
     "id": "Mingler ID"
+  },
+  "form": {
+    "add": "Add Mingler",
+    "edit": "Edit",
+    "delete": "Delete",
+    "createTitle": "Add a Mingler",
+    "editTitle": "Edit Mingler",
+    "create": "Add Mingler",
+    "save": "Save changes",
+    "sections": {
+      "account": "Account",
+      "taste": "Interests and food",
+      "identity": "Identity questions",
+      "preferences": "Eating preferences",
+      "proMingler": "Pro Mingler"
+    },
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Mobile number",
+    "phoneHelp": "Pakistani mobile, e.g. 0300 1234567",
+    "dateOfBirth": "Date of birth",
+    "dateOfBirthHelp": "Minglers must be 18 or older.",
+    "gender": "Gender",
+    "genders": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "PREFER_NOT_TO_SAY": "Prefer not to say"
+    },
+    "city": "City",
+    "area": "Area",
+    "interests": "Interests",
+    "interestsHelp": "Choose {{min}} to {{max}}.",
+    "interestsPlaceholder": "Search interests",
+    "otherInterests": "Other",
+    "restrictions": "Culinary restrictions",
+    "cuisines": "Favourite cuisines",
+    "cuisinesHelp": "Choose up to {{max}}.",
+    "energyDrive": "What drives your energy?",
+    "profession": "Profession",
+    "professionIndustry": "Profession industry",
+    "children": "Children",
+    "pets": "Pet",
+    "footballTeam": "Favourite football team",
+    "budget": "Budget to spend",
+    "enneagramType": "Enneagram type",
+    "chooseOne": "Choose one",
+    "chooseAny": "Choose any",
+    "proMingler": "Pro Mingler",
+    "proMinglerHelp": "Pro Minglers can host their own interest tables.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "Their account and profile are removed. Past bookings keep their name for the records.",
+    "deleteOpenBookings_one": "{{count}} open booking: if it is not yet confirmed it is cancelled and refunded; a confirmed booking stands.",
+    "deleteOpenBookings_other": "{{count}} open bookings: those not yet confirmed are cancelled and refunded; confirmed bookings stand.",
+    "errors": {
+      "fullName": "Enter the full name (2 to 80 characters).",
+      "fullNameChars": "Use letters, spaces, dots, apostrophes and hyphens only.",
+      "email": "Enter a valid email address.",
+      "phone": "Enter a Pakistani mobile number, e.g. 0300 1234567.",
+      "interests": "Choose {{min}} to {{max}} interests.",
+      "cuisines": "Choose up to {{max}} cuisines."
+    }
   }
 }

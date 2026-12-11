@@ -20,11 +20,10 @@ function apiMessage(err: unknown, fallback: string): string {
 }
 
 /**
- * Failed collections: no-show penalties and hold releases the gateway refused.
+ * Failed refunds: refunds of cancelled bookings that the gateway refused.
  *
- * Nothing here is retried automatically. An admin retries one (if it goes
- * through, the amount is added to the booking) or closes it with a note, which
- * also releases the card hold so nothing stays reserved on the Mingler's card.
+ * Nothing here is retried automatically. An admin retries one, or closes it
+ * with a note when the Mingler was paid back another way.
  */
 export function FailedCollections({ failures }: { failures: PaymentFailure[] }) {
   const { t } = useTranslation('finances')

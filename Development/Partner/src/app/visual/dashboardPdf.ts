@@ -144,11 +144,10 @@ export async function buildDashboardPdf({
     t('outcome.title'),
     [t('pdf.outcome'), t('pdf.bookings')],
     [
-      [t('outcome.arrived'), o.arrived],
-      [t('outcome.partial'), o.partial],
-      [t('outcome.noShow'), o.noShow],
+      [t('outcome.completed'), o.completed],
+      [t('outcome.confirmed'), o.confirmed],
+      [t('outcome.pending'), o.pending],
       [t('outcome.cancelled'), o.cancelled],
-      [t('outcome.upcoming'), o.upcoming],
     ],
     [1],
   )

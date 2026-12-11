@@ -130,9 +130,6 @@ export function FinancesPage() {
         queryParams,
         (record) => setDetailRecord(record),
         (record) => {
-          if (record.minglerId) navigate(`/minglers/${record.minglerId}`)
-        },
-        (record) => {
           if (record.restaurantId) navigate(`/restaurants/${record.restaurantId}`)
         },
       ),
@@ -204,13 +201,7 @@ export function FinancesPage() {
         <FinancesNoResults onClearFilters={handleClearFilters} />
       ) : isMobile ? (
         <>
-          <FinancesCardList
-            data={records}
-            onView={(record) => setDetailRecord(record)}
-            onMinglerClick={(record) => {
-              if (record.minglerId) navigate(`/minglers/${record.minglerId}`)
-            }}
-          />
+          <FinancesCardList data={records} onView={(record) => setDetailRecord(record)} />
 
           <div className="flex justify-center pt-4">
             <Pagination

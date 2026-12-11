@@ -1,0 +1,345 @@
+[
+ {
+  "step": "login partner",
+  "status": 200,
+  "body": {
+   "accessToken": "<jwt>",
+   "expiresIn": 7200,
+   "refreshToken": "<gen>",
+   "tokenType": "Bearer",
+   "user": {
+    "email": "partner@gomingle.com",
+    "fullName": "Hira Mansoor",
+    "id": "<gen>"
+   }
+  }
+ },
+ {
+  "step": "login admin",
+  "status": 200,
+  "body": {
+   "accessToken": "<jwt>",
+   "expiresIn": 7200,
+   "refreshToken": "<gen>",
+   "tokenType": "Bearer",
+   "twoStepSetupRequired": false,
+   "user": {
+    "createdAt": "<iso>",
+    "email": "admin@gomingle.com",
+    "fullName": "Hira Mansoor",
+    "id": "<gen>",
+    "role": {
+     "fullAccess": true,
+     "id": "<gen>",
+     "name": "Super Admin",
+     "permissions": []
+    },
+    "status": "ACTIVE",
+    "twoStepEnabled": false
+   }
+  }
+ },
+ {
+  "step": "mingler: empty",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "details": {
+     "fields": {
+      "email": "Enter a valid email address.",
+      "fullName": "Enter the full name.",
+      "phone": "Enter a Pakistani mobile number, e.g. 0300 1234567."
+     }
+    },
+    "message": "Please correct the highlighted fields."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: invalid",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "details": {
+     "fields": {
+      "dateOfBirth": "Minglers must be at least 18 years old.",
+      "email": "Enter a valid email address.",
+      "fullName": "Enter the full name.",
+      "gender": "Choose a gender from the list.",
+      "interestIds": "Choose at least 3 interests.",
+      "phone": "Enter a Pakistani mobile number, e.g. 0300 1234567."
+     }
+    },
+    "message": "Please correct the highlighted fields."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: create",
+  "status": 201,
+  "body": {
+   "data": {
+    "about": {
+     "birthdate": "1996-04-12",
+     "children": 0,
+     "dietaryRestrictions": "Halal",
+     "energyDrive": "Extrovert",
+     "favouriteCuisines": "Pakistani, Thai",
+     "gender": "FEMALE",
+     "location": "DHA, Karachi",
+     "personalInterests": "Desi Food, BBQ & Grills, Street Food",
+     "profession": "Architect"
+    },
+    "avatarUrl": null,
+    "createdBy": "Hira Mansoor",
+    "email": "sana@example.com",
+    "fullName": "Sana Khan",
+    "initials": "SK",
+    "isPromingler": false,
+    "loyaltyPoints": 0,
+    "phone": "+923001234567",
+    "proMinglerSince": null,
+    "profile": {
+     "about": {
+      "children": 0,
+      "energyDrive": "Extrovert",
+      "profession": "Architect"
+     },
+     "area": "DHA",
+     "city": "Karachi",
+     "dateOfBirth": "1996-04-12",
+     "email": "sana@example.com",
+     "favouriteCuisines": [
+      "Pakistani",
+      "Thai"
+     ],
+     "fullName": "Sana Khan",
+     "gender": "FEMALE",
+     "interestIds": [
+      "in-desi-food",
+      "in-bbq-and-grills",
+      "in-street-food"
+     ],
+     "isProMingler": false,
+     "phone": "+923001234567",
+     "preferences": {
+      "pq-1": [
+       "pq-1-opt1"
+      ],
+      "pq-2": [
+       "pq-2-opt1",
+       "pq-2-opt2"
+      ]
+     },
+     "restrictions": [
+      "Halal"
+     ]
+    },
+    "status": "ACTIVE",
+    "suspendedAt": null,
+    "suspendedReason": null,
+    "totalBookings": 0
+   },
+   "success": true
+  }
+ },
+ {
+  "step": "mingler: same email",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_MINGLER_EXISTS",
+    "details": {
+     "fields": {
+      "email": "Another Mingler already uses this email."
+     }
+    },
+    "message": "This Mingler already exists."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: same phone",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_MINGLER_EXISTS",
+    "details": {
+     "fields": {
+      "phone": "Another Mingler already uses this number."
+     }
+    },
+    "message": "This Mingler already exists."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: two answers to a single question",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "details": {
+     "fields": {
+      "preferences.pq-1": "Choose one answer."
+     }
+    },
+    "message": "Please correct the highlighted fields."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: unknown",
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "ERR_MINGLER_NOT_FOUND",
+    "message": "Mingler not found."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: edit to a taken email",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_MINGLER_EXISTS",
+    "details": {
+     "fields": {
+      "email": "Another Mingler already uses this email."
+     }
+    },
+    "message": "This Mingler already exists."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "mingler: make pro",
+  "status": 200,
+  "body": {
+   "data": {
+    "id": "<gen>",
+    "isPromingler": true
+   },
+   "success": true
+  }
+ },
+ {
+  "step": "mingler: not pro",
+  "status": 200,
+  "body": {
+   "data": {
+    "id": "<gen>",
+    "isPromingler": false
+   },
+   "success": true
+  }
+ },
+ {
+  "step": "test booking: no mingler",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "details": {
+     "fields": {
+      "minglerId": "<gen>"
+     }
+    },
+    "message": "Choose a Mingler."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "test booking: unknown mingler",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "details": {
+     "fields": {
+      "minglerId": "<gen>"
+     }
+    },
+    "message": "Choose a Mingler."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "refund a booking payment by hand",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_INVALID_STATE",
+    "message": "A booking payment can't be refunded here. Cancel the booking instead; it is refunded in full while the booking is not yet confirmed."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "capture a booking payment by hand",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_INVALID_STATE",
+    "message": "A booking payment can't be captured here. Cancel the booking instead; it is refunded in full while the booking is not yet confirmed."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "booking for a suspended mingler",
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "ERR_MINGLER_SUSPENDED",
+    "message": "Sana Khan is suspended and can't be booked."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "releasable: no period",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "message": "Choose a payout period: a month or half a month."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "releasable: bad month",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "message": "Choose a month (YYYY-MM)."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "releasable: no half",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "message": "Choose the first or second half of the month."
+   },
+   "success": false
+  }
+ }
+]

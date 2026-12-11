@@ -35,7 +35,7 @@ function toAdminBooking(b: (typeof mockMinglerBookings)[number], minglerId: stri
     date: toIsoDate(b.date),
     time: '7:30 PM',
     status: b.status.toUpperCase() as 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED',
-    billPkr: b.bill > 0 ? b.bill : null,
+    amountPkr: b.bill > 0 ? b.bill : null,
   }
 }
 
@@ -137,7 +137,7 @@ export const bookingsHandlers = [
         isTickProMingler: false,
         prominglerLabel: b.isCaptain ? 'Pro Mingler' : null,
         status: b.status.toUpperCase(),
-        billPkr: b.bill > 0 ? b.bill : null,
+        amountPkr: b.bill > 0 ? b.bill : null,
       },
     })
   }),

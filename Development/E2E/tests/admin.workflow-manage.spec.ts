@@ -111,8 +111,8 @@ test('timer settings list the platform timers', async ({ page }) => {
   await page.goto('/timer-settings')
   await settle(page)
   await expect(page.getByRole('heading', { name: 'Bookings' })).toBeVisible()
-  await expect(page.getByTestId('timer-auto-cancel')).toContainText('4 hours')
-  await expect(page.getByTestId('timer-check-in-opens')).toContainText('60 minutes')
+  await expect(page.getByTestId('timer-confirm-window')).toContainText('24 hours')
+  await expect(page.getByTestId('timer-booking-check')).toContainText('15 minutes')
 })
 
 test('messages every restaurant, and the restaurant receives it', async ({ page }) => {

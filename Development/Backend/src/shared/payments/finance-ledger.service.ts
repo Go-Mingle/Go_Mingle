@@ -29,10 +29,9 @@ export interface LedgerRow {
   eventEnd: string
   /** For sorting: the event's start instant. */
   eventAt: number
-  /** The dinner bill (seat price × seats that arrived). */
-  billPkr: number
-  /** No-show penalties collected for empty seats. */
-  penaltyPkr: number
+  /** Seats paid for. */
+  seats: number
+  /** What the Mingler paid upfront: seat price × seats. */
   totalPkr: number
   gomingleSharePkr: number
   partnerSharePkr: number
@@ -43,10 +42,10 @@ export interface LedgerRow {
 /**
  * The Finances ledger of both portals, read from the escrow ledger.
  *
- * A booking appears once money for it has actually been collected: its dinner
- * bill at check-in, a no-show penalty for empty seats, or both. Card holds
- * that were let go, and payments that were refunded, are not earnings and do
- * not appear. The split uses the platform fee in force when the money was taken.
+ * A booking appears once its Mingler has paid, upfront and in full, and while
+ * that money is in escrow or paid out. Payments that were refunded or never
+ * completed are not earnings and do not appear. The split uses the platform
+ * fee in force when the money was taken.
  */
 @Injectable()
 export class FinanceLedgerService {
@@ -83,7 +82,6 @@ export class FinanceLedgerService {
       const sum = (rows: typeof holds) => round(rows.reduce((t, h) => t + h.amount, 0))
       const fee = round(group.reduce((t, h) => t + round((h.amount * h.platformFeePct) / 100), 0))
       const total = sum(group)
-      const penalty = sum(group.filter((h) => h.kind === 'NO_SHOW_HOLD'))
       out.push({
         bookingId: key,
         bookingRef: first.bookingRef,
@@ -100,8 +98,7 @@ export class FinanceLedgerService {
         eventStart: to12h(start.slice(11)),
         eventEnd: to12h(end.slice(11)),
         eventAt,
-        billPkr: round(total - penalty),
-        penaltyPkr: penalty,
+        seats: group.reduce((t, h) => t + h.guests, 0),
         totalPkr: total,
         gomingleSharePkr: fee,
         partnerSharePkr: round(total - fee),

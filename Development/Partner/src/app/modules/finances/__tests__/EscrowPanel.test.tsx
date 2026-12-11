@@ -19,8 +19,12 @@ describe('EscrowPanel', () => {
     expect(await screen.findByRole('region', { name: 'Payments in escrow' })).toBeInTheDocument()
     // No gateway or environment label on a page restaurants see.
     expect(screen.queryByText(/sandbox/i)).not.toBeInTheDocument()
-    expect(screen.getByText('Held on cards')).toBeInTheDocument()
-    expect(screen.getByText('After the 10% GoMingle fee')).toBeInTheDocument()
+    expect(
+      screen.getByText('Paid upfront by Minglers, held until the next payout'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Paid monthly or every 15 days, after the 10% GoMingle fee'),
+    ).toBeInTheDocument()
     expect(screen.getByText(/Payouts go to Meezan Bank PK40 •••• 6702/)).toBeInTheDocument()
     expect(screen.getByText(/Last payout PO-9F2C1A/)).toBeInTheDocument()
   })

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ENV } from '../../../../configs/env'
 import { loadGoogleIdentity } from '../../../../shared/auth/googleIdentity'
+import { useThemeStore } from '../../../../shared/theme/themeStore'
 import { isGoogleSignInAvailable, useGoogleSignIn } from '../hooks/useGoogleSignIn'
 import { AuthFormError } from './AuthFormError'
 
@@ -32,34 +33,45 @@ function GoogleButton({ context }: Readonly<GoogleSignInButtonProps>) {
     onCredential.current = handleCredential
   }, [handleCredential])
 
+  const mode = useThemeStore((state) => state.mode)
+  const [google, setGoogle] = useState<Awaited<ReturnType<typeof loadGoogleIdentity>> | null>(null)
+
   useEffect(() => {
     let cancelled = false
     loadGoogleIdentity()
-      .then((google) => {
-        const el = slot.current
-        if (cancelled || !el) return
-        google.initialize({
+      .then((g) => {
+        if (cancelled) return
+        g.initialize({
           client_id: ENV.GOOGLE_CLIENT_ID,
           callback: ({ credential }) => void onCredential.current(credential),
           ux_mode: 'popup',
           context,
           cancel_on_tap_outside: true,
         })
-        google.renderButton(el, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: context === 'signup' ? 'signup_with' : 'continue_with',
-          shape: 'pill',
-          logo_alignment: 'center',
-          width: Math.min(MAX_WIDTH, Math.max(200, Math.floor(el.clientWidth || MAX_WIDTH))),
-        })
+        setGoogle(g)
       })
       .catch(() => !cancelled && reportUnavailable())
     return () => {
       cancelled = true
     }
   }, [context, reportUnavailable])
+
+  // Google draws the button in its own frame, so it cannot read our colours:
+  // it is drawn again in Google's dark style whenever the portal is dark.
+  useEffect(() => {
+    const el = slot.current
+    if (!google || !el) return
+    el.replaceChildren()
+    google.renderButton(el, {
+      type: 'standard',
+      theme: mode === 'dark' ? 'filled_black' : 'outline',
+      size: 'large',
+      text: context === 'signup' ? 'signup_with' : 'continue_with',
+      shape: 'pill',
+      logo_alignment: 'center',
+      width: Math.min(MAX_WIDTH, Math.max(200, Math.floor(el.clientWidth || MAX_WIDTH))),
+    })
+  }, [google, mode, context])
 
   return (
     <div className="mt-5">
@@ -72,7 +84,7 @@ function GoogleButton({ context }: Readonly<GoogleSignInButtonProps>) {
         ref={slot}
         data-testid="google-sign-in"
         aria-busy={loading || undefined}
-        className={`flex justify-center min-h-[44px] w-full ${loading ? 'opacity-60 pointer-events-none' : ''}`}
+        className={`gm-google-slot flex justify-center min-h-[44px] w-full ${loading ? 'opacity-60 pointer-events-none' : ''}`}
       />
       {loading && (
         <p

@@ -32,12 +32,6 @@ export function EscrowPanel() {
   const amount = (value: number) => <CountUp value={value} format={formatPkr} />
   const steps: FlowStep[] = [
     {
-      key: 'held',
-      label: t('escrow.heldOnCards'),
-      amount: amount(data.summary.authorized),
-      hint: t('escrow.heldOnCardsHint'),
-    },
-    {
       key: 'escrow',
       label: t('escrow.inEscrow'),
       amount: amount(data.summary.inEscrow),

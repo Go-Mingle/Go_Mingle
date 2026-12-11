@@ -22,8 +22,8 @@ const toMinor = (pkr: number) => Math.round(pkr * 100)
  * GoMingle uses Safepay's separate authorize / capture flow as the escrow mechanism:
  *   simulator   authorize → capture → void / refund, all answered locally.
  *   live        the payer pays on Safepay's hosted checkout page; Safepay takes
- *               the payment in full there. GoMingle then keeps it (no-show) or
- *               refunds it (guests arrived, cancelled), seat by seat.
+ *               the payment in full there and GoMingle holds it in escrow. It is
+ *               refunded seat by seat if the booking is cancelled before confirmation.
  *
  * Two modes:
  *   simulator (default)  no keys, no network: every call succeeds; the escrow
@@ -124,7 +124,7 @@ export class SafepayService {
   /**
    * Collects a hold, in full, into GoMingle's merchant balance (escrow).
    * Safepay has no partial capture; anything that must be collected in part is
-   * held as several separate holds instead (see the per-seat penalty holds).
+   * held as several separate payments instead (see the per-seat booking payments).
    */
   async capture(tracker: string): Promise<void> {
     // Test aid for the simulator: lets the failure path be exercised without a gateway.
@@ -141,6 +141,10 @@ export class SafepayService {
 
   /** Returns captured funds to the Mingler. */
   async refund(tracker: string, amount: number): Promise<void> {
+    // Test aid for the simulator, like the capture failure above.
+    if (!this.live && process.env.GM_SIMULATE_REFUND_FAILURE === '1') {
+      throw new GatewayError('Simulated refund failure', 502, null)
+    }
     if (this.live) await this.call('POST', `/order/payments/v3/${tracker}/refund`, { currency: 'PKR', amount: toMinor(amount) })
   }
 }

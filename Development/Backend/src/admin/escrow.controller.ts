@@ -11,6 +11,7 @@ import { GatewayError, SafepayService } from '../shared/payments/safepay.service
 import { AdminGuard, CurrentAdmin } from './access/admin.guard'
 import type { AdminSession } from './access/admin-accounts.service'
 import { AdminRestaurantsService } from './restaurants/admin-restaurants.service'
+import { MinglersService } from '../shared/minglers/minglers.service'
 
 type Json = Record<string, unknown>
 const fmtPkr = (n: number) => `PKR ${Number(n).toLocaleString('en-PK', { maximumFractionDigits: 2 })}`
@@ -46,6 +47,7 @@ export class EscrowController {
     private readonly notifications: NotificationsService,
     private readonly bookings: BookingsService,
     private readonly mail: MailService,
+    private readonly minglers: MinglersService,
   ) {}
 
   @Get()
@@ -67,22 +69,70 @@ export class EscrowController {
     }
   }
 
-  /** A sandbox booking, so the flow can be tried before the Mingler app exists. */
+  /**
+   * A test booking: a real booking at an interest table for a Mingler added in
+   * the Admin Panel, paid in full and held in escrow, so the whole flow can be
+   * tried before the Mingler app exists.
+   */
   @Post('test-booking')
   @HttpCode(201)
   async testBooking(@Body() body: Json, @CurrentAdmin() admin: AdminSession) {
-    if (!(await this.directory.known(String(body.restaurantId ?? '')))) throw apiError(422, 'ERR_VALIDATION', 'Choose a restaurant.')
-    const item = await gateway(() =>
-      this.escrow.createHold({
-        restaurantId: String(body.restaurantId),
-        minglerName: String(body.minglerName ?? '').trim() || 'Test Mingler',
-        guests: body.guests ?? 2,
-        amountPerGuest: body.amountPerGuest ?? 3000,
-        eventName: body.eventName,
-        by: `${admin.fullName} (sandbox test booking)`,
+    if (!body.interestTableId) throw apiError(422, 'ERR_VALIDATION', 'Choose an interest table.', { fields: { interestTableId: 'Choose an interest table.' } })
+    if (!body.minglerId) throw apiError(422, 'ERR_VALIDATION', 'Choose a Mingler.', { fields: { minglerId: 'Choose a Mingler.' } })
+    const mingler = await this.minglers.bookable(String(body.minglerId))
+    const { booking, payments, amountPkr } = await gateway(() =>
+      this.bookings.book({
+        interestTableId: String(body.interestTableId),
+        minglerId: mingler.id,
+        minglerName: mingler.fullName,
+        minglerEmail: mingler.email,
+        seats: body.seats ?? 2,
+        menuOption: typeof body.menuOption === 'string' ? body.menuOption : '',
+        fallbackSeatPricePkr: typeof body.seatPricePkr === 'number' && Number.isFinite(body.seatPricePkr) && body.seatPricePkr <= 1_000_000 ? body.seatPricePkr : undefined,
+        by: `${admin.fullName} (test booking)`,
       }),
     )
-    return { success: true, data: item }
+    return { success: true, data: { bookingId: booking.id, bookingRef: booking.bookingRef, status: booking.status, seats: booking.seats, amountPkr, items: payments } }
+  }
+
+  /**
+   * What a payout to one restaurant would release for a period: a month
+   * (period=MONTH&month=YYYY-MM) or half a month (period=HALF_MONTH&half=1|2).
+   * Only payments for events that have already taken place are included.
+   */
+  @Get('releasable')
+  async releasable(@Query() q: Record<string, string>) {
+    if (!q.restaurantId) throw apiError(422, 'ERR_VALIDATION', 'Choose a restaurant.')
+    const period = EscrowService.period(q)
+    const { items, count, gross, platformFee, net } = await this.escrow.releasable({ restaurantId: q.restaurantId, from: period.from, to: period.to })
+    return { success: true, data: { ...period, count, gross, platformFee, net, items, hasPayoutAccount: Boolean(await this.payouts.account(q.restaurantId)) } }
+  }
+
+  /** Releases that period's payments as one payout with one reference. */
+  @Post('release-batch')
+  @HttpCode(200)
+  async releaseBatch(@Body() body: Json, @CurrentAdmin() admin: AdminSession) {
+    if (!body.restaurantId) throw apiError(422, 'ERR_VALIDATION', 'Choose a restaurant.')
+    const restaurantId = String(body.restaurantId)
+    const period = EscrowService.period(body)
+    const payout = { ...(await this.escrow.releaseBatch({ restaurantId, from: period.from, to: period.to }, admin.fullName)), ...period }
+    const restaurantName = (await this.directory.all()).find((r) => r.id === restaurantId)?.name ?? ''
+    await this.notifications.notifyPartner(restaurantId, {
+      type: 'PAYOUT_RELEASED',
+      title: 'Payout released',
+      body: `${fmtPkr(payout.net)} for ${payout.count} booking payment${payout.count === 1 ? '' : 's'} (${period.label}) was released from escrow to ${payout.bank} ${payout.ibanMasked} (GoMingle fee ${fmtPkr(payout.platformFee)}, reference ${payout.reference}).`,
+      deepLink: '/finances',
+      metadata: { reference: payout.reference, count: payout.count },
+    })
+    await this.mail.toRestaurantOwner(restaurantId, 'payout_released', {
+      restaurantName,
+      amount: fmtPkr(payout.net),
+      fee: fmtPkr(payout.platformFee),
+      bookingRef: `${payout.reference} (${payout.count} payment${payout.count === 1 ? '' : 's'}, ${period.label})`,
+      bank: payout.bank,
+      account: payout.ibanMasked,
+    })
+    return { success: true, data: payout }
   }
 
   /**
@@ -143,7 +193,7 @@ export class EscrowController {
     return { success: true, data: await gateway(() => this.escrow.confirmCheckout(id)) }
   }
 
-  /** Tries a failed collection or release again. */
+  /** Tries a failed refund again. */
   @Post('failures/:failureId/retry')
   @HttpCode(200)
   async retryFailure(@Param('failureId') failureId: string, @CurrentAdmin() admin: AdminSession) {
@@ -157,11 +207,6 @@ export class EscrowController {
     const note = String(body.note ?? '').trim()
     if (note.length < 5) throw apiError(422, 'ERR_VALIDATION', 'Add a short note on how this was settled.')
     const f = await this.escrow.failure(Number(failureId))
-    // Nothing more will be collected on this hold, so it must not stay on the Mingler's card.
-    if (f.action === 'capture' && f.holdId) {
-      const holdId = f.holdId
-      await gateway(() => this.escrow.releaseHold(holdId, admin.fullName, `Collection closed: ${note}`))
-    }
     await this.escrow.resolveFailure(f.seq, admin.fullName, 'DISMISSED', note)
     return { success: true, data: { id: f.seq, resolved: true } }
   }
@@ -185,7 +230,7 @@ export class EscrowController {
       await this.notifications.notifyPartner(item.restaurantId, {
         type: 'ESCROW_FUNDED',
         title: 'Payment held in escrow',
-        body: `${fmtPkr(item.amount)} for ${item.eventName} (${item.bookingRef}) is held in Safepay escrow until the event is completed.`,
+        body: `${fmtPkr(item.amount)} for ${item.eventName} (${item.bookingRef}) is held in escrow until it is released to you.`,
         deepLink: '/finances',
         metadata: { escrowId: id },
       })

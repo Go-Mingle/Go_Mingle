@@ -1,9 +1,9 @@
 import crypto from 'node:crypto'
 import { Inject, Injectable } from '@nestjs/common'
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq, inArray } from 'drizzle-orm'
 import { config } from '../../config'
 import { DB, type Db } from '../../db/database'
-import { categories, escrowHolds, paymentFailures, restaurants } from '../../db/schema'
+import { bookings, categories, escrowHolds, interestTables, paymentFailures, restaurants } from '../../db/schema'
 import { apiError } from '../../common/errors'
 import { maskIban, PayoutService } from './payout.service'
 import { SafepayService } from './safepay.service'
@@ -32,7 +32,7 @@ export class EscrowService {
     return {
       ...rest,
       ...(payout ? { payout } : {}),
-      // Only on penalty holds, so ordinary payments read as they always have.
+      // Only on booking seats, so stand-alone payments read as they always have.
       ...(kind !== 'PAYMENT' ? { kind, bookingId, seatNo } : {}),
       ...(testCard ? { testCard } : {}),
       ...(checkout ? { checkout } : {}),
@@ -76,7 +76,11 @@ export class EscrowService {
     return updated
   }
 
-  /** Places the card hold for a booking. */
+  /**
+   * Starts a payment. A BOOKING seat is paid in full and goes straight into
+   * escrow once the card step is done; until then it waits as PENDING_PAYMENT.
+   * A stand-alone PAYMENT is a card hold (AUTHORIZED) that an admin captures.
+   */
   async createHold(input: {
     restaurantId: string
     minglerName: string
@@ -85,7 +89,7 @@ export class EscrowService {
     eventName?: unknown
     eventAt?: string
     by: string
-    kind?: 'PAYMENT' | 'NO_SHOW_HOLD'
+    kind?: 'PAYMENT' | 'BOOKING'
     bookingId?: string
     bookingRef?: string
     seatNo?: number
@@ -119,10 +123,18 @@ export class EscrowService {
         timeline: [{ status, at, by: input.by }],
       })
       .returning()
+    if (h.kind === 'BOOKING' && h.status === 'AUTHORIZED') return this.view(await this.intoEscrow(h, input.by, 'Paid in full; held in escrow'))
     return this.view(h)
   }
 
-  /** Settled inside GoMingle only: a test card, or a simulated dinner bill. Never sent to Safepay. */
+  /** A booking seat whose card step is done: the money is taken and held. */
+  private async intoEscrow(h: Hold, by: string, note: string, extra: Partial<Hold> = {}) {
+    const ready = { ...h, ...extra }
+    await this.take(ready)
+    return this.move(ready, 'IN_ESCROW', by, note, extra)
+  }
+
+  /** Settled inside GoMingle only: a test card, or an old simulated bill. Never sent to Safepay. */
   private local(h: Hold) {
     return Boolean(h.testCard) || h.kind === 'BILL'
   }
@@ -145,7 +157,9 @@ export class EscrowService {
     const paidAt = new Date().toISOString()
     const done: Hold[] = []
     for (const h of rows) {
-      done.push(await this.move(h, 'AUTHORIZED', 'Safepay', `Paid on Safepay checkout (${tracker})`, { checkout: { ...h.checkout!, paidAt } }))
+      const note = `Paid on Safepay checkout (${tracker})`
+      const extra = { checkout: { ...h.checkout!, paidAt } }
+      done.push(h.kind === 'BOOKING' ? await this.intoEscrow(h, 'Safepay', `${note}; held in escrow`, extra) : await this.move(h, 'AUTHORIZED', 'Safepay', note, extra))
     }
     return done
   }
@@ -201,60 +215,16 @@ export class EscrowService {
     return { paid: true, state, items: await Promise.all(done.map((x) => this.view(x))) }
   }
 
-  /**
-   * The dinner bill of a booking, charged when its guests are checked in:
-   * seat price × seats that arrived. It goes straight into escrow and is paid
-   * to the restaurant, net of the platform fee, when an admin releases it.
-   *
-   * TEMPORARY (GM-255): until the Mingler app takes the payment on the
-   * Mingler's saved card, this charge is simulated and never sent to Safepay.
-   * Safe to call twice for the same booking.
-   */
-  async chargeBill(input: { bookingId: string; bookingRef: string; restaurantId: string; minglerName: string; seats: number; seatPricePkr: number; eventName: string; eventAt: string; by: string }) {
-    const key = `bill:${input.bookingId}`
-    const [existing] = await this.db.select().from(escrowHolds).where(eq(escrowHolds.idempotencyKey, key))
-    if (existing) return this.view(existing)
-    const amount = round(input.seats * input.seatPricePkr)
-    if (!(amount > 0)) return null
-    const id = `esc-${crypto.randomBytes(4).toString('hex')}`
-    const at = new Date().toISOString()
-    const note = `Dinner bill: ${input.seats} seat${input.seats === 1 ? '' : 's'} × PKR ${input.seatPricePkr} (simulated charge, not sent to Safepay)`
-    const [h] = await this.db
-      .insert(escrowHolds)
-      .values({
-        id,
-        bookingRef: input.bookingRef,
-        kind: 'BILL',
-        bookingId: input.bookingId,
-        restaurantId: input.restaurantId,
-        minglerName: input.minglerName,
-        guests: input.seats,
-        amount,
-        platformFeePct: await this.feePct(input.restaurantId),
-        eventName: input.eventName,
-        eventAt: input.eventAt,
-        gateway: 'Simulated',
-        tracker: `sim_${id}`,
-        status: 'IN_ESCROW',
-        createdAt: at,
-        updatedAt: at,
-        timeline: [{ status: 'IN_ESCROW', at, by: input.by, note }],
-        idempotencyKey: key,
-      })
-      .returning()
-    return this.view(h)
-  }
-
-  /** A no-show hold is settled by its booking (check-in, no-show, cancel), never by hand. */
-  private notPenaltyHold(h: Hold, action: string) {
-    if (h.kind === 'NO_SHOW_HOLD') {
-      throw escrowError(409, 'ERR_INVALID_STATE', `A no-show hold can't be ${action} here. It is collected or released when the booking is checked in.`)
+  /** A booking seat is settled by its booking (paid, cancelled, released), never captured, voided or refunded by hand. */
+  private notBookingSeat(h: Hold, action: string) {
+    if (h.kind === 'BOOKING') {
+      throw escrowError(409, 'ERR_INVALID_STATE', `A booking payment can't be ${action} here. Cancel the booking instead; it is refunded in full while the booking is not yet confirmed.`)
     }
   }
 
   async capture(id: string, by: string) {
     let h = await this.find(id)
-    this.notPenaltyHold(h, 'captured')
+    this.notBookingSeat(h, 'captured')
     h = await this.caughtUp(h)
     this.expect(h, 'AUTHORIZED', 'capture')
     await this.take(h)
@@ -263,7 +233,7 @@ export class EscrowService {
 
   async void(id: string, by: string, reason?: string) {
     const h = await this.find(id)
-    this.notPenaltyHold(h, 'voided')
+    this.notBookingSeat(h, 'voided')
     this.expect(h, 'AUTHORIZED', 'void')
     await this.giveBack(h)
     return this.view(await this.move(h, 'VOIDED', by, reason))
@@ -271,6 +241,7 @@ export class EscrowService {
 
   async refund(id: string, by: string, reason?: string) {
     const h = await this.find(id)
+    this.notBookingSeat(h, 'refunded')
     this.expect(h, 'IN_ESCROW', 'refund')
     if (!reason) throw escrowError(422, 'ERR_VALIDATION', 'A reason is required to refund.')
     if (!this.local(h)) await this.safepay.refund(h.tracker, h.amount)
@@ -292,41 +263,34 @@ export class EscrowService {
     }
     const note = `Test card ${card.brand} •••• ${card.last4} (simulated, not sent to Safepay)`
     const done: Hold[] = []
-    for (const h of waiting) done.push(await this.move(h, 'AUTHORIZED', by, note, { testCard: card, checkout: null }))
+    for (const h of waiting) {
+      const extra = { testCard: card, checkout: null }
+      done.push(h.kind === 'BOOKING' ? await this.intoEscrow(h, by, `${note}; held in escrow`, extra) : await this.move(h, 'AUTHORIZED', by, note, extra))
+    }
     return Promise.all(done.map((h) => this.view(h)))
   }
 
-  /** The card holds of a booking, by seat. */
+  /** The payments of a booking, by seat. */
   async holdsOfBooking(bookingId: string): Promise<Hold[]> {
     const rows = await this.db.select().from(escrowHolds).where(eq(escrowHolds.bookingId, bookingId))
     return rows.sort((x, y) => (x.seatNo ?? 0) - (y.seatNo ?? 0))
   }
 
   /**
-   * No-show: collects one seat's penalty hold, in full, into escrow.
-   * Safe to call twice: the second call finds the hold already collected.
+   * Gives a booking seat's money back in full: refunded when it was paid,
+   * voided when the card step was never done. Anything already settled is
+   * left as it is. Safe to call twice.
    */
-  async captureNoShow(id: string, by: string, note: string) {
-    let h = await this.find(id)
-    const key = `noshow:${h.id}`
-    // Already collected by an earlier call with the same key.
-    if (h.status === 'IN_ESCROW' && h.idempotencyKey === key) return this.view(h)
-    // The hold exists only once the card step has been completed.
-    h = await this.caughtUp(h)
-    if (h.status === 'PENDING_PAYMENT') throw new Error('No card was added for this seat, so there is nothing to collect. Add a card to the booking, then retry.')
-    if (h.status !== 'AUTHORIZED') throw new Error(`The card hold is ${h.status.replace('_', ' ').toLowerCase()} and cannot be collected.`)
-    await this.take(h)
-    return this.view(await this.move(h, 'IN_ESCROW', by, note, { idempotencyKey: key }))
-  }
-
-  /** Lets a hold go without charging (guests arrived, or the booking was cancelled). */
-  async releaseHold(id: string, by: string, note: string) {
+  async giveBackSeat(id: string, by: string, note: string) {
     const h = await this.caughtUp(await this.find(id))
-    // A hold nobody added a card to has nothing to give back.
-    if (h.status === 'PENDING_PAYMENT') return this.view(await this.move(h, 'VOIDED', by, `${note} (no card was ever added)`))
-    if (h.status !== 'AUTHORIZED') return this.view(h)
-    await this.giveBack(h)
-    return this.view(await this.move(h, 'VOIDED', by, note))
+    if (h.status === 'PENDING_PAYMENT') return this.view(await this.move(h, 'VOIDED', by, `${note} (never paid)`))
+    if (h.status === 'AUTHORIZED') {
+      await this.giveBack(h)
+      return this.view(await this.move(h, 'VOIDED', by, note))
+    }
+    if (h.status !== 'IN_ESCROW') return this.view(h)
+    if (!this.local(h)) await this.safepay.refund(h.tracker, h.amount)
+    return this.view(await this.move(h, 'REFUNDED', by, note))
   }
 
   /** Records a gateway failure for a person to resolve. */
@@ -378,23 +342,92 @@ export class EscrowService {
       .where(eq(paymentFailures.seq, id))
   }
 
-  /** Pays the restaurant's share out of escrow to its registered bank account. */
+  /** Pays the restaurant's share of one entry out of escrow to its registered bank account. */
   async release(id: string, by: string) {
     const h = await this.find(id)
     this.expect(h, 'IN_ESCROW', 'release')
-    const account = await this.payouts.account(h.restaurantId)
-    if (!account) throw escrowError(409, 'ERR_NO_PAYOUT_ACCOUNT', 'This restaurant has not added a payout bank account yet.')
-    const platformFee = round((h.amount * h.platformFeePct) / 100)
-    const payout = {
-      reference: `PO-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
-      amount: round(h.amount - platformFee),
-      platformFee,
-      accountTitle: account.accountTitle,
-      bank: account.bankName,
-      ibanMasked: maskIban(account.iban),
-      paidAt: new Date().toISOString(),
+    if (h.kind === 'BOOKING') throw escrowError(409, 'ERR_INVALID_STATE', 'Booking payments are paid out together, for a month or for half a month. Use Release payout instead.')
+    const [released] = await this.releaseAll([h], by)
+    return this.view(released)
+  }
+
+  /**
+   * The payout period a release covers: a whole month, or its first or second
+   * half (1st–15th, 16th–end), Pakistan time. Returns YYYY-MM-DD bounds.
+   */
+  static period(input: { period?: unknown; month?: unknown; half?: unknown }) {
+    const month = String(input.month ?? '')
+    const m = month.match(/^(\d{4})-(0[1-9]|1[0-2])$/)
+    if (!m) throw escrowError(422, 'ERR_VALIDATION', 'Choose a month (YYYY-MM).')
+    const last = new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate()
+    if (input.period === 'MONTH') return { from: `${month}-01`, to: `${month}-${last}`, label: month }
+    if (input.period === 'HALF_MONTH') {
+      if (Number(input.half) === 1) return { from: `${month}-01`, to: `${month}-15`, label: `${month} (1–15)` }
+      if (Number(input.half) === 2) return { from: `${month}-16`, to: `${month}-${last}`, label: `${month} (16–${last})` }
+      throw escrowError(422, 'ERR_VALIDATION', 'Choose the first or second half of the month.')
     }
-    return this.view(await this.move(h, 'RELEASED', by, undefined, { payout }))
+    throw escrowError(422, 'ERR_VALIDATION', 'Choose a payout period: a month or half a month.')
+  }
+
+  /**
+   * What a payout to one restaurant for a period would release: every payment
+   * still in escrow whose event took place within the period (YYYY-MM-DD,
+   * Pakistan time, inclusive) and has already happened. Admins pay out
+   * monthly or every 15 days.
+   */
+  async releasable(filter: { restaurantId: string; from: string; to: string }) {
+    const now = Date.now()
+    const fromMs = Date.parse(`${filter.from}T00:00:00+05:00`)
+    const toMs = Date.parse(`${filter.to}T23:59:59.999+05:00`)
+    const held = (await this.db
+      .select()
+      .from(escrowHolds)
+      .where(and(eq(escrowHolds.restaurantId, filter.restaurantId), eq(escrowHolds.status, 'IN_ESCROW')))).filter((h) => h.kind === 'BOOKING' && h.bookingId)
+    // When the event happens is read from its interest table, which may have moved since the booking.
+    const ids = [...new Set(held.map((h) => h.bookingId!))]
+    const tableOf = new Map<string, string>()
+    if (ids.length) for (const b of await this.db.select({ id: bookings.id, t: bookings.interestTableId }).from(bookings).where(inArray(bookings.id, ids))) tableOf.set(b.id, b.t)
+    const tids = [...new Set(tableOf.values())]
+    const startOf = new Map<string, number>()
+    if (tids.length) {
+      for (const t of await this.db.select({ id: interestTables.id, d: interestTables.startDate, s: interestTables.startTime }).from(interestTables).where(inArray(interestTables.id, tids))) {
+        startOf.set(t.id, Date.parse(`${t.d}T${t.s ?? '00:00'}:00+05:00`))
+      }
+    }
+    const rows = held.filter((h) => {
+      const tableId = tableOf.get(h.bookingId!)
+      const at = tableId !== undefined ? (startOf.get(tableId) ?? Date.parse(h.eventAt)) : Date.parse(h.eventAt)
+      return at <= now && at >= fromMs && at <= toMs
+    })
+    const items = await Promise.all(rows.map((h) => this.view(h)))
+    const gross = round(items.reduce((t, h) => t + h.amount, 0))
+    const platformFee = round(items.reduce((t, h) => t + h.platformFee, 0))
+    return { rows, items, count: items.length, gross, platformFee, net: round(gross - platformFee) }
+  }
+
+  /** Releases everything `releasable` finds, as one payout with one reference. */
+  async releaseBatch(filter: { restaurantId: string; from: string; to: string }, by: string) {
+    const found = await this.releasable(filter)
+    if (found.count === 0) throw escrowError(409, 'ERR_NOTHING_TO_RELEASE', 'There are no held payments for events that have already taken place in this period.')
+    const released = await this.releaseAll(found.rows, by)
+    const payout = released[0].payout!
+    return { reference: payout.reference, count: released.length, gross: found.gross, platformFee: found.platformFee, net: found.net, accountTitle: payout.accountTitle, bank: payout.bank, ibanMasked: payout.ibanMasked, paidAt: payout.paidAt }
+  }
+
+  private async releaseAll(rows: Hold[], by: string): Promise<Hold[]> {
+    const restaurantId = rows[0].restaurantId
+    const account = await this.payouts.account(restaurantId)
+    if (!account) throw escrowError(409, 'ERR_NO_PAYOUT_ACCOUNT', 'This restaurant has not added a payout bank account yet.')
+    const reference = `PO-${crypto.randomBytes(3).toString('hex').toUpperCase()}`
+    const paidAt = new Date().toISOString()
+    const note = rows.length > 1 ? `Released in payout ${reference} (${rows.length} payments)` : undefined
+    const out: Hold[] = []
+    for (const h of rows) {
+      const platformFee = round((h.amount * h.platformFeePct) / 100)
+      const payout = { reference, amount: round(h.amount - platformFee), platformFee, accountTitle: account.accountTitle, bank: account.bankName, ibanMasked: maskIban(account.iban), paidAt }
+      out.push(await this.move(h, 'RELEASED', by, note, { payout }))
+    }
+    return out
   }
 
   /** Newest first. */

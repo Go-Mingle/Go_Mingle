@@ -1,14 +1,13 @@
 import { doublePrecision, integer, pgTable, serial, text, index } from 'drizzle-orm/pg-core'
 
 /**
- * A Mingler's seats at an interest table.
+ * A Mingler's seats at an interest table, paid in full when booked.
  *
- * status      PENDING | CONFIRMED → COMPLETED, or CANCELLED
- * attendance  set when the dinner is checked in:
- *             ARRIVED (everyone came) · PARTIAL (some seats empty) · NO_SHOW (nobody came)
+ *   PENDING ──(24 hours before the start, paid)──► CONFIRMED ──(start time)──► COMPLETED
+ *      │                                              no refund from here on
+ *      └─ cancelled before confirmation, or unpaid at confirmation ─► CANCELLED (full refund)
  *
- * The no-show policy is copied from the restaurant when the booking is made,
- * so a later policy change never touches existing bookings (GM-204).
+ * The same policy applies to every restaurant (see BOOKING_POLICY).
  */
 export const bookings = pgTable(
   'bookings',
@@ -21,30 +20,20 @@ export const bookings = pgTable(
     /** Null until the Mingler app creates bookings for real accounts. */
     minglerId: text('mingler_id'),
     minglerName: text('mingler_name').notNull(),
-    /** Where the Mingler's booking emails go (no-show penalty). Null until the Mingler app sends it. */
+    /** Where the Mingler's booking emails go. */
     minglerEmail: text('mingler_email'),
     seats: integer('seats').notNull(),
     menuOption: text('menu_option').notNull().default(''),
     /** Price of one seat (the prix-fixe menu option), copied when the booking is made. 0 when the table has no menu option. */
     seatPricePkr: doublePrecision('seat_price_pkr').notNull().default(0),
-    /** The dinner bill charged at check-in: seat price × seats that arrived. Null until then, or when nothing was due. */
-    billPkr: doublePrecision('bill_pkr'),
-    /** The escrow entry holding the bill. */
-    billHoldId: text('bill_hold_id'),
+    /** The full amount: seat price × seats, paid upfront and held in escrow. */
+    amountPkr: doublePrecision('amount_pkr').notNull().default(0),
     status: text('status').notNull(),
-    attendance: text('attendance'),
-    arrivedSeats: integer('arrived_seats'),
-    emptySeats: integer('empty_seats'),
-    penaltyPerSeatPkr: doublePrecision('penalty_per_seat_pkr').notNull(),
-    cancellationWindowHours: integer('cancellation_window_hours').notNull(),
-    /** What was charged for empty seats; null while nothing is due. */
-    penaltyChargedPkr: doublePrecision('penalty_charged_pkr'),
-    /** CHARGED | FAILED (see payment_failures) | null */
-    penaltyStatus: text('penalty_status'),
-    /** The card hold for the penalty; null when the policy was zero. */
-    escrowHoldId: text('escrow_hold_id'),
-    /** Who checked the booking in: a staff member's name, or the automatic no-show check. */
-    checkedInBy: text('checked_in_by'),
+    /** When the booking was confirmed (24 hours before the start); null before that. */
+    confirmedAt: text('confirmed_at'),
+    /** When and by whom it was cancelled; null otherwise. */
+    cancelledAt: text('cancelled_at'),
+    cancelledBy: text('cancelled_by'),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },

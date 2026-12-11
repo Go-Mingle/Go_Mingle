@@ -23,9 +23,7 @@
     "overallRevenue": "Overall revenue",
     "payments": "{{count}} payments",
     "commissionsLabel": "Commissions",
-    "ofRevenue": "{{pct}}% of revenue",
-    "penalties": "Penalties",
-    "noShows": "{{count}} no-shows"
+    "ofRevenue": "{{pct}}% of revenue"
   },
   "table": {
     "headers": {
@@ -45,8 +43,7 @@
     }
   },
   "types": {
-    "bookingCommission": "Booking commission",
-    "penalty": "Penalty"
+    "bookingCommission": "Booking commission"
   },
   "detail": {
     "title": "Transaction details",
@@ -118,8 +115,7 @@
   "viewDetails": "View details",
   "filters": {
     "all": "All",
-    "commission": "Commission",
-    "penalty": "Penalty"
+    "commission": "Commission"
   },
   "tabs": {
     "bookings": "Bookings",
@@ -140,12 +136,10 @@
   },
   "escrow": {
     "title": "Payments in escrow",
-    "heldOnCards": "Held on cards",
-    "heldOnCardsHint": "Card holds for upcoming bookings",
     "inEscrow": "In escrow",
-    "inEscrowHint": "Collected, released after the event",
+    "inEscrowHint": "Paid upfront by Minglers, held until the next payout",
     "paidOut": "Paid to you",
-    "paidOutHint": "After the {{pct}}% GoMingle fee",
+    "paidOutHint": "Paid monthly or every 15 days, after the {{pct}}% GoMingle fee",
     "payoutTo": "Payouts go to {{bank}} {{iban}} ({{title}})",
     "noAccount": "Add a payout bank account (IBAN) in Restaurant settings so escrow can be released to you.",
     "lastPayout": "Last payout {{reference}}: {{amount}} on {{date}}",

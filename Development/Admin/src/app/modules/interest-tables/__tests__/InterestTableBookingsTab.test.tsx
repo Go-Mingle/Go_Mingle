@@ -65,10 +65,10 @@ describe('InterestTableBookingsTab', () => {
     })
   })
 
-  it('renders the Bill column before the Status column', async () => {
+  it('renders the Paid column before the Status column', async () => {
     renderWithProviders(<InterestTableBookingsTab bookings={[makeBooking()]} />)
     const headers = (await screen.findAllByRole('columnheader')).map((h) => h.textContent)
-    const billIndex = headers.findIndex((h) => /bill/i.test(h ?? ''))
+    const billIndex = headers.findIndex((h) => /paid/i.test(h ?? ''))
     const statusIndex = headers.findIndex((h) => /status/i.test(h ?? ''))
     expect(billIndex).toBeGreaterThanOrEqual(0)
     expect(statusIndex).toBeGreaterThan(billIndex)
@@ -79,7 +79,7 @@ describe('InterestTableBookingsTab', () => {
     expect(screen.getByText('No bookings for this interest table yet.')).toBeInTheDocument()
   })
 
-  it('renders an em dash for a zero bill', async () => {
+  it('renders an em dash when nothing was paid', async () => {
     renderWithProviders(<InterestTableBookingsTab bookings={[makeBooking({ bill: 0 })]} />)
     expect(await screen.findByText('—')).toBeInTheDocument()
   })
@@ -103,7 +103,7 @@ describe('InterestTableBookingsTab', () => {
             isTickProMingler: false,
             prominglerLabel: null,
             status: 'CONFIRMED',
-            billPkr: 150,
+            amountPkr: 150,
           },
         }),
       ),
@@ -132,7 +132,7 @@ describe('InterestTableBookingsTab', () => {
             isTickProMingler: false,
             prominglerLabel: null,
             status: 'CONFIRMED',
-            billPkr: 150,
+            amountPkr: 150,
           },
         }),
       ),

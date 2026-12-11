@@ -83,9 +83,8 @@ export interface InterestTableDetail {
    * the server is the authority, and it is false for Cancelled (BR-09).
    */
   copyLinkEligible: boolean
-  /** Whether "Guests Arrived" is offered: from one hour before the start, while bookings are open. */
-  canCheckIn?: boolean
-  checkInOpensAt?: string
+  /** When bookings are confirmed and stop being refundable: 24 hours before the start. */
+  confirmsAt?: string | null
 }
 
 /** One assigned combo course (endpoint 3). Same grouped shape as J6D's menu options. */
@@ -101,11 +100,13 @@ export interface InterestTableMenuOption {
   courses: InterestTableMenuCourse[]
 }
 
+/** Where a booking's money is. NOT_DUE: the table has no price. */
+export type BookingPaymentStatus = 'PAID' | 'AWAITING_PAYMENT' | 'REFUNDED' | 'NOT_DUE'
+
 /**
- * One booking row (endpoint 4).
- *
- * `billPkr` is null until the booking is charged — renders as an em dash, never
- * `PKR 0`.
+ * One booking row (endpoint 4). Every booking is paid in full when it is made
+ * and held in escrow; it can be cancelled (and refunded) until it is confirmed,
+ * 24 hours before the table starts.
  */
 export interface InterestTableBookingRow {
   bookingId: string
@@ -115,40 +116,16 @@ export interface InterestTableBookingRow {
   proMingler: BookingPromingler
   menuOption: string
   date: string
-  billPkr: number | null
   status: BookingStatus
-  /**
-   * Whether the × is offered. **Never recompute this.** The server's rule is
-   * stricter than "not cancelled or completed" — it also excludes Promingler
-   * bookings and some charge-retry states, so deriving it client-side would show
-   * buttons that 409.
-   */
+  /** Whether the × is offered. **Never recompute this**: only bookings not yet confirmed can be cancelled. */
   cancellable: boolean
   /** Seats on the booking. */
   seats?: number
-  /** Set once the booking is checked in. `PARTIAL`: some of its seats stayed empty. */
-  attendance?: BookingAttendance | null
-  arrivedSeats?: number | null
-  emptySeats?: number | null
-  /** The penalty per empty seat this booking was made under. */
-  penaltyPerSeatPkr?: number
-  /** What was collected for empty seats; null while nothing is due. */
-  penaltyChargedPkr?: number | null
-  penaltyStatus?: 'CHARGED' | 'FAILED' | null
-  /**
-   * Whether "No-show" is offered. Decided by the server (the booking is still
-   * open and the table's start time has passed); never recompute it.
-   */
-  canMarkNoShow?: boolean
-}
-
-export type BookingAttendance = 'ARRIVED' | 'PARTIAL' | 'NO_SHOW'
-
-export interface GuestsArrivedResponse {
-  interestTableId: string
-  status: 'COMPLETED'
-  bookingsCheckedIn: number
-  seatsArrived: number
+  /** What the Mingler paid upfront: seat price × seats. */
+  amountPkr: number | null
+  paymentStatus?: BookingPaymentStatus
+  /** When the booking was confirmed; null before. */
+  confirmedAt?: string | null
 }
 
 /**
@@ -168,7 +145,9 @@ export interface BookingDetail {
   date: string
   time: string
   status: BookingStatus
-  billPkr: number | null
+  amountPkr: number | null
+  paymentStatus?: BookingPaymentStatus
+  confirmedAt?: string | null
 }
 
 export interface CancelBookingResponse {

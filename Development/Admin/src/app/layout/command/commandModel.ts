@@ -1,5 +1,6 @@
 import type { ModuleKey, Role } from '../../../shared/services/permissions'
 import { hasAccess } from '../../../shared/services/permissions'
+import { FEATURES } from '../../../configs/features'
 
 /** A place in the Admin Panel the palette can open, and the module it needs. */
 export interface PageCommand {
@@ -61,7 +62,7 @@ export const PAGE_COMMANDS: readonly PageCommand[] = [
     path: '/finances/escrow',
     module: 'FINANCES',
     labelKey: 'command.pages.escrow',
-    keywords: ['holds', 'penalties', 'ledger'],
+    keywords: ['escrow', 'payouts', 'ledger'],
   },
   {
     key: 'change-log',
@@ -98,13 +99,17 @@ export const PAGE_COMMANDS: readonly PageCommand[] = [
     labelKey: 'nav.emailTemplates',
     keywords: ['mail', 'messages'],
   },
-  {
-    key: 'loyalty',
-    path: '/loyalty',
-    module: 'LOYALTY_CONFIGURATION',
-    labelKey: 'nav.loyalty',
-    keywords: ['points', 'rewards'],
-  },
+  ...(FEATURES.loyalty
+    ? [
+        {
+          key: 'loyalty',
+          path: '/loyalty',
+          module: 'LOYALTY_CONFIGURATION' as const,
+          labelKey: 'nav.loyalty',
+          keywords: ['points', 'rewards'],
+        },
+      ]
+    : []),
   {
     key: 'preference-questions',
     path: '/preference-questions',

@@ -12,7 +12,7 @@ import { seed } from './seed/seed'
  * long-lived server. One app per warm instance; the database is always the
  * hosted PostgreSQL in DATABASE_URL (there is no built-in PostgreSQL here).
  *
- * The 15-minute no-show timer of a normal server does not survive between
+ * The 15-minute booking check of a normal server does not survive between
  * requests, so the same check runs on incoming requests instead, at most
  * once every few minutes per instance.
  */
@@ -101,7 +101,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
   if (Date.now() - lastCheck > CHECK_EVERY_MS) {
     lastCheck = Date.now()
-    app.bookings.runNoShowCheck().catch((err) => console.error(`No-show check failed: ${err?.message ?? err}`))
+    app.bookings.runBookingCheck().catch((err: unknown) => console.error(`Booking check failed: ${err instanceof Error ? err.message : err}`))
   }
   app.handle(req, res)
 }

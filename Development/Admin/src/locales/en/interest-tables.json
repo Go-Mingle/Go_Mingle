@@ -231,7 +231,7 @@
     "cancelTable": {
       "action": "Cancel table",
       "title": "Cancel this interest table?",
-      "desc": "All bookings on this table will be cancelled and every card hold or payment of its Minglers is given back. This cannot be undone.",
+      "desc": "All bookings on this table will be cancelled and every Mingler is refunded in full. This cannot be undone.",
       "ok": "Cancel table",
       "keep": "Keep"
     },
@@ -264,7 +264,7 @@
       "combo": "Menu option",
       "date": "Date",
       "status": "Status",
-      "bill": "Bill"
+      "bill": "Paid"
     },
     "bookingSearch": {
       "mingler": "Search minglers…"
@@ -285,7 +285,7 @@
       "combo": "Menu option",
       "date": "Date",
       "status": "Status",
-      "bill": "Bill",
+      "bill": "Paid",
       "total": "Total",
       "noItems": "No itemised bill available."
     },
@@ -302,8 +302,8 @@
     "cancel_other": "Cancel {{count}} bookings",
     "cancelTitle_one": "Cancel {{count}} booking?",
     "cancelTitle_other": "Cancel {{count}} bookings?",
-    "cancelBody_one": "The Mingler is told, their card hold is released and anything already paid is refunded. The seats open up for others.",
-    "cancelBody_other": "Each Mingler is told, their card holds are released and anything already paid is refunded. The seats open up for others.",
+    "cancelBody_one": "The Mingler is told and refunded in full. The seats open up for others.",
+    "cancelBody_other": "Each Mingler is told and refunded in full. The seats open up for others.",
     "export": {
       "reference": "Booking reference",
       "guest": "Guest",
@@ -311,7 +311,7 @@
       "menu": "Menu",
       "seats": "Seats",
       "status": "Status",
-      "bill": "Bill (PKR)"
+      "bill": "Paid (PKR)"
     }
   },
   "seats": {
@@ -319,7 +319,7 @@
     "short": "Seats",
     "action": "Change seats for {{name}}",
     "title": "Change seats for {{name}}",
-    "body": "Adding seats places one more card hold per seat and only uses seats the table still has free. Removing seats releases their holds. The booking's time is the table's time; change it on the interest table.",
+    "body": "Seats can change until the booking is confirmed. Each seat added is paid for, and each seat removed is refunded; only seats the table still has free can be added. The booking's time is the table's time; change it on the interest table.",
     "label": "Seats",
     "saved_one": "Booking now has {{count}} seat.",
     "saved_other": "Booking now has {{count}} seats.",

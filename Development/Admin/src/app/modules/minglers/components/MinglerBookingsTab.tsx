@@ -240,8 +240,8 @@ export function MinglerBookingsTab({ minglerId, isActive }: MinglerBookingsTabPr
     },
     {
       title: t('bookingCols.bill'),
-      dataIndex: 'billPkr',
-      key: 'billPkr',
+      dataIndex: 'amountPkr',
+      key: 'amountPkr',
       align: 'left' as const,
       render: (v: number | null) => {
         const base = {
@@ -378,8 +378,8 @@ export function MinglerBookingsTab({ minglerId, isActive }: MinglerBookingsTabPr
         {
           label: t('bookingModal.bill'),
           value:
-            selectedBooking.billPkr != null
-              ? `PKR ${selectedBooking.billPkr.toLocaleString()}`
+            selectedBooking.amountPkr != null
+              ? `PKR ${selectedBooking.amountPkr.toLocaleString()}`
               : '—',
           isLast: true,
         },
@@ -486,7 +486,7 @@ export function MinglerBookingsTab({ minglerId, isActive }: MinglerBookingsTabPr
                     fontFamily: 'var(--font-ui)',
                   }}
                 >
-                  {bk.billPkr != null ? `PKR ${bk.billPkr.toLocaleString()}` : '—'}
+                  {bk.amountPkr != null ? `PKR ${bk.amountPkr.toLocaleString()}` : '—'}
                 </span>
               </Flex>
             </div>

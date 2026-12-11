@@ -1,13 +1,13 @@
 import fs from 'node:fs'
 import { test as setup, expect } from '@playwright/test'
-import { ADMIN_API, PARTNER_API, adminToken, call, itemsOf, ok, partnerToken, unwrap } from './support/api'
+import { ADMIN_API, PARTNER_API, adminToken, call, itemsOf, minglerFor, ok, partnerToken, unwrap } from './support/api'
 import { ADMIN, ADMIN_STORAGE, ADMIN_URL, PARTNER, PARTNER_STORAGE, PARTNER_URL, SEED_FILE, STATE_DIR } from './support/env'
 
 /**
  * One realistic journey through the API, so every screen has something to show:
  * the partner fills in the restaurant and submits it, the admin approves it with a
- * category, publishes an interest table on the partner's table and menu, and runs
- * bookings through the escrow (held, captured, released, refunded).
+ * category, publishes an interest table on the partner's table and menu, and adds
+ * Minglers who book seats and pay upfront into escrow (one is cancelled and refunded).
  *
  * Runs against a fresh install (`npm run reset-data` in Backend). On an install
  * that already has an approved restaurant, the steps that only apply to a draft
@@ -73,28 +73,25 @@ setup('seed a restaurant journey', async () => {
       publish: true,
       topicId: topics[0]?.id,
       restaurantTableId: tables[0]?.id,
-      menuOptionIds: menus.map((m) => m.id),
+      menuOptionIds: menus.map((m) => m.comboId ?? m.id),
     })
     expect(created.status, JSON.stringify(created.json)).toBe(201)
     it = unwrap(created.json)
   }
 
-  // Bookings through the escrow: held, captured, released, refunded
+  // Bookings through the escrow: Minglers the admin added book seats and pay
+  // upfront; one booking is cancelled before confirmation and refunded.
   const E = `${ADMIN_API}/escrow`
   const existing = itemsOf(await ok('GET', E, A))
   if (existing.length < 4) {
-    const book = async (minglerName: string, guests: number, amountPerGuest: number) =>
-      unwrap(await ok('POST', `${E}/test-booking`, A, { restaurantId: rid, minglerName, guests, amountPerGuest, eventName: 'Startup Mixer' })).id as string
-    const held = await book('Sana Khan', 4, 3500)
-    const captured = await book('Osama Siddiqui', 2, 4200)
-    const released = await book('Hina Baig', 3, 3500)
-    const refunded = await book('Ali Raza', 1, 4200)
-    void held
-    await ok('POST', `${E}/${captured}/capture`, A)
-    await ok('POST', `${E}/${released}/capture`, A)
-    await ok('POST', `${E}/${released}/release`, A)
-    await ok('POST', `${E}/${refunded}/capture`, A)
-    await ok('POST', `${E}/${refunded}/refund`, A, { reason: 'Guest was unwell' })
+    const book = async (fullName: string, seats: number) => {
+      const minglerId = await minglerFor(A, fullName)
+      return unwrap(await ok('POST', `${E}/test-booking`, A, { interestTableId: it.id, minglerId, seats })).bookingId as string
+    }
+    await book('Sana Khan', 2)
+    await book('Osama Siddiqui', 1)
+    const refunded = await book('Ali Raza', 1)
+    await ok('POST', `${ADMIN_API}/admin/bookings/${refunded}/cancel`, A)
   }
 
   fs.writeFileSync(

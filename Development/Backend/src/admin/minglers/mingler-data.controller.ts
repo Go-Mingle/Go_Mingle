@@ -1,84 +1,152 @@
-import { Controller, Delete, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common'
+import { Controller, Delete, Get, HttpCode, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { rawError } from '../../common/errors'
-import { num, Query } from '../../common/http'
-import { AdminGuard } from '../access/admin.guard'
+import { Body, num, Query } from '../../common/http'
+import { AuditInterceptor } from '../../shared/changelog/audit.interceptor'
+import { MinglersService, type Mingler, type MinglerInput } from '../../shared/minglers/minglers.service'
+import { AdminGuard, CurrentAdmin } from '../access/admin.guard'
+import type { AdminSession } from '../access/admin-accounts.service'
 import { config } from '../../config'
-import { CHECK_IN_OPENS_MINUTES, NO_SHOW_GRACE_MINUTES } from '../../shared/bookings/bookings.service'
+import { BOOKING_POLICY } from '../../shared/bookings/bookings.service'
 
 /**
- * Screens whose records are created by the Mingler app: Minglers, their
- * bookings and their reviews.
- *
- * Nothing writes these yet (the Mingler app is not built), so every list is
- * empty and every record is "not found", with the same validation and
- * envelopes the screens were built against. When the Mingler app API lands,
- * each controller here gets its table and these routes read from it; the
- * response shapes below are the contract to keep.
+ * Minglers (managed by admins) and the screens whose records the Mingler app
+ * will create: reviews. Nothing writes reviews yet, so those lists are empty
+ * with the envelopes the screens were built against.
  */
 
 const fail = (status: number, code: string, message: string, details: unknown = {}) =>
   rawError(status, { success: false, error: { code, message, details } })
-const minglerNotFound = () => fail(404, 'ERR_MINGLER_NOT_FOUND', 'Mingler not found.')
 const emptyPage = (page: number, pageSize: number, totalKey: 'totalItems' | 'totalRecords') => ({
   items: [],
   pagination: { page, pageSize, [totalKey]: 0, totalPages: 1 },
 })
 
-/** Minglers: /admin/api/v1/minglers */
+const SORTS: Record<string, (m: Mingler, bookings: number) => string | number> = {
+  name: (m) => m.fullName.toLowerCase(),
+  phone: (m) => m.phone,
+  email: (m) => m.email,
+  joined_at: (m) => m.createdAt,
+  bookings: (_m, n) => n,
+  loyalty_points: (m) => m.loyaltyPoints,
+  status: (m) => m.status,
+}
+
+/**
+ * Minglers: /admin/api/v1/minglers
+ * Admins add, edit, suspend, reactivate, delete and mark Pro Minglers here.
+ */
 @Controller('admin/api/v1/minglers')
 @UseGuards(AdminGuard)
+@UseInterceptors(AuditInterceptor)
 export class MinglersController {
+  constructor(private readonly minglers: MinglersService) {}
+
   @Get()
-  list(@Query() q: Record<string, string>) {
-    return { success: true, data: emptyPage(num(q.page, 1), num(q.pageSize, 25), 'totalItems') }
+  async list(@Query() q: Record<string, string | string[]>) {
+    const one = (k: string) => (Array.isArray(q[k]) ? (q[k] as string[])[0] : (q[k] as string | undefined)) ?? ''
+    const page = Math.max(1, num(one('page'), 1))
+    const pageSize = Math.min(100, Math.max(1, num(one('pageSize'), 25)))
+    const statuses = ([] as string[]).concat(q.statuses ?? []).flatMap((x) => String(x).split(',')).filter(Boolean)
+    const has = (value: string, term: string) => !term || value.toLowerCase().includes(term.trim().toLowerCase())
+    const from = one('joinedFrom')
+    const to = one('joinedTo')
+    let rows = (await this.minglers.live()).filter(
+      (m) =>
+        has(m.fullName, one('name')) &&
+        has(m.phone, one('phone').replace(/\s/g, '')) &&
+        has(m.email, one('email')) &&
+        (!statuses.length || statuses.includes(m.status)) &&
+        (!from || m.createdAt.slice(0, 10) >= from) &&
+        (!to || m.createdAt.slice(0, 10) <= to),
+    )
+    const counts = await this.minglers.bookingCounts(rows.map((m) => m.id))
+    const key = SORTS[one('sortBy')] ?? SORTS.joined_at!
+    const dir = one('sortOrder') === 'asc' ? 1 : one('sortBy') ? (one('sortOrder') === 'desc' ? -1 : 1) : -1
+    rows = rows.sort((a, b) => {
+      const x = key(a, counts.get(a.id) ?? 0)
+      const y = key(b, counts.get(b.id) ?? 0)
+      return (x < y ? -1 : x > y ? 1 : 0) * dir
+    })
+    const totalItems = rows.length
+    const items = rows.slice((page - 1) * pageSize, page * pageSize).map((m) => this.minglers.listItem(m, counts.get(m.id) ?? 0))
+    return { success: true, data: { items, pagination: { page, pageSize, totalItems, totalPages: Math.max(1, Math.ceil(totalItems / pageSize)) } } }
+  }
+
+  /** Active Minglers, for pickers (Create a test booking). */
+  @Get('options')
+  async options() {
+    const items = (await this.minglers.live())
+      .filter((m) => m.status === 'ACTIVE')
+      .sort((a, b) => a.fullName.localeCompare(b.fullName))
+      .map((m) => ({ id: m.id, fullName: m.fullName, email: m.email, phone: m.phone, isPromingler: m.isProMingler }))
+    return { success: true, data: { items } }
   }
 
   /** Pro Minglers who can host an interest table. */
   @Get('prominglers/active')
-  prominglers() {
-    return { success: true, data: { items: [] } }
+  async prominglers() {
+    const items = (await this.minglers.live())
+      .filter((m) => m.status === 'ACTIVE' && m.isProMingler)
+      .map((m) => ({ id: m.id, fullName: m.fullName, avatarUrl: null, initials: m.fullName.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() }))
+    return { success: true, data: { items } }
+  }
+
+  @Post()
+  @HttpCode(201)
+  async create(@Body() body: MinglerInput, @CurrentAdmin() admin: AdminSession) {
+    const m = await this.minglers.create(body, admin.fullName)
+    return { success: true, data: await this.minglers.detail(m) }
   }
 
   @Get(':id')
-  one() {
-    throw rawError(404, { message: 'Not found' })
+  async one(@Param('id') id: string) {
+    return { success: true, data: await this.minglers.detail(await this.minglers.get(id)) }
   }
 
-  @Get(':id/bookings')
-  bookings() {
-    return []
+  @Patch(':id')
+  async update(@Param('id') id: string, @Body() body: MinglerInput) {
+    return { success: true, data: await this.minglers.detail(await this.minglers.update(id, body)) }
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: string, @CurrentAdmin() admin: AdminSession) {
+    return { success: true, data: await this.minglers.remove(id, admin.fullName) }
   }
 
   @Get(':id/bookings/count-active')
-  activeBookings() {
-    throw minglerNotFound()
+  async activeBookings(@Param('id') id: string) {
+    await this.minglers.get(id)
+    const open = await this.minglers.openBookings(id)
+    return { success: true, data: { count: open.length, pending: open.filter((b) => b.status === 'PENDING').length, confirmed: open.filter((b) => b.status === 'CONFIRMED').length } }
   }
 
   @Post(':id/suspend')
   @HttpCode(200)
-  suspend() {
-    throw minglerNotFound()
+  async suspend(@Param('id') id: string, @Body() body: { reason?: unknown }, @CurrentAdmin() admin: AdminSession) {
+    return { success: true, data: await this.minglers.suspend(id, body.reason, admin.fullName) }
   }
 
   @Post(':id/reactivate')
   @HttpCode(200)
-  reactivate() {
-    throw minglerNotFound()
+  async reactivate(@Param('id') id: string) {
+    return { success: true, data: await this.minglers.reactivate(id) }
   }
 
   @Patch(':id/promingler')
-  promingler() {
-    throw minglerNotFound()
+  async promingler(@Param('id') id: string, @Body() body: { isPromingler?: unknown }) {
+    return { success: true, data: await this.minglers.setProMingler(id, body.isPromingler) }
   }
 
   @Get(':id/eating-preferences')
-  eatingPreferences() {
-    throw minglerNotFound()
+  async eatingPreferences(@Param('id') id: string) {
+    return { success: true, data: { items: await this.minglers.eatingPreferences(await this.minglers.get(id)) } }
   }
 
+  /** Cards are saved by the Mingler app (on Safepay); GoMingle stores none. */
   @Get(':id/payment-methods')
-  paymentMethods() {
-    throw minglerNotFound()
+  async paymentMethods(@Param('id') id: string) {
+    await this.minglers.get(id)
+    return { success: true, data: { items: [] } }
   }
 
   @Post(':id/payment-methods/:pmId/set-default')
@@ -118,10 +186,8 @@ export class ReviewsController {
 
 /**
  * Timer Settings (GM-342): every timer the platform runs, with its value and
- * where it applies. The booking windows are platform-fixed in the requirements
- * (SA6, Mingler stories AC13-AC15), so this screen shows them rather than
- * offering to change them; each restaurant's own cancellation window and
- * no-show penalty are set on its No-show policy.
+ * where it applies. The booking policy is the same for every restaurant, so
+ * this screen shows the timers rather than offering to change them.
  */
 @Controller('admin/api')
 @UseGuards(AdminGuard)
@@ -139,12 +205,8 @@ export class TimerSettingsController {
       source,
     })
     return [
-      t('confirm-window', 'Bookings', 'Auto-confirm window', 24, 'hours', 'A table with at least 4 seats booked confirms this long before it starts, and cards are charged.', 'PLATFORM_FIXED'),
-      t('auto-cancel', 'Bookings', 'Auto-cancel check', 4, 'hours', 'A Pending table still under 4 seats is cancelled this long before it starts; holds are released.', 'PLATFORM_FIXED'),
-      t('booking-close', 'Bookings', 'Booking window closes', 2, 'hours', 'No new bookings this close to the start; seats are re-checked.', 'PLATFORM_FIXED'),
-      t('check-in-opens', 'Check-in', 'Check-in opens', CHECK_IN_OPENS_MINUTES, 'minutes', 'Staff can mark guests as arrived from this long before the start.', 'PLATFORM_FIXED'),
-      t('no-show-grace', 'Check-in', 'No-show grace period', NO_SHOW_GRACE_MINUTES, 'minutes', 'After the start, bookings not checked in by then are marked no-show automatically.', 'PLATFORM_FIXED'),
-      t('cancellation-window', 'Bookings', "Restaurant's cancellation window", 24, 'hours', 'Default; each restaurant sets its own on its No-show policy (up to 168 hours).', 'PER_RESTAURANT'),
+      t('confirm-window', 'Bookings', 'Booking confirmation', BOOKING_POLICY.confirmHoursBefore, 'hours', "Paid bookings are confirmed this long before the event starts. Until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.", 'PLATFORM_FIXED'),
+      t('booking-check', 'Bookings', 'Booking check', 15, 'minutes', 'How often bookings are confirmed, unpaid bookings cancelled at the start time, and started tables completed.', 'PLATFORM_FIXED'),
       t('reset-code', 'Sign-in', 'Password reset code', 10, 'minutes', 'How long an emailed reset code stays valid.', 'PLATFORM_FIXED'),
       t('lockout', 'Sign-in', 'Account lockout', config.lockout.lockMinutes, 'minutes', `After ${config.lockout.maxFailures} wrong passwords in a row, sign-in is blocked for this long.`, 'PLATFORM_FIXED'),
       t('session', 'Sign-in', 'Session length', hours(config.accessTokenTtlSeconds), 'hours', 'A sign-in renews itself silently within this time.', 'PLATFORM_FIXED'),

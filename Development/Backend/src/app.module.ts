@@ -1,3 +1,4 @@
+import { MinglersService } from './shared/minglers/minglers.service'
 import { Controller, Get, Module } from '@nestjs/common'
 import { DatabaseModule } from './db/holder'
 import { config } from './config'
@@ -72,7 +73,6 @@ import { DashboardController } from './admin/dashboard.controller'
 import { PartnerLegacyController } from './partner/legacy.controller'
 import { BookingsService } from './shared/bookings/bookings.service'
 import { BookingsController } from './admin/bookings.controller'
-import { NoShowPolicyController } from './partner/no-show-policy.controller'
 import { MailService } from './shared/email/mail.service'
 import { EmailTemplatesController } from './admin/email-templates.controller'
 import './seed/catalog.seed'
@@ -118,7 +118,6 @@ class RootController {
     PayoutAccountController,
     PayoutSetupController,
     PartnerAmenitiesController,
-    NoShowPolicyController,
     TablesController,
     DashboardController,
     PartnerLegacyController,
@@ -174,6 +173,7 @@ class RootController {
     EscrowService,
     FinanceLedgerService,
     BookingsService,
+    MinglersService,
     InterestTablesService,
     AdminRestaurantsService,
     MailService,

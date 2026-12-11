@@ -177,7 +177,7 @@ describe('detail page — Bookings', () => {
 
     expect(await screen.findByText('PKR 1,840')).toBeInTheDocument()
     expect(screen.getByText('PKR 3,200')).toBeInTheDocument()
-    // billPkr null must never read as PKR 0.
+    // amountPkr null must never read as PKR 0.
     expect(screen.getAllByText('—').length).toBeGreaterThan(0)
     expect(screen.queryByText('PKR 0')).not.toBeInTheDocument()
   })
@@ -206,7 +206,7 @@ describe('detail page — Bookings', () => {
     expect(await screen.findByText('Cancel this booking?')).toBeInTheDocument()
     // The design's copy, and accurate about what the server does.
     expect(
-      screen.getByText(/card hold is released, or the charge refunded if already confirmed/i),
+      screen.getByText(/the Mingler is refunded in full and the seats go back on sale/i),
     ).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /^cancel booking$/i }))
@@ -240,7 +240,7 @@ describe('detail page — Bookings', () => {
                 proMingler: { isProMingler: true, kind: 'ADMIN_ASSIGNED' },
                 menuOption: 'Wagyu Experience',
                 date: '28-04-2026',
-                billPkr: 1840,
+                amountPkr: 1840,
                 status: 'CONFIRMED',
                 cancellable: true,
               },

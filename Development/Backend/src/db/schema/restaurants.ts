@@ -1,4 +1,4 @@
-import { bigint, boolean, doublePrecision, integer, jsonb, pgTable, primaryKey, serial, text, index } from 'drizzle-orm/pg-core'
+import { bigint, boolean, doublePrecision, jsonb, pgTable, primaryKey, serial, text, index } from 'drizzle-orm/pg-core'
 
 export interface Rejection {
   reason: string
@@ -89,11 +89,6 @@ export const restaurants = pgTable(
     menuPdfFile: text('menu_pdf_file'),
     menuPdfName: text('menu_pdf_name'),
 
-    // No-show policy (GM-204). Applies to bookings made from now on.
-    /** Charged per empty seat; 0 = no penalty and no card hold. */
-    noShowPenaltyPerSeatPkr: doublePrecision('no_show_penalty_per_seat_pkr').notNull().default(0),
-    /** A Mingler can cancel free of charge until this many hours before the table starts. */
-    cancellationWindowHours: integer('cancellation_window_hours').notNull().default(24),
   },
   (t) => [index('restaurants_status').on(t.status)],
 )

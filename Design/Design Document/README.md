@@ -176,12 +176,12 @@ All data access goes through `Database` (Drizzle).
 Rules these flowcharts follow:
 - **Before a table starts**
   - A table cannot be published, or booked, once its start time has passed.
-- **On the day**
-  - **Guests Arrived** opens 1 hour before the start.
-  - A no-show can be recorded only after the start.
-  - If nobody checks in within **60 minutes** of the start, every seat is recorded as a no-show automatically.
+- **Booking**
+  - A Mingler pays the full amount upfront; it is held in escrow.
+  - Free cancellation, with a full refund, until the booking is confirmed 24 hours before the start. After that it can't be cancelled.
+  - There is no no-show penalty and no check-in: at the start time the table completes on its own.
 - **Cancelling**
-  - Cancelling a table cancels all its bookings and gives the Minglers their money back.
+  - Cancelling a table cancels all its bookings, confirmed ones too, and refunds every Mingler in full.
 - **Sign-in**
   - Five failed sign-ins lock an account for 15 minutes.
   - Codes last 10 minutes.

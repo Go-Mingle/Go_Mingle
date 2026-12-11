@@ -7,7 +7,6 @@ export type StatusVariant =
   | 'PENDING'
   | 'SUSPENDED'
   | 'deactivated'
-  | 'no-show'
   | 'completed'
   | 'cancelled'
   | 'partially-cancelled'
@@ -17,7 +16,6 @@ export type StatusVariant =
   | 'flagged'
   | 'super-admin'
   | 'commission'
-  | 'penalty'
 
 interface BadgeStyle {
   bg: string
@@ -35,7 +33,6 @@ const SOLID_STATUS: Partial<Record<StatusVariant, string>> = {
   SUSPENDED: 'var(--color-error)',
   completed: 'var(--color-success)',
   cancelled: 'var(--color-error)',
-  'no-show': 'var(--color-error)',
   deactivated: 'var(--color-text-secondary)',
 }
 
@@ -45,7 +42,6 @@ const styles: Record<StatusVariant, BadgeStyle> = {
   SUSPENDED: { bg: 'var(--color-error-bg)', color: 'var(--color-error)' },
   deactivated: { bg: 'var(--color-divider)', color: 'var(--color-text-muted)' },
   completed: { bg: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' },
-  'no-show': { bg: 'var(--color-error-bg)', color: 'var(--color-error)' },
   cancelled: {
     bg: 'var(--color-divider)',
     color: 'var(--color-text-muted)',
@@ -62,7 +58,6 @@ const styles: Record<StatusVariant, BadgeStyle> = {
   flagged: { bg: 'var(--color-error-bg)', color: 'var(--color-error)' },
   'super-admin': { bg: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' },
   commission: { bg: 'var(--color-accent-light)', color: 'var(--color-accent-dark)' },
-  penalty: { bg: 'var(--color-warning-bg)', color: 'var(--color-warning)' },
 }
 
 interface StatusBadgeProps {
@@ -81,7 +76,6 @@ export function StatusBadge({ variant, className }: StatusBadgeProps) {
     SUSPENDED: t('status.suspended'),
     deactivated: t('status.deactivated'),
     completed: t('status.completed'),
-    'no-show': t('status.noShow'),
     cancelled: t('status.cancelled'),
     'partially-cancelled': t('status.partialCancel'),
     paid: t('status.paid'),
@@ -90,7 +84,6 @@ export function StatusBadge({ variant, className }: StatusBadgeProps) {
     flagged: t('status.flagged'),
     'super-admin': t('topbar.superAdmin'),
     commission: t('finances:types.bookingCommission'),
-    penalty: t('finances:types.penalty'),
   }
 
   const label = labelMap[variant]

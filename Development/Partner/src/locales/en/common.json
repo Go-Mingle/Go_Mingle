@@ -97,7 +97,6 @@
     "pending": "Pending",
     "suspended": "Suspended",
     "deactivated": "Deactivated",
-    "noShow": "No-show",
     "completed": "Completed",
     "cancelled": "Cancelled",
     "confirmed": "Confirmed",
@@ -188,7 +187,7 @@
       "coming_soon": "Announced to Minglers. Booking has not opened yet.",
       "confirmed": "Going ahead. Enough Minglers have booked.",
       "completed": "The dinner took place.",
-      "cancelled": "Called off. Any bookings were cancelled and card holds released."
+      "cancelled": "Called off. Every booking was cancelled and refunded in full."
     },
     "booking": {
       "draft": "Not placed yet.",

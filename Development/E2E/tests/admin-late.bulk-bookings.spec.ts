@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import { ADMIN_API, ok, adminToken, unwrap } from './support/api'
+import { ADMIN_API, ok, adminToken, minglerFor, unwrap } from './support/api'
 import { SEED_FILE } from './support/env'
 import { settle } from './support/page-checks'
 
@@ -10,7 +10,8 @@ import { settle } from './support/page-checks'
  * seeded table to have no bookings.
  */
 const seed = () => JSON.parse(fs.readFileSync(SEED_FILE, 'utf8')) as { interestTableId: string }
-const stamp = Date.now().toString(36)
+// Letters only: Mingler names take no digits.
+const stamp = Date.now().toString(36).replace(/\d/g, (d) => 'abcdefghij'[Number(d)])
 
 async function download(page: Page) {
   const [file] = await Promise.all([
@@ -28,7 +29,7 @@ test('cancels several bookings of an interest table at once', async ({ page }) =
     const r = unwrap(
       await ok('POST', `${ADMIN_API}/admin/bookings/sandbox`, A, {
         interestTableId,
-        minglerName: name,
+        minglerId: await minglerFor(A, name),
         seats: 1,
       }),
     )

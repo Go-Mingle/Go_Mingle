@@ -1,6 +1,6 @@
 import { LifecycleBadge } from '../../../../visual/LifecycleBadge'
 import { Alert, Grid, Spin, Table, Tooltip } from 'antd'
-import { Receipt, UserMinus, X } from '@phosphor-icons/react'
+import { Receipt, X } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import type { ColumnsType } from 'antd/es/table'
 import { getApiErrorMessage } from '../../../../../shared/utils/apiError'
@@ -14,60 +14,20 @@ import type { InterestTableBookingRow } from '../types'
 
 const EM_DASH = '—'
 
-/** How the booking turned out, once it is checked in; the penalty collected, if any. */
-function AttendanceCell({ row }: { row: InterestTableBookingRow }) {
+/** Where the Mingler's money is: paid and held in escrow, still to pay, or refunded. */
+function PaymentCell({ row }: { row: InterestTableBookingRow }) {
   const { t } = useTranslation('restaurants')
-  if (!row.attendance)
-    return <span className="text-[13px] text-[var(--color-text-muted)]">{EM_DASH}</span>
+  if (!row.paymentStatus || row.paymentStatus === 'NOT_DUE') return <span>{EM_DASH}</span>
+  const tone =
+    row.paymentStatus === 'PAID'
+      ? 'text-[var(--color-success)]'
+      : row.paymentStatus === 'AWAITING_PAYMENT'
+        ? 'text-[var(--color-warning)]'
+        : 'text-[var(--color-text-muted)]'
   return (
-    <span className="flex flex-col text-[13px]">
-      <span className="whitespace-nowrap text-[var(--color-text-secondary)]">
-        {t(`partnerInterestTables.attendance.${row.attendance}`, {
-          empty: row.emptySeats ?? 0,
-          seats: row.seats ?? 0,
-        })}
-      </span>
-      {row.penaltyStatus === 'FAILED' ? (
-        <span className="whitespace-nowrap text-[12px] text-[var(--color-error)]">
-          {t('partnerInterestTables.penaltyFailed')}
-          {typeof row.penaltyChargedPkr === 'number' &&
-            row.penaltyChargedPkr > 0 &&
-            ` · ${t('partnerInterestTables.penaltyPartly', { amount: displayBill(row.penaltyChargedPkr) })}`}
-        </span>
-      ) : (
-        typeof row.penaltyChargedPkr === 'number' &&
-        row.penaltyChargedPkr > 0 && (
-          <span className="whitespace-nowrap text-[12px] text-[var(--color-text-muted)]">
-            {t('partnerInterestTables.penaltyCharged', {
-              amount: displayBill(row.penaltyChargedPkr),
-            })}
-          </span>
-        )
-      )}
+    <span className={`whitespace-nowrap text-[13px] ${tone}`}>
+      {t(`partnerInterestTables.payment.${row.paymentStatus}`)}
     </span>
-  )
-}
-
-/** Offered strictly from the row's own `canMarkNoShow`, behind the same ACTIVE-only gate as the ×. */
-function NoShowButton({
-  c,
-  row,
-}: {
-  c: InterestTableDetailController
-  row: InterestTableBookingRow
-}) {
-  const { t } = useTranslation('restaurants')
-  if (!c.canCancel || !row.canMarkNoShow) return null
-  return (
-    <button
-      type="button"
-      onClick={() => c.requestNoShow(row)}
-      aria-label={t('partnerInterestTables.noShowAction', { name: row.minglerName })}
-      className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border-none bg-transparent px-2 py-1 text-[13px] font-medium text-[var(--color-error)] md:hover:bg-[var(--color-error-bg)]"
-    >
-      <UserMinus size={15} />
-      {t('partnerInterestTables.noShow')}
-    </button>
   )
 }
 
@@ -75,9 +35,8 @@ function NoShowButton({
  * The Bookings tab (US-03).
  *
  * The × is rendered strictly from the row's own `cancellable` flag, gated by the
- * ACTIVE-only rule (BR-07). It is **never** recomputed from the status: the server's
- * rule is stricter — it also excludes Promingler bookings and some charge-retry
- * states — so deriving it here would put buttons on rows that 409.
+ * ACTIVE-only rule (BR-07). It is **never** recomputed from the status: only a
+ * booking that is not yet confirmed can be cancelled (and is refunded in full).
  */
 export function BookingsTab({ c }: { c: InterestTableDetailController }) {
   const { t } = useTranslation(['restaurants', 'common'])
@@ -172,12 +131,12 @@ function buildBookingsColumns({
       ),
     },
     {
-      title: t('restaurants:partnerInterestTables.bookingCols.bill'),
-      dataIndex: 'billPkr',
-      key: 'billPkr',
+      title: t('restaurants:partnerInterestTables.bookingCols.amount'),
+      dataIndex: 'amountPkr',
+      key: 'amountPkr',
       render: (_value, row) => (
-        <span className="whitespace-nowrap text-[13px] text-[var(--color-text-secondary)]">
-          {displayBill(row.billPkr)}
+        <span className="whitespace-nowrap text-[13px] tabular-nums text-[var(--color-text-secondary)]">
+          {displayBill(row.amountPkr)}
         </span>
       ),
     },
@@ -188,15 +147,9 @@ function buildBookingsColumns({
       render: (_value, row) => <LifecycleBadge status={row.status} kind="booking" />,
     },
     {
-      title: t('restaurants:partnerInterestTables.bookingCols.attendance'),
-      key: 'attendance',
-      render: (_value, row) => <AttendanceCell row={row} />,
-    },
-    {
-      title: '',
-      key: 'noShow',
-      align: 'center' as const,
-      render: (_value, row) => <NoShowButton c={c} row={row} />,
+      title: t('restaurants:partnerInterestTables.bookingCols.payment'),
+      key: 'payment',
+      render: (_value, row) => <PaymentCell row={row} />,
     },
     {
       title: '',
@@ -279,19 +232,17 @@ function BookingsMobileList({ c }: { c: InterestTableDetailController }) {
             value={displayDate(row.date)}
           />
           <CardDetailRow
-            label={t('restaurants:partnerInterestTables.bookingCols.bill')}
-            value={displayBill(row.billPkr)}
+            label={t('restaurants:partnerInterestTables.bookingCols.amount')}
+            value={displayBill(row.amountPkr)}
           />
           <CardDetailRow
             label={t('restaurants:partnerInterestTables.bookingCols.seats')}
             value={row.seats ?? EM_DASH}
           />
-          {row.attendance && (
-            <CardDetailRow
-              label={t('restaurants:partnerInterestTables.bookingCols.attendance')}
-              value={<AttendanceCell row={row} />}
-            />
-          )}
+          <CardDetailRow
+            label={t('restaurants:partnerInterestTables.bookingCols.payment')}
+            value={<PaymentCell row={row} />}
+          />
 
           <div className="flex items-center justify-between gap-3 pt-1">
             <button
@@ -301,7 +252,6 @@ function BookingsMobileList({ c }: { c: InterestTableDetailController }) {
             >
               {t('restaurants:partnerInterestTables.viewDetails')}
             </button>
-            <NoShowButton c={c} row={row} />
             {c.canCancel && row.cancellable && (
               <Tooltip title={t('restaurants:partnerInterestTables.cancelBooking')}>
                 <button

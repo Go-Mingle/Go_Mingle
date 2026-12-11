@@ -117,23 +117,33 @@
   }
  },
  {
-  "step": "test booking unknown restaurant",
+  "step": "test booking without a table",
   "status": 422,
   "body": {
    "error": {
     "code": "ERR_VALIDATION",
-    "message": "Choose a restaurant."
+    "details": {
+     "fields": {
+      "interestTableId": "<gen>"
+     }
+    },
+    "message": "Choose an interest table."
    },
    "success": false
   }
  },
  {
-  "step": "test booking draft restaurant",
+  "step": "test booking without a mingler",
   "status": 422,
   "body": {
    "error": {
     "code": "ERR_VALIDATION",
-    "message": "Choose a restaurant."
+    "details": {
+     "fields": {
+      "minglerId": "<gen>"
+     }
+    },
+    "message": "Choose a Mingler."
    },
    "success": false
   }
@@ -156,6 +166,28 @@
    "error": {
     "code": "ERR_NOT_FOUND",
     "message": "Unknown escrow route."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "releasable without a restaurant",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "message": "Choose a restaurant."
+   },
+   "success": false
+  }
+ },
+ {
+  "step": "release without a period",
+  "status": 422,
+  "body": {
+   "error": {
+    "code": "ERR_VALIDATION",
+    "message": "Choose a month (YYYY-MM)."
    },
    "success": false
   }
@@ -273,6 +305,29 @@
   }
  },
  {
+  "step": "menu option",
+  "status": 201,
+  "body": {
+   "data": {
+    "comboId": "<gen>",
+    "courses": [
+     {
+      "choose": 1,
+      "course": "Main",
+      "options": [
+       "Karahi",
+       "Fish"
+      ]
+     }
+    ],
+    "isHidden": false,
+    "name": "Seafront Set",
+    "pricePkr": 3333.335
+   },
+   "success": true
+  }
+ },
+ {
   "step": "submit",
   "status": 200,
   "body": {
@@ -345,501 +400,147 @@
   }
  },
  {
-  "step": "booking with no amount",
-  "status": 422,
-  "body": {
-   "error": {
-    "code": "ERR_VALIDATION",
-    "message": "Amount must be greater than zero."
-   },
-   "success": false
-  }
- },
- {
-  "step": "booking with bad amount",
-  "status": 422,
-  "body": {
-   "error": {
-    "code": "ERR_VALIDATION",
-    "message": "Amount must be greater than zero."
-   },
-   "success": false
-  }
- },
- {
-  "step": "booking",
+  "step": "test booking",
   "status": 201,
   "body": {
    "data": {
-    "amount": 13333.34,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Startup Mixer",
-    "gateway": "Safepay",
-    "guests": 4,
-    "id": "<gen>",
-    "minglerName": "Sana Khan",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 1333.33,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 12000.01,
-    "status": "AUTHORIZED",
-    "timeline": [
+    "amountPkr": 13333.36,
+    "items": [
      {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "booking defaults",
-  "status": 201,
-  "body": {
-   "data": {
-    "amount": 6000,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 2,
-    "id": "<gen>",
-    "minglerName": "Test Mingler",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 600,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 5400,
-    "status": "AUTHORIZED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "booking 3",
-  "status": 201,
-  "body": {
-   "data": {
-    "amount": 999.99,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 1,
-    "id": "<gen>",
-    "minglerName": "Osama",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 100,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 899.99,
-    "status": "AUTHORIZED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "booking 4",
-  "status": 201,
-  "body": {
-   "data": {
-    "amount": 7500,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 3,
-    "id": "<gen>",
-    "minglerName": "Hina",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 750,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 6750,
-    "status": "AUTHORIZED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "release before capture",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot release a transaction that is authorized."
-   },
-   "success": false
-  }
- },
- {
-  "step": "refund before capture",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot refund a transaction that is authorized."
-   },
-   "success": false
-  }
- },
- {
-  "step": "capture",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 13333.34,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Startup Mixer",
-    "gateway": "Safepay",
-    "guests": 4,
-    "id": "<gen>",
-    "minglerName": "Sana Khan",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 1333.33,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 12000.01,
-    "status": "IN_ESCROW",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 1,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
      },
      {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "IN_ESCROW"
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 2,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 3,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 4,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
      }
     ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "capture again",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot capture a transaction that is in escrow."
-   },
-   "success": false
-  }
- },
- {
-  "step": "void after capture",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot void a transaction that is in escrow."
-   },
-   "success": false
-  }
- },
- {
-  "step": "refund without reason",
-  "status": 422,
-  "body": {
-   "error": {
-    "code": "ERR_VALIDATION",
-    "message": "A reason is required to refund."
-   },
-   "success": false
-  }
- },
- {
-  "step": "void",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 6000,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 2,
-    "id": "<gen>",
-    "minglerName": "Test Mingler",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 600,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 5400,
-    "status": "VOIDED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "note": "Cancelled in time",
-      "status": "VOIDED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "capture voided",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot capture a transaction that is voided."
-   },
-   "success": false
-  }
- },
- {
-  "step": "capture 3",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 999.99,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 1,
-    "id": "<gen>",
-    "minglerName": "Osama",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 100,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 899.99,
-    "status": "IN_ESCROW",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "IN_ESCROW"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "refund",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 999.99,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 1,
-    "id": "<gen>",
-    "minglerName": "Osama",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 100,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 899.99,
-    "status": "REFUNDED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "IN_ESCROW"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "note": "Dispute upheld",
-      "status": "REFUNDED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "refund again",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot refund a transaction that is refunded."
-   },
-   "success": false
-  }
- },
- {
-  "step": "release",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 13333.34,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Startup Mixer",
-    "gateway": "Safepay",
-    "guests": 4,
-    "id": "<gen>",
-    "minglerName": "Sana Khan",
-    "payout": {
-     "accountTitle": "Kolachi Pvt",
-     "amount": 12000.01,
-     "bank": "HBL",
-     "ibanMasked": "PK36 •••• 6702",
-     "paidAt": "<iso>",
-     "platformFee": 1333.33
-    },
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 1333.33,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 12000.01,
-    "status": "RELEASED",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "IN_ESCROW"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "RELEASED"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
-   },
-   "success": true
-  }
- },
- {
-  "step": "release again",
-  "status": 409,
-  "body": {
-   "error": {
-    "code": "ERR_INVALID_STATE",
-    "message": "Cannot release a transaction that is released."
-   },
-   "success": false
-  }
- },
- {
-  "step": "capture 4",
-  "status": 200,
-  "body": {
-   "data": {
-    "amount": 7500,
-    "createdAt": "<iso>",
-    "currency": "PKR",
-    "eventAt": "<iso>",
-    "eventName": "Interest Table",
-    "gateway": "Safepay",
-    "guests": 3,
-    "id": "<gen>",
-    "minglerName": "Hina",
-    "payoutTo": "PK36 •••• 6702",
-    "platformFee": 750,
-    "platformFeePct": 10,
-    "restaurantId": "<gen>",
-    "restaurantName": "Kolachi",
-    "restaurantNet": 6750,
-    "status": "IN_ESCROW",
-    "timeline": [
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor (sandbox test booking)",
-      "status": "AUTHORIZED"
-     },
-     {
-      "at": "<iso>",
-      "by": "Hira Mansoor",
-      "status": "IN_ESCROW"
-     }
-    ],
-    "tracker": "<gen>",
-    "updatedAt": "<iso>"
+    "seats": 4,
+    "status": "PENDING"
    },
    "success": true
   }
@@ -857,151 +558,135 @@
     },
     "items": [
      {
-      "amount": 7500,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 3,
-      "id": "<gen>",
-      "minglerName": "Hina",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 750,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 6750,
-      "status": "IN_ESCROW",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 999.99,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 1,
-      "id": "<gen>",
-      "minglerName": "Osama",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 100,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 899.99,
-      "status": "REFUNDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Dispute upheld",
-        "status": "REFUNDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 6000,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 2,
-      "id": "<gen>",
-      "minglerName": "Test Mingler",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 600,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 5400,
-      "status": "VOIDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Cancelled in time",
-        "status": "VOIDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 13333.34,
+      "amount": 3333.34,
       "createdAt": "<iso>",
       "currency": "PKR",
       "eventAt": "<iso>",
       "eventName": "Startup Mixer",
       "gateway": "Safepay",
-      "guests": 4,
-      "id": "<gen>",
+      "guests": 1,
+      "kind": "BOOKING",
       "minglerName": "Sana Khan",
-      "payout": {
-       "accountTitle": "Kolachi Pvt",
-       "amount": 12000.01,
-       "bank": "HBL",
-       "ibanMasked": "PK36 •••• 6702",
-       "paidAt": "<iso>",
-       "platformFee": 1333.33
-      },
       "payoutTo": "PK36 •••• 6702",
-      "platformFee": 1333.33,
+      "platformFee": 333.33,
       "platformFeePct": 10,
       "restaurantId": "<gen>",
       "restaurantName": "Kolachi",
-      "restaurantNet": 12000.01,
-      "status": "RELEASED",
+      "restaurantNet": 3000.01,
+      "seatNo": 4,
+      "status": "IN_ESCROW",
       "timeline": [
        {
         "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
+        "by": "Hira Mansoor (test booking)",
         "status": "AUTHORIZED"
        },
        {
         "at": "<iso>",
-        "by": "Hira Mansoor",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
         "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 3,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
        },
        {
         "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "RELEASED"
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
        }
       ],
-      "tracker": "<gen>",
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 2,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 1,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
       "updatedAt": "<iso>"
      }
     ],
@@ -1017,18 +702,18 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
   }
  },
  {
-  "step": "console AUTHORIZED",
+  "step": "console PENDING_PAYMENT",
   "status": 200,
   "body": {
    "data": {
@@ -1051,11 +736,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1074,35 +759,135 @@
     },
     "items": [
      {
-      "amount": 7500,
+      "amount": 3333.34,
       "createdAt": "<iso>",
       "currency": "PKR",
       "eventAt": "<iso>",
-      "eventName": "Interest Table",
+      "eventName": "Startup Mixer",
       "gateway": "Safepay",
-      "guests": 3,
-      "id": "<gen>",
-      "minglerName": "Hina",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
       "payoutTo": "PK36 •••• 6702",
-      "platformFee": 750,
+      "platformFee": 333.33,
       "platformFeePct": 10,
       "restaurantId": "<gen>",
       "restaurantName": "Kolachi",
-      "restaurantNet": 6750,
+      "restaurantNet": 3000.01,
+      "seatNo": 4,
       "status": "IN_ESCROW",
       "timeline": [
        {
         "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
+        "by": "Hira Mansoor (test booking)",
         "status": "AUTHORIZED"
        },
        {
         "at": "<iso>",
-        "by": "Hira Mansoor",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
         "status": "IN_ESCROW"
        }
       ],
-      "tracker": "<gen>",
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 3,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 2,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 1,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
       "updatedAt": "<iso>"
      }
     ],
@@ -1118,11 +903,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1139,53 +924,7 @@
      "mode": "simulator",
      "name": "Safepay"
     },
-    "items": [
-     {
-      "amount": 13333.34,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Startup Mixer",
-      "gateway": "Safepay",
-      "guests": 4,
-      "id": "<gen>",
-      "minglerName": "Sana Khan",
-      "payout": {
-       "accountTitle": "Kolachi Pvt",
-       "amount": 12000.01,
-       "bank": "HBL",
-       "ibanMasked": "PK36 •••• 6702",
-       "paidAt": "<iso>",
-       "platformFee": 1333.33
-      },
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 1333.33,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 12000.01,
-      "status": "RELEASED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "RELEASED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     }
-    ],
+    "items": [],
     "paymentFailures": [],
     "restaurants": [
      {
@@ -1198,11 +937,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1219,46 +958,7 @@
      "mode": "simulator",
      "name": "Safepay"
     },
-    "items": [
-     {
-      "amount": 999.99,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 1,
-      "id": "<gen>",
-      "minglerName": "Osama",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 100,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 899.99,
-      "status": "REFUNDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Dispute upheld",
-        "status": "REFUNDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     }
-    ],
+    "items": [],
     "paymentFailures": [],
     "restaurants": [
      {
@@ -1271,11 +971,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1292,41 +992,7 @@
      "mode": "simulator",
      "name": "Safepay"
     },
-    "items": [
-     {
-      "amount": 6000,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 2,
-      "id": "<gen>",
-      "minglerName": "Test Mingler",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 600,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 5400,
-      "status": "VOIDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Cancelled in time",
-        "status": "VOIDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     }
-    ],
+    "items": [],
     "paymentFailures": [],
     "restaurants": [
      {
@@ -1339,11 +1005,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1373,11 +1039,11 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
+     "platformFees": 0,
+     "refunded": 0,
+     "released": 0
     }
    },
    "success": true
@@ -1396,151 +1062,135 @@
     },
     "items": [
      {
-      "amount": 7500,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 3,
-      "id": "<gen>",
-      "minglerName": "Hina",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 750,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 6750,
-      "status": "IN_ESCROW",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 999.99,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 1,
-      "id": "<gen>",
-      "minglerName": "Osama",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 100,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 899.99,
-      "status": "REFUNDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "IN_ESCROW"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Dispute upheld",
-        "status": "REFUNDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 6000,
-      "createdAt": "<iso>",
-      "currency": "PKR",
-      "eventAt": "<iso>",
-      "eventName": "Interest Table",
-      "gateway": "Safepay",
-      "guests": 2,
-      "id": "<gen>",
-      "minglerName": "Test Mingler",
-      "payoutTo": "PK36 •••• 6702",
-      "platformFee": 600,
-      "platformFeePct": 10,
-      "restaurantId": "<gen>",
-      "restaurantName": "Kolachi",
-      "restaurantNet": 5400,
-      "status": "VOIDED",
-      "timeline": [
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
-        "status": "AUTHORIZED"
-       },
-       {
-        "at": "<iso>",
-        "by": "Hira Mansoor",
-        "note": "Cancelled in time",
-        "status": "VOIDED"
-       }
-      ],
-      "tracker": "<gen>",
-      "updatedAt": "<iso>"
-     },
-     {
-      "amount": 13333.34,
+      "amount": 3333.34,
       "createdAt": "<iso>",
       "currency": "PKR",
       "eventAt": "<iso>",
       "eventName": "Startup Mixer",
       "gateway": "Safepay",
-      "guests": 4,
-      "id": "<gen>",
+      "guests": 1,
+      "kind": "BOOKING",
       "minglerName": "Sana Khan",
-      "payout": {
-       "accountTitle": "Kolachi Pvt",
-       "amount": 12000.01,
-       "bank": "HBL",
-       "ibanMasked": "PK36 •••• 6702",
-       "paidAt": "<iso>",
-       "platformFee": 1333.33
-      },
       "payoutTo": "PK36 •••• 6702",
-      "platformFee": 1333.33,
+      "platformFee": 333.33,
       "platformFeePct": 10,
       "restaurantId": "<gen>",
       "restaurantName": "Kolachi",
-      "restaurantNet": 12000.01,
-      "status": "RELEASED",
+      "restaurantNet": 3000.01,
+      "seatNo": 4,
+      "status": "IN_ESCROW",
       "timeline": [
        {
         "at": "<iso>",
-        "by": "Hira Mansoor (sandbox test booking)",
+        "by": "Hira Mansoor (test booking)",
         "status": "AUTHORIZED"
        },
        {
         "at": "<iso>",
-        "by": "Hira Mansoor",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
         "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 3,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
        },
        {
         "at": "<iso>",
-        "by": "Hira Mansoor",
-        "status": "RELEASED"
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
        }
       ],
-      "tracker": "<gen>",
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 2,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
+      "updatedAt": "<iso>"
+     },
+     {
+      "amount": 3333.34,
+      "createdAt": "<iso>",
+      "currency": "PKR",
+      "eventAt": "<iso>",
+      "eventName": "Startup Mixer",
+      "gateway": "Safepay",
+      "guests": 1,
+      "kind": "BOOKING",
+      "minglerName": "Sana Khan",
+      "payoutTo": "PK36 •••• 6702",
+      "platformFee": 333.33,
+      "platformFeePct": 10,
+      "restaurantId": "<gen>",
+      "restaurantName": "Kolachi",
+      "restaurantNet": 3000.01,
+      "seatNo": 1,
+      "status": "IN_ESCROW",
+      "timeline": [
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "status": "AUTHORIZED"
+       },
+       {
+        "at": "<iso>",
+        "by": "Hira Mansoor (test booking)",
+        "note": "Paid in full; held in escrow",
+        "status": "IN_ESCROW"
+       }
+      ],
       "updatedAt": "<iso>"
      }
     ],
@@ -1553,70 +1203,7 @@
      "authorized": 0,
      "count": 4,
      "currency": "PKR",
-     "inEscrow": 7500,
-     "platformFeePct": 10,
-     "platformFees": 1333.33,
-     "refunded": 999.99,
-     "released": 12000.01
-    }
-   },
-   "success": true
-  }
- },
- {
-  "step": "signup start",
-  "status": 200,
-  "body": {
-   "data": {
-    "codeSent": true
-   },
-   "success": true
-  }
- },
- {
-  "step": "signup verify",
-  "status": 201,
-  "body": {
-   "data": {
-    "partnerUser": {
-     "email": "owner@bbq.pk",
-     "id": "<gen>",
-     "isPrimary": true
-    },
-    "restaurant": {
-     "id": "<gen>",
-     "status": "DRAFT"
-    },
-    "route": "PROFILE_SETUP",
-    "session": {
-     "accessToken": "<jwt>",
-     "expiresIn": 7200,
-     "idToken": "<jwt>",
-     "refreshToken": "<gen>",
-     "tokenType": "Bearer"
-    }
-   },
-   "success": true
-  }
- },
- {
-  "step": "other escrow is empty",
-  "status": 200,
-  "body": {
-   "data": {
-    "gateway": {
-     "environment": "sandbox",
-     "host": "https://sandbox.api.getsafepay.com",
-     "mode": "simulator",
-     "name": "Safepay"
-    },
-    "items": [],
-    "payoutAccount": null,
-    "summary": {
-     "authorized": 0,
-     "count": 0,
-     "currency": "PKR",
-     "inEscrow": 0,
+     "inEscrow": 13333.36,
      "platformFeePct": 10,
      "platformFees": 0,
      "refunded": 0,
@@ -1625,132 +1212,6 @@
    },
    "success": true
   }
- },
- {
-  "step": "change log",
-  "status": 200,
-  "body": [
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Captured payment",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Released payout",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Refunded —  Dispute upheld ",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Captured payment",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Voided hold — Cancelled in time",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "<gen>",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Captured payment",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "test-booking",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Created sandbox booking",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "test-booking",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Created sandbox booking",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "test-booking",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Created sandbox booking",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "test-booking",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Finance",
-    "newVal": "Created sandbox booking",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "update",
-    "admin": "admin@gomingle.com",
-    "data": "Kolachi",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Approvals",
-    "newVal": "Approved",
-    "timestamp": "<stamp>"
-   },
-   {
-    "action": "create",
-    "admin": "admin@gomingle.com",
-    "data": "Premium",
-    "id": "<gen>",
-    "initials": "HM",
-    "module": "Categories",
-    "newVal": "Created category: Premium",
-    "timestamp": "<stamp>"
-   }
-  ]
  },
  {
   "step": "dashboard bookings chart",
@@ -1766,25 +1227,6 @@
     "message": "Authentication required"
    },
    "success": false
-  }
- },
- {
-  "step": "overview legacy list",
-  "status": 200,
-  "body": []
- },
- {
-  "step": "overview legacy restaurant",
-  "status": 404,
-  "body": {
-   "message": "Not found"
-  }
- },
- {
-  "step": "legacy mingler",
-  "status": 404,
-  "body": {
-   "message": "Not found"
   }
  }
 ]

@@ -31,7 +31,13 @@ export function displayDate(value: string | null | undefined): string {
 
 /** A pre-formatted `h:mm A` time, or an em dash when absent. */
 export function displayTime(value: string | null | undefined): string {
-  return value?.trim() || EM_DASH
+  const v = value?.trim()
+  if (!v) return EM_DASH
+  // The wire sends "HH:mm" 24-hour; the portal shows 12-hour, e.g. "7:30 PM".
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v)
+  if (!m || Number(m[1]) > 23) return v
+  const hour = Number(m[1])
+  return `${String(hour % 12 || 12)}:${m[2]} ${hour < 12 ? 'AM' : 'PM'}`
 }
 
 /**
@@ -41,8 +47,8 @@ export function displayTime(value: string | null | undefined): string {
  * bill yet is not a free booking. Reuses J5's `formatPkr` so money reads the same
  * across the portal.
  */
-export function displayBill(billPkr: number | null | undefined): string {
-  return typeof billPkr === 'number' && Number.isFinite(billPkr) ? formatPkr(billPkr) : EM_DASH
+export function displayBill(amount: number | null | undefined): string {
+  return typeof amount === 'number' && Number.isFinite(amount) ? formatPkr(amount) : EM_DASH
 }
 
 /** `120` → `2h`, `90` → `1h 30m`, `45` → `45m`. */
@@ -87,7 +93,11 @@ export function displayAvailabilityMode(mode: string | null | undefined): string
   const raw = mode?.trim()
   if (!raw) return EM_DASH
 
-  const words = raw.toLowerCase().split(/[\s_]+/).filter(Boolean).join(' ')
+  const words = raw
+    .toLowerCase()
+    .split(/[\s_]+/)
+    .filter(Boolean)
+    .join(' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 

@@ -85,13 +85,23 @@
   "step": "GET /admin/api/v1/minglers/m1",
   "status": 404,
   "body": {
-   "message": "Not found"
+   "error": {
+    "code": "ERR_MINGLER_NOT_FOUND",
+    "message": "Mingler not found."
+   },
+   "success": false
   }
  },
  {
   "step": "GET /admin/api/v1/minglers/m1/bookings",
-  "status": 200,
-  "body": []
+  "status": 404,
+  "body": {
+   "error": {
+    "code": "ERR_NOT_FOUND",
+    "message": "No route for GET /admin/api/v1/minglers/m1/bookings"
+   },
+   "success": false
+  }
  },
  {
   "step": "GET /admin/api/v1/minglers/m1/bookings/count-active",
@@ -99,7 +109,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -111,7 +120,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -123,7 +131,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -135,7 +142,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -147,7 +153,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -159,7 +164,6 @@
   "body": {
    "error": {
     "code": "ERR_MINGLER_NOT_FOUND",
-    "details": {},
     "message": "Mingler not found."
    },
    "success": false
@@ -437,58 +441,22 @@
   "status": 200,
   "body": [
    {
-    "appliesTo": "A table with at least 4 seats booked confirms this long before it starts, and cards are charged.",
+    "appliesTo": "Paid bookings are confirmed this long before the event starts. Until then a Mingler can cancel for a full refund; after it, bookings can't be cancelled or refunded.",
     "group": "Bookings",
     "key": "<gen>",
-    "name": "Auto-confirm window",
+    "name": "Booking confirmation",
     "source": "PLATFORM_FIXED",
     "unit": "hours",
     "value": 24
    },
    {
-    "appliesTo": "A Pending table still under 4 seats is cancelled this long before it starts; holds are released.",
+    "appliesTo": "How often bookings are confirmed, unpaid bookings cancelled at the start time, and started tables completed.",
     "group": "Bookings",
     "key": "<gen>",
-    "name": "Auto-cancel check",
-    "source": "PLATFORM_FIXED",
-    "unit": "hours",
-    "value": 4
-   },
-   {
-    "appliesTo": "No new bookings this close to the start; seats are re-checked.",
-    "group": "Bookings",
-    "key": "<gen>",
-    "name": "Booking window closes",
-    "source": "PLATFORM_FIXED",
-    "unit": "hours",
-    "value": 2
-   },
-   {
-    "appliesTo": "Staff can mark guests as arrived from this long before the start.",
-    "group": "Check-in",
-    "key": "<gen>",
-    "name": "Check-in opens",
+    "name": "Booking check",
     "source": "PLATFORM_FIXED",
     "unit": "minutes",
-    "value": 60
-   },
-   {
-    "appliesTo": "After the start, bookings not checked in by then are marked no-show automatically.",
-    "group": "Check-in",
-    "key": "<gen>",
-    "name": "No-show grace period",
-    "source": "PLATFORM_FIXED",
-    "unit": "minutes",
-    "value": 60
-   },
-   {
-    "appliesTo": "Default; each restaurant sets its own on its No-show policy (up to 168 hours).",
-    "group": "Bookings",
-    "key": "<gen>",
-    "name": "Restaurant's cancellation window",
-    "source": "PER_RESTAURANT",
-    "unit": "hours",
-    "value": 24
+    "value": 15
    },
    {
     "appliesTo": "How long an emailed reset code stays valid.",

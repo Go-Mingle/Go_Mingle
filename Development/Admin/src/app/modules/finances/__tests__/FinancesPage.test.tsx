@@ -280,8 +280,8 @@ describe('FinancesPage', () => {
     await screen.findByText('Alpha')
     const user = userEvent.setup()
     const filterTriggers = document.querySelectorAll('.ant-table-filter-trigger')
-    // Date column is the 5th filterable trigger (bookingId, restaurant, mingler, interestTable, date)
-    await user.click(filterTriggers[4])
+    // Date column is the 4th filterable trigger (bookingId, restaurant, interestTable, date)
+    await user.click(filterTriggers[3])
     const inputs = document.querySelectorAll('.ant-picker-input input')
     if (inputs[0] && inputs[1]) {
       await user.type(inputs[0] as HTMLElement, '2024-01-01')
@@ -494,7 +494,7 @@ describe('FinancesPage', () => {
     const user = userEvent.setup()
 
     const filterTriggers = document.querySelectorAll('.ant-table-filter-trigger')
-    await user.click(filterTriggers[4])
+    await user.click(filterTriggers[3])
     const inputs = document.querySelectorAll('.ant-picker-input input')
     await user.type(inputs[0] as HTMLElement, '2020-01-01')
     await user.keyboard('{Enter}')

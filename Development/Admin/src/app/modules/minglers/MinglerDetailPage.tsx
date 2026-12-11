@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { message } from 'antd'
-import { ArrowLeft } from '@phosphor-icons/react'
+import { Modal, message } from 'antd'
+import { ArrowLeft, PencilSimple, Trash } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import type { MinglerIdentity } from './components/types'
 import { HERO_STATUS_CONFIG } from './components/utils'
@@ -12,7 +12,11 @@ import {
   useReactivateMinglerMutation,
   useActiveBookingsCountQuery,
   useSetProminglerMutation,
+  useUpdateMinglerMutation,
+  useDeleteMinglerMutation,
 } from './hooks/useMinglersQuery'
+import { MinglerFormModal } from './components/MinglerFormModal'
+import { AppButton } from '../../atoms/AppButton'
 import { MinglerHero } from './components/MinglerHero'
 import { MinglerDetailTabs } from './components/MinglerDetailTabs'
 import { SuspendModal } from './components/SuspendModal'
@@ -40,6 +44,10 @@ export function MinglerDetailPage() {
   const [suspendModal, setSuspendModal] = useState(false)
   const [suspendReason, setSuspendReason] = useState('')
   const [unsuspendModal, setUnsuspendModal] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const updateMutation = useUpdateMinglerMutation()
+  const deleteMutation = useDeleteMinglerMutation()
 
   const authUser = useAppSelector((s) => s.auth.user)
   const userRole = getRoleFromUser(authUser)
@@ -54,7 +62,7 @@ export function MinglerDetailPage() {
   const suspendMutation = useSuspendMinglerMutation()
   const reactivateMutation = useReactivateMinglerMutation()
   const setProminglerMutation = useSetProminglerMutation()
-  const { data: activeBookingsCount } = useActiveBookingsCountQuery(id, suspendModal)
+  const { data: activeBookingsCount } = useActiveBookingsCountQuery(id, suspendModal || deleteOpen)
 
   if (isLoading) return <LoadingState label={t('status.loading', { ns: 'common' })} />
   if (!mingler) return null
@@ -175,7 +183,75 @@ export function MinglerDetailPage() {
           setSuspendModal(true)
         }}
         onUnsuspend={() => setUnsuspendModal(true)}
+        extraActions={
+          <>
+            <AppButton
+              variant="neutral"
+              onClick={() => {
+                updateMutation.reset()
+                setEditOpen(true)
+              }}
+            >
+              <PencilSimple size={15} /> {t('form.edit')}
+            </AppButton>
+            <AppButton variant="neutral" onClick={() => setDeleteOpen(true)}>
+              <Trash size={15} /> {t('form.delete')}
+            </AppButton>
+          </>
+        }
       />
+
+      <MinglerFormModal
+        open={editOpen}
+        initial={mingler.profile}
+        loading={updateMutation.isPending}
+        error={updateMutation.error}
+        onCancel={() => setEditOpen(false)}
+        onSubmit={(body) =>
+          updateMutation.mutate(
+            { id: mingler.id, body },
+            {
+              onSuccess: (updated) => {
+                setEditOpen(false)
+                void messageApi.success(t('messages.updated', { name: updated.fullName }))
+              },
+              onError: (err) =>
+                void messageApi.error(getApiErrorMessage(err, t('common:errors.genericError'))),
+            },
+          )
+        }
+      />
+
+      <Modal
+        open={deleteOpen}
+        title={t('form.deleteTitle', { name: mingler.fullName })}
+        okText={t('form.delete')}
+        okButtonProps={{ danger: true }}
+        cancelText={t('common:buttons.cancel')}
+        confirmLoading={deleteMutation.isPending}
+        onCancel={() => setDeleteOpen(false)}
+        onOk={() =>
+          deleteMutation.mutate(mingler.id, {
+            onSuccess: (result) => {
+              setDeleteOpen(false)
+              // The page closes, so the global message carries the confirmation.
+              void message.success(
+                t('messages.deleted', { name: mingler.fullName, count: result.bookingsCancelled }),
+              )
+              void navigate('/minglers')
+            },
+            onError: (err) =>
+              void messageApi.error(getApiErrorMessage(err, t('common:errors.genericError'))),
+          })
+        }
+      >
+        <p className="m-0 text-sm text-(--color-text-secondary)">{t('form.deleteBody')}</p>
+        {(activeBookingsCount ?? 0) > 0 && (
+          <p className="mt-3 mb-0 text-sm text-(--color-warning)">
+            {t('form.deleteOpenBookings', { count: activeBookingsCount })}
+          </p>
+        )}
+      </Modal>
 
       <MinglerDetailTabs
         minglerId={mingler.id}

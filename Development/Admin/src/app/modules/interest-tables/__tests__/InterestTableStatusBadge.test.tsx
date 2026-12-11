@@ -43,7 +43,7 @@ describe('InterestTableStatusBadge', () => {
   it('uses the booking explanation for a booking', async () => {
     renderWithProviders(<InterestTableStatusBadge status="COMPLETED" kind="booking" />)
     await userEvent.hover(screen.getByText('Completed'))
-    expect(await screen.findByText('Checked in. The dinner took place.')).toBeInTheDocument()
+    expect(await screen.findByText('The event took place.')).toBeInTheDocument()
   })
 
   it('treats an unknown status as a draft', () => {

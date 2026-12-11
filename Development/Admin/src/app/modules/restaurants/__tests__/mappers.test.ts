@@ -81,10 +81,10 @@ describe('reviewsMappers', () => {
       isTickProMingler: false,
       prominglerLabel: null,
       status: 'CONFIRMED',
-      billPkr: 240,
+      amountPkr: 240,
     }
     expect(bookingDetailToBooking(full)).toMatchObject({ bookingId: 'BK-1', bill: 240 })
-    const bare = bookingDetailToBooking({ ...full, menuOption: null, billPkr: null })
+    const bare = bookingDetailToBooking({ ...full, menuOption: null, amountPkr: null })
     expect(bare.comboName).toBeUndefined()
     expect(bare.bill).toBe(0)
   })

@@ -31,7 +31,7 @@ const makeBooking = (overrides: Partial<AdminBooking> = {}): AdminBooking => ({
   date: '15-01-2026',
   time: '7:30 PM',
   status: 'CONFIRMED',
-  billPkr: 200,
+  amountPkr: 200,
   ...overrides,
 })
 

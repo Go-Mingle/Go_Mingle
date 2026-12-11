@@ -44,8 +44,18 @@ describe('admin super-admin CRUD', () => {
     }, admin)
     return it.id as string
   }
-  const book = (interestTableId: string, minglerName: string, seats: number) =>
-    call('POST', `${A}/admin/bookings/sandbox`, { interestTableId, minglerName, seats }, admin)
+  // Bookings are made for Minglers added in the Admin Panel: one per name, made on first use.
+  const minglerIds = new Map<string, Promise<string>>()
+  const minglerFor = (fullName: string) => {
+    if (!minglerIds.has(fullName)) {
+      const n = minglerIds.size
+      const slug = fullName.toLowerCase().replace(/[^a-z]+/g, '.')
+      minglerIds.set(fullName, must('POST', `${A}/minglers`, { fullName, email: `${slug}@example.com`, phone: `0300${String(1000000 + n).slice(1).padStart(7, '0')}` }, admin).then((m) => m.id as string))
+    }
+    return minglerIds.get(fullName)!
+  }
+  const book = async (interestTableId: string, minglerName: string, seats: number) =>
+    call('POST', `${A}/admin/bookings/sandbox`, { interestTableId, minglerId: await minglerFor(minglerName), seats }, admin)
   const seatsBooked = async (id: string) => (await must('GET', `${A}/interest-tables/${id}`, undefined, admin)).seatsBooked as number
   const heldFor = async (minglerName: string) =>
     ((await must('GET', `${A}/escrow`, undefined, admin)).items as Array<{ minglerName: string; status: string }>).filter(
@@ -69,9 +79,7 @@ describe('admin super-admin CRUD', () => {
     await must('POST', `${R}/photos`, { uploadRef: target.uploadRef }, partner)
     await must('PUT', `${R}/payout-account`, { accountTitle: 'Kolachi Pvt Ltd', bankName: 'HBL', iban: 'PK36SCBL0000001123456702' }, partner)
     tableId = (await must('POST', `${R}/tables`, { name: 'Window Table' }, partner)).id
-    menuId = (await must('POST', `${R}/menu-options`, { name: 'Signature Set', pricePkr: 3500, courses: [{ course: 'Main', choose: 1, options: ['Biryani', 'Tikka'] }] }, partner)).id
-    // A no-show penalty, so every booking places card holds that must not leak.
-    await must('PUT', `${R}/no-show-policy`, { penaltyPerSeatPkr: 1500, cancellationWindowHours: 24 }, partner)
+    menuId = (await must('POST', `${R}/menu-options`, { name: 'Signature Set', pricePkr: 3500, courses: [{ course: 'Main', choose: 1, options: ['Biryani', 'Tikka'] }] }, partner)).comboId
     await must('POST', `${R}/submit`, undefined, partner)
     rid = (await must('GET', R, undefined, partner)).id
     const category = await must('POST', `${A}/categories`, { name: 'Premium', commissionRate: 12, interestTablesPerMonth: 20 }, admin)
@@ -146,7 +154,7 @@ describe('admin super-admin CRUD', () => {
   })
 
   describe('booking seats', () => {
-    it('adds and removes seats, keeping one card hold per seat and the table count right', async () => {
+    it('adds and removes seats, keeping one payment per seat and the table count right', async () => {
       const id = await tableFor4('Chai and Chess')
       const made = await book(id, 'Hamza Seats', 1)
       expect(made.status).toBe(201)
@@ -179,8 +187,8 @@ describe('admin super-admin CRUD', () => {
 
   it('lists every platform timer with its value', async () => {
     const timers = (await call('GET', '/admin/api/timer-settings', undefined, admin)).json as { key: string; value: number; source: string }[]
-    expect(timers.find((t) => t.key === 'auto-cancel')).toMatchObject({ value: 4, source: 'PLATFORM_FIXED' })
-    expect(timers.find((t) => t.key === 'check-in-opens')?.value).toBe(60)
-    expect(timers.find((t) => t.key === 'cancellation-window')?.source).toBe('PER_RESTAURANT')
+    expect(timers.find((t) => t.key === 'confirm-window')).toMatchObject({ value: 24, source: 'PLATFORM_FIXED' })
+    expect(timers.find((t) => t.key === 'booking-check')?.value).toBe(15)
+    expect(timers.some((t) => t.source === 'PER_RESTAURANT')).toBe(false)
   })
 })

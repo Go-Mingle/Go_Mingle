@@ -151,6 +151,57 @@ export interface MinglerAboutInfo {
   enneagramType?: string
 }
 
+/**
+ * The editable record behind a Mingler, as the Create and Edit Mingler form
+ * sends and receives it. The choices follow the Mingler app's onboarding and
+ * profile screens.
+ */
+export interface MinglerProfileInput {
+  fullName: string
+  email: string
+  /** Pakistani mobile number; the server stores it as +923XXXXXXXXX. */
+  phone: string
+  /** YYYY-MM-DD; Minglers are 18 or older. */
+  dateOfBirth?: string | null
+  gender?: MinglerGender | null
+  city?: string | null
+  area?: string | null
+  /** 3 to 10 interest ids, or none yet. */
+  interestIds?: string[]
+  restrictions?: MinglerRestriction[]
+  /** Up to 3. */
+  favouriteCuisines?: MinglerCuisine[]
+  about?: {
+    energyDrive?: MinglerEnergyDrive
+    profession?: string
+    professionIndustry?: string
+    children?: number
+    footballTeam?: string
+    budget?: string
+    pets?: string
+    enneagramType?: string
+  }
+  /** Preference question id → chosen option ids. */
+  preferences?: Record<string, string[]>
+  isProMingler?: boolean
+}
+
+export const MINGLER_GENDERS = ['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY'] as const
+export type MinglerGender = (typeof MINGLER_GENDERS)[number]
+export const MINGLER_RESTRICTIONS = ['Halal', 'Vegetarian', 'Vegan', 'No beef'] as const
+export type MinglerRestriction = (typeof MINGLER_RESTRICTIONS)[number]
+export const MINGLER_CUISINES = ['Pakistani', 'Thai', 'French', 'Korean', 'Italian'] as const
+export type MinglerCuisine = (typeof MINGLER_CUISINES)[number]
+export const MINGLER_ENERGY_DRIVES = ['Introvert', 'Extrovert'] as const
+export type MinglerEnergyDrive = (typeof MINGLER_ENERGY_DRIVES)[number]
+
+export interface MinglerDeleteResult {
+  id: string
+  deleted: true
+  /** Bookings not yet confirmed, cancelled and refunded. */
+  bookingsCancelled: number
+}
+
 export interface MinglerDetail {
   id: string
   fullName: string
@@ -166,6 +217,8 @@ export interface MinglerDetail {
   totalBookings: number
   loyaltyPoints: number
   about?: MinglerAboutInfo
+  /** The editable record, for the Edit Mingler form. */
+  profile?: MinglerProfileInput
 }
 
 // ── Suspend / Reactivate / Promingler (POST/PATCH /api/v1/minglers/:id/*) ─
@@ -250,7 +303,7 @@ export interface AdminBooking {
   /** Pre-formatted e.g. "7:30 PM", rendered as supplied. */
   time: string
   status: AdminBookingStatus
-  billPkr: number | null
+  amountPkr: number | null
 }
 
 export type AdminBookingsSortBy = 'date' | 'status' | 'mingler' | 'restaurant'

@@ -183,7 +183,7 @@ describe('listBookings (endpoint 4)', () => {
   it('reports a null bill for an uncharged booking', async () => {
     const { items } = await svc.listBookings('it-1')
 
-    expect(items.find((item) => item.bookingRef === 'BK-10045')?.billPkr).toBeNull()
+    expect(items.find((item) => item.bookingRef === 'BK-10045')?.amountPkr).toBeNull()
   })
 
   it('returns an empty list for a table with no bookings', async () => {

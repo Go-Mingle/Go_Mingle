@@ -79,12 +79,19 @@ test('finances and escrow match the API and the Admin Panel', async ({ page }) =
   const escrow = unwrap(await ok('GET', `${PARTNER_API}/escrow`, P))
   const adminEscrow = unwrap(await ok('GET', `${ADMIN_API}/escrow`, A))
   // One restaurant on the platform: both portals must agree on every total.
-  expect(escrow.summary).toEqual(adminEscrow.summary)
+  // The fee rate differs by design: the restaurant sees its own category's rate,
+  // the Admin Panel the rate actually taken across payouts so far.
+  const { platformFeePct: myPct, ...mine } = escrow.summary
+  const { platformFeePct: _platformPct, ...platform } = adminEscrow.summary
+  expect(mine).toEqual(platform)
+  void _platformPct
+  const category = unwrap(await ok('GET', `${PARTNER_API}/restaurant`, P)).category
+  if (category?.commissionRate !== undefined) expect(myPct).toBe(category.commissionRate)
 
   await page.goto('/finances')
   await settle(page)
   const text = await screenText(page)
-  for (const amount of [escrow.summary.authorized, escrow.summary.inEscrow, escrow.summary.released]) expect(text).toContain(`PKR ${grouped(amount)}`)
+  for (const amount of [escrow.summary.inEscrow, escrow.summary.released]) expect(text).toContain(`PKR ${grouped(amount)}`)
   expect(text).toContain(`${escrow.summary.platformFeePct}% GoMingle fee`)
   expect(text).toContain(escrow.payoutAccount.iban)
 
@@ -114,7 +121,8 @@ test('dashboard figures match the API and the Admin Panel', async ({ page }) => 
   const platform = unwrap(await ok('GET', `${API_URL}/admin/api/dashboard/overview?days=30`, A))
   // One restaurant on the platform: its dashboard and the platform's agree.
   expect(mine.kpis).toEqual(platform.kpis)
-  expect(mine.escrow).toEqual(platform.escrow)
+  // Same money; the fee rate is the restaurant's own on its dashboard.
+  expect({ ...mine.escrow, feePct: 0 }).toEqual({ ...platform.escrow, feePct: 0 })
   expect(mine.topRestaurants, 'a restaurant never sees the ranking').toBeUndefined()
 
   await page.goto('/dashboard')

@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { lazy, Suspense } from 'react'
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AppShell } from './layout/AppShell'
 import { AuthGuard } from './AuthGuard'
 import { PermissionGuard } from './PermissionGuard'
@@ -8,6 +8,7 @@ import { LandingRedirect } from './LandingRedirect'
 import { ErrorBoundary } from './ErrorBoundary'
 import { LoadingState } from './molecules/LoadingState'
 import { ROUTES } from '../configs/routes'
+import { FEATURES } from '../configs/features'
 
 const LoginPage = lazy(() =>
   import('./modules/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
@@ -233,10 +234,14 @@ export const router = createBrowserRouter([
       },
       {
         path: '/loyalty',
-        element: wrap(
-          <PermissionGuard module="LOYALTY_CONFIGURATION">
-            <LoyaltyPage />
-          </PermissionGuard>,
+        element: FEATURES.loyalty ? (
+          wrap(
+            <PermissionGuard module="LOYALTY_CONFIGURATION">
+              <LoyaltyPage />
+            </PermissionGuard>,
+          )
+        ) : (
+          <Navigate to="/dashboard" replace />
         ),
       },
       {

@@ -10,8 +10,8 @@ import type { InterestTableBooking } from '../types'
 
 /**
  * Cancel several bookings of one interest table at once (GM-345). Each
- * cancellation releases its card holds and refunds the Mingler, as a single
- * cancel does.
+ * cancellation refunds the Mingler in full, as a single cancel does. Only
+ * bookings not yet confirmed can be cancelled.
  */
 export function InterestTableBookingsBulk({
   selected,

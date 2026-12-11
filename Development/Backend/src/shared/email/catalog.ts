@@ -48,11 +48,9 @@ const P = {
   partnerSignupUrl: { name: 'partnerSignupUrl', description: 'Partner Portal sign-up link', sample: 'https://gomingle-partner.vercel.app/signup' },
   adminPortalUrl: { name: 'adminPortalUrl', description: 'Admin Panel link', sample: 'https://gomingle-admin.vercel.app' },
   eventName: { name: 'eventName', description: 'Interest table name', sample: 'Startup Mixer' },
-  eventDate: { name: 'eventDate', description: 'Date and time of the dinner (Pakistan time)', sample: 'Fri 20 Nov 2026, 7:30 pm' },
-  emptySeats: { name: 'emptySeats', description: 'Seats that stayed empty', sample: '2' },
+  eventDate: { name: 'eventDate', description: 'Date and time of the event (Pakistan time)', sample: 'Fri 20 Nov 2026, 7:30 pm' },
   seats: { name: 'seats', description: 'Seats booked', sample: '4' },
-  penaltyPerSeat: { name: 'penaltyPerSeat', description: 'Penalty for one empty seat', sample: 'PKR 1,500' },
-  penaltyTotal: { name: 'penaltyTotal', description: 'Total penalty charged to the card', sample: 'PKR 3,000' },
+  bookingAmount: { name: 'bookingAmount', description: 'What the Mingler paid for the booking', sample: 'PKR 7,000' },
   approvalUrl: { name: 'approvalUrl', description: 'Link to the application', sample: 'https://gomingle-admin.vercel.app/approval-queue' },
 } satisfies Record<string, Placeholder>
 
@@ -219,16 +217,16 @@ export const TEMPLATE_DEFAULTS: TemplateDefault[] = [
 
   // ── Minglers ──────────────────────────────────────────────────────────────
   {
-    key: 'mingler_no_show_penalty',
+    key: 'mingler_booking_confirmed',
     audience: 'mingler',
-    name: 'No-show penalty charged',
-    description: "Sent to a Mingler when seats they booked stayed empty and the restaurant's no-show penalty was charged.",
+    name: 'Booking confirmed',
+    description: 'Sent to a Mingler 24 hours before the event, when their paid booking is confirmed and can no longer be cancelled or refunded.',
     required: false,
-    placeholders: [P.name, P.restaurantName, P.eventName, P.eventDate, P.emptySeats, P.seats, P.penaltyPerSeat, P.penaltyTotal, P.bookingRef],
-    subject: 'No-show penalty for {{restaurantName}} ({{bookingRef}})',
-    heading: 'We missed you at {{restaurantName}}',
+    placeholders: [P.name, P.restaurantName, P.eventName, P.eventDate, P.seats, P.bookingAmount, P.bookingRef],
+    subject: 'Your booking at {{restaurantName}} is confirmed ({{bookingRef}})',
+    heading: 'See you at {{restaurantName}}',
     body:
-      'Hi {{name}},\n\n{{emptySeats}} of the {{seats}} seats you booked at {{eventName}}, {{restaurantName}} on {{eventDate}} stayed empty.\n\nUnder the restaurant\'s no-show policy we charged {{penaltyPerSeat}} for each empty seat, {{penaltyTotal}} in total, to the card you booked with.\n\nBooking reference: {{bookingRef}}',
+      'Hi {{name}},\n\nYour booking for {{seats}} seat(s) at {{eventName}}, {{restaurantName}} on {{eventDate}} is confirmed.\n\nYou paid {{bookingAmount}} when you booked. As the event is now less than 24 hours away, the booking can no longer be cancelled or refunded.\n\nBooking reference: {{bookingRef}}',
     buttonLabel: '',
     buttonUrl: null,
   },

@@ -93,11 +93,17 @@ async function fillDateViaInput(user: ReturnType<typeof userEvent.setup>, dateTe
   fireEvent.keyDown(dateInput, { key: 'Enter', code: 'Enter' })
 }
 
+/** The picker shows 12-hour time, so "19:00" is typed as "7:00 PM". */
+const to12Hour = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return `${String(h % 12 || 12)}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
+}
+
 async function fillTimeViaInput(user: ReturnType<typeof userEvent.setup>, timeText: string) {
   const timeInput = document.querySelector('#startTime') as HTMLInputElement
   await user.click(timeInput)
   await user.clear(timeInput)
-  await user.type(timeInput, timeText)
+  await user.type(timeInput, to12Hour(timeText))
   fireEvent.keyDown(timeInput, { key: 'Enter', code: 'Enter' })
 }
 
@@ -270,7 +276,7 @@ describe('CreateInterestTableModal', () => {
       await fillTimeViaInput(user, '19:00')
       await setDurationHours(user, 2)
       await waitFor(() => {
-        expect(screen.getByText(/19:00 - 21:00/)).toBeInTheDocument()
+        expect(screen.getByText(/7:00 PM - 9:00 PM/)).toBeInTheDocument()
       })
     })
 
@@ -282,7 +288,7 @@ describe('CreateInterestTableModal', () => {
       await fillTimeViaInput(user, '23:00')
       await setDurationHours(user, 3)
       await waitFor(() => {
-        expect(screen.getByText(/23:00 - 02:00/)).toBeInTheDocument()
+        expect(screen.getByText(/11:00 PM - 2:00 AM/)).toBeInTheDocument()
       })
     })
   })
@@ -460,9 +466,15 @@ describe('CreateInterestTableModal', () => {
             (li) => li.querySelector('.ant-picker-time-panel-cell-inner')?.textContent === hour,
           ) as HTMLElement | undefined
 
-        // "now" is pinned to 14:00, so 09 is disabled in the hour column, 20 is not.
+        // "now" is pinned to 14:00 and the picker is 12-hour: 9 AM has gone by.
         expect(cellFor('09')?.className).toContain('ant-picker-time-panel-cell-disabled')
-        expect(cellFor('20')?.className).not.toContain('ant-picker-time-panel-cell-disabled')
+        // The PM half still has times to pick.
+        const pm = Array.from(
+          document.querySelectorAll(
+            '.ant-picker-dropdown:not(.ant-picker-dropdown-hidden) .ant-picker-time-panel-cell',
+          ),
+        ).find((li) => li.textContent === 'PM') as HTMLElement | undefined
+        expect(pm?.className).not.toContain('ant-picker-time-panel-cell-disabled')
       })
     })
   })

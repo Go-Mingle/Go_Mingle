@@ -281,3 +281,10 @@ button:focus-visible,
   --tint-violet-fg: #c9b8ff;
   --tint-neutral-bg: #251f44;
 }
+
+/* Google's sign-in button is an iframe. On a dark page a light iframe gets an
+   opaque white backdrop; keeping the frame's colour scheme light lets its own
+   rounded button show on the page without that box. */
+.gm-google-slot iframe {
+  color-scheme: light;
+}

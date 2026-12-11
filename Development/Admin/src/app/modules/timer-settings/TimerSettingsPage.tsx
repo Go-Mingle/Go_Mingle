@@ -7,9 +7,8 @@ import type { PlatformTimer } from './services'
 
 /**
  * Every timer the platform runs and its value (GM-342). The booking windows are
- * platform-fixed in the requirements, so this screen explains them rather than
- * offering to change them; a restaurant's own cancellation window is set on
- * its No-show policy.
+ * platform-fixed in the requirements and the same for every restaurant, so
+ * this screen explains them rather than offering to change them.
  */
 export function TimerSettingsPage() {
   const { t } = useTranslation('timer-settings')

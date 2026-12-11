@@ -83,8 +83,12 @@ export function SeatMap({
               cy={c + Math.sin(angle) * ring}
               r={seats > 10 ? 5.5 : 7}
               // Guests in the brand's candle and mint; open seats wait as outlines.
-              fill={filled ? (i % 2 ? 'var(--brand-cool)' : 'var(--brand-warm)') : 'var(--color-card)'}
-              stroke={filled ? (i % 2 ? 'var(--brand-cool)' : 'var(--brand-warm)') : 'var(--brand-warm)'}
+              fill={
+                filled ? (i % 2 ? 'var(--brand-cool)' : 'var(--brand-warm)') : 'var(--color-card)'
+              }
+              stroke={
+                filled ? (i % 2 ? 'var(--brand-cool)' : 'var(--brand-warm)') : 'var(--brand-warm)'
+              }
               strokeOpacity={filled ? 1 : 0.55}
               strokeWidth={2}
               className={animate ? 'gm-seat gm-seat-in' : 'gm-seat'}

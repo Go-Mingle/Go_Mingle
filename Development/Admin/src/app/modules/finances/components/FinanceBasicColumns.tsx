@@ -29,10 +29,7 @@ const textStyle = {
   },
 }
 
-function buildBasicColumns(
-  queryParams: ListFinancesQueryParams,
-  onMinglerClick?: (record: FinanceRecord) => void,
-) {
+function buildBasicColumns(queryParams: ListFinancesQueryParams) {
   const t = i18n.t.bind(i18n)
 
   const bookingId: ColumnType<FinanceRecord> = {
@@ -51,46 +48,14 @@ function buildBasicColumns(
     ),
   }
 
-  const mingler: ColumnType<FinanceRecord> = {
-    title: t('finances:table.headers.mingler'),
-    dataIndex: 'mingler',
-    key: 'mingler',
-    align: 'left' as const,
-    sorter: true,
-    sortOrder: columnSortOrder(queryParams, 'mingler'),
-    sortIcon: tableSortIcon,
-    filterDropdown: searchFilterDropdown(t('finances:search.mingler')),
-    filterIcon: searchFilterIcon,
-    filteredValue: searchFilteredValue(queryParams, 'mingler'),
-    render: (name: string, record: FinanceRecord) => {
-      const clickable = !!onMinglerClick && !!record.minglerId
-      return (
-        <span
-          role={clickable ? 'button' : undefined}
-          onClick={
-            clickable
-              ? (e) => {
-                  e.stopPropagation()
-                  onMinglerClick(record)
-                }
-              : undefined
-          }
-          style={{
-            ...textStyle.base,
-            color: clickable ? 'var(--color-accent)' : 'var(--color-text-secondary)',
-            cursor: clickable ? 'pointer' : 'default',
-          }}
-          onMouseEnter={(e) => {
-            if (clickable) e.currentTarget.style.textDecoration = 'underline'
-          }}
-          onMouseLeave={(e) => {
-            if (clickable) e.currentTarget.style.textDecoration = 'none'
-          }}
-        >
-          {name}
-        </span>
-      )
-    },
+  const seats: ColumnType<FinanceRecord> = {
+    title: t('finances:table.headers.seats'),
+    dataIndex: 'seats',
+    key: 'seats',
+    align: 'right' as const,
+    render: (n?: number) => (
+      <span className="tabular-nums text-[var(--color-text-secondary)]">{n ?? '—'}</span>
+    ),
   }
 
   const interestTable: ColumnType<FinanceRecord> = {
@@ -178,12 +143,9 @@ function buildBasicColumns(
     ),
   }
 
-  return { bookingId, mingler, interestTable, date, totalAmount, partnerShare, gomingleShare }
+  return { bookingId, seats, interestTable, date, totalAmount, partnerShare, gomingleShare }
 }
 
-export function buildBasicFinanceColumns(
-  queryParams: ListFinancesQueryParams,
-  onMinglerClick?: (record: FinanceRecord) => void,
-) {
-  return buildBasicColumns(queryParams, onMinglerClick)
+export function buildBasicFinanceColumns(queryParams: ListFinancesQueryParams) {
+  return buildBasicColumns(queryParams)
 }

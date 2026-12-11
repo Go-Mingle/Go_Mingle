@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import {
   pakistanNow,
   toDateRange,
+  formatClockTime,
   formatKarachiDateTime,
   formatNotificationDateTime,
   formatTableDateTime,
@@ -49,19 +50,19 @@ describe('toDateRange', () => {
 })
 
 describe('formatKarachiDateTime', () => {
-  it('formats an ISO UTC string as DD-MM-YYYY HH:MM in Karachi time (UTC+5)', () => {
+  it('formats an ISO UTC string as DD-MM-YYYY h:mm AM/PM in Karachi time (UTC+5)', () => {
     // 2026-06-05T10:30:00Z → 14:30 in Karachi (UTC+5)
-    expect(formatKarachiDateTime('2026-06-05T10:30:00.000Z')).toBe('05-06-2026 15:30')
+    expect(formatKarachiDateTime('2026-06-05T10:30:00.000Z')).toBe('05-06-2026 3:30 PM')
   })
 
   it('handles a midnight UTC time correctly', () => {
     // 2026-01-01T00:00:00Z → 04:00 in Karachi (UTC+5)
-    expect(formatKarachiDateTime('2026-01-01T00:00:00.000Z')).toBe('01-01-2026 05:00')
+    expect(formatKarachiDateTime('2026-01-01T00:00:00.000Z')).toBe('01-01-2026 5:00 AM')
   })
 
   it('zero-pads single-digit days and months', () => {
     // 2026-03-02T06:00:00Z → 10:00 in Karachi
-    expect(formatKarachiDateTime('2026-03-02T06:00:00.000Z')).toBe('02-03-2026 11:00')
+    expect(formatKarachiDateTime('2026-03-02T06:00:00.000Z')).toBe('02-03-2026 11:00 AM')
   })
 
   it('returns the raw string for a non-ISO display-ready value without throwing', () => {
@@ -72,6 +73,22 @@ describe('formatKarachiDateTime', () => {
 
   it('returns the raw string for a completely unparseable value', () => {
     expect(formatKarachiDateTime('not-a-date')).toBe('not-a-date')
+  })
+})
+
+describe('formatClockTime', () => {
+  it('shows an HH:mm time as 12-hour', () => {
+    expect(formatClockTime('19:30')).toBe('7:30 PM')
+    expect(formatClockTime('00:05')).toBe('12:05 AM')
+    expect(formatClockTime('12:00')).toBe('12:00 PM')
+    expect(formatClockTime('09:00:00')).toBe('9:00 AM')
+  })
+
+  it('leaves anything else as it is', () => {
+    expect(formatClockTime('7:30 PM')).toBe('7:30 PM')
+    expect(formatClockTime('25:00')).toBe('25:00')
+    expect(formatClockTime('')).toBe('')
+    expect(formatClockTime(undefined)).toBe('')
   })
 })
 

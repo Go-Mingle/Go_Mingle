@@ -116,7 +116,7 @@ function seedGetHandlers(table: Record<string, unknown> = draftTable()) {
               date: '20-08-2026',
               time: '7:30 PM',
               status: 'CONFIRMED',
-              billPkr: 200,
+              amountPkr: 200,
             },
           ],
           pagination: { page: 1, pageSize: 50, totalRecords: 1, totalPages: 1 },

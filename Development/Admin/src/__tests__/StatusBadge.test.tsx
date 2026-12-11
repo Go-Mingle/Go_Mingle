@@ -23,11 +23,6 @@ describe('StatusBadge', () => {
     expect(screen.getByText('Deactivated')).toBeTruthy()
   })
 
-  it('renders no-show badge', () => {
-    render(<StatusBadge variant="no-show" />)
-    expect(screen.getByText('No-show')).toBeTruthy()
-  })
-
   it('renders completed badge', () => {
     render(<StatusBadge variant="completed" />)
     expect(screen.getByText('Completed')).toBeTruthy()

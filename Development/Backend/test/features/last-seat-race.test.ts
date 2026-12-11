@@ -44,8 +44,18 @@ describe('the last seat at a table', () => {
     }, admin)
     return it.id as string
   }
-  const book = (interestTableId: string, minglerName: string, seats: number) =>
-    call('POST', `${A}/admin/bookings/sandbox`, { interestTableId, minglerName, seats }, admin)
+  // Bookings are made for Minglers added in the Admin Panel: one per name, made on first use.
+  const minglerIds = new Map<string, Promise<string>>()
+  const minglerFor = (fullName: string) => {
+    if (!minglerIds.has(fullName)) {
+      const n = minglerIds.size
+      const slug = fullName.toLowerCase().replace(/[^a-z]+/g, '.')
+      minglerIds.set(fullName, must('POST', `${A}/minglers`, { fullName, email: `${slug}@example.com`, phone: `0300${String(1000000 + n).slice(1).padStart(7, '0')}` }, admin).then((m) => m.id as string))
+    }
+    return minglerIds.get(fullName)!
+  }
+  const book = async (interestTableId: string, minglerName: string, seats: number) =>
+    call('POST', `${A}/admin/bookings/sandbox`, { interestTableId, minglerId: await minglerFor(minglerName), seats }, admin)
   const seatsBooked = async (id: string) => (await must('GET', `${A}/interest-tables/${id}`, undefined, admin)).seatsBooked as number
   const heldFor = async (minglerName: string) =>
     ((await must('GET', `${A}/escrow`, undefined, admin)).items as Array<{ minglerName: string; status: string }>).filter(
@@ -69,9 +79,7 @@ describe('the last seat at a table', () => {
     await must('POST', `${R}/photos`, { uploadRef: target.uploadRef }, partner)
     await must('PUT', `${R}/payout-account`, { accountTitle: 'Kolachi Pvt Ltd', bankName: 'HBL', iban: 'PK36SCBL0000001123456702' }, partner)
     tableId = (await must('POST', `${R}/tables`, { name: 'Window Table' }, partner)).id
-    menuId = (await must('POST', `${R}/menu-options`, { name: 'Signature Set', pricePkr: 3500, courses: [{ course: 'Main', choose: 1, options: ['Biryani', 'Tikka'] }] }, partner)).id
-    // A no-show penalty, so every booking places card holds that must not leak.
-    await must('PUT', `${R}/no-show-policy`, { penaltyPerSeatPkr: 1500, cancellationWindowHours: 24 }, partner)
+    menuId = (await must('POST', `${R}/menu-options`, { name: 'Signature Set', pricePkr: 3500, courses: [{ course: 'Main', choose: 1, options: ['Biryani', 'Tikka'] }] }, partner)).comboId
     await must('POST', `${R}/submit`, undefined, partner)
     rid = (await must('GET', R, undefined, partner)).id
     const category = await must('POST', `${A}/categories`, { name: 'Premium', commissionRate: 12, interestTablesPerMonth: 20 }, admin)
@@ -92,19 +100,19 @@ describe('the last seat at a table', () => {
     expect(loser.json.error.code).toBe('ERR_TABLE_FULL')
     expect(loser.json.error.message).toBe('Only 0 seats left at this table.')
     expect(await seatsBooked(id)).toBe(4)
-    // Whoever lost holds nothing on their card.
+    // Whoever lost paid nothing.
     const loserName = a.status === 409 ? 'Sara Last' : 'Bilal Last'
     expect(await heldFor(loserName)).toEqual([])
   })
 
   it('never seats more than 4, however many people rush an empty table', async () => {
     const id = await tableFor4('Chess and Chai')
-    const results = await Promise.all(Array.from({ length: 10 }, (_, i) => book(id, `Rusher ${i}`, 1)))
+    const results = await Promise.all(Array.from({ length: 10 }, (_, i) => book(id, `Rusher ${'ABCDEFGHIJ'[i]}`, 1)))
     expect(results.filter((r) => r.status === 201)).toHaveLength(4)
     expect(results.filter((r) => r.status === 409).every((r) => r.json.error.code === 'ERR_TABLE_FULL')).toBe(true)
     expect(await seatsBooked(id)).toBe(4)
     const bookings = (await must('GET', `${A}/admin/bookings?interestTableId=${id}&pageSize=50`, undefined, admin)).items as Array<{ seats: number; status: string }>
-    expect(bookings.filter((x) => x.status === 'CONFIRMED').reduce((n, x) => n + x.seats, 0)).toBe(4)
+    expect(bookings.filter((x) => x.status === 'PENDING').reduce((n, x) => n + x.seats, 0)).toBe(4)
   })
 
   it('handles groups: 2 + 2 + 2 at once fills the table with two of them', async () => {

@@ -19,15 +19,17 @@ export interface EscrowPayout {
 
 /**
  * Escrow ledger: a Mingler's payment for a booking, held by GoMingle until the
- * dinner is done, then paid to the restaurant net of the platform fee.
+ * event is done, then paid to the restaurant net of the platform fee.
  *
- *   AUTHORIZED  card hold placed at booking (Safepay authorize, no capture)
- *       │ capture                                  │ void (cancelled in time)
- *       ▼                                          ▼
- *   IN_ESCROW   collected, held by GoMingle      VOIDED
- *       │ release (event completed)               │ refund
- *       ▼                                          ▼
- *   RELEASED    net paid to the restaurant       REFUNDED
+ *   PENDING_PAYMENT  booking made, waiting for the Mingler's card
+ *       │ paid in full                               │ cancelled before payment
+ *       ▼                                            ▼
+ *   IN_ESCROW        held by GoMingle              VOIDED
+ *       │ release (event completed)                  │ cancelled before confirmation
+ *       ▼                                            ▼
+ *   RELEASED         net paid to the restaurant    REFUNDED
+ *
+ * AUTHORIZED is only used by stand-alone sandbox payments (kind PAYMENT).
  */
 export const escrowHolds = pgTable(
   'escrow_holds',
@@ -53,15 +55,16 @@ export const escrowHolds = pgTable(
     timeline: jsonb('timeline').$type<EscrowEvent[]>().notNull().default([]),
     payout: jsonb('payout').$type<EscrowPayout | null>(),
     /**
-     * PAYMENT: a stand-alone sandbox payment. NO_SHOW_HOLD: the penalty reserved
-     * at booking (GM-203). BILL: the dinner bill of a booking, charged at check-in.
+     * PAYMENT: a stand-alone sandbox payment. BOOKING: one seat of a booking,
+     * paid upfront. NO_SHOW_HOLD and BILL belong to the retired card-hold model
+     * and only appear on old entries.
      */
     kind: text('kind').notNull().default('PAYMENT'),
     bookingId: text('booking_id'),
     /**
-     * Penalty holds are placed one per seat (Safepay cannot collect part of a
-     * hold), so a no-show collects the empty seats' holds in full and lets the
-     * others go. This is the seat's number within its booking.
+     * A booking is paid as one entry per seat, so changing the seats of a booking
+     * before it is confirmed refunds or adds whole seats. This is the seat's
+     * number within its booking.
      */
     seatNo: integer('seat_no'),
     /**

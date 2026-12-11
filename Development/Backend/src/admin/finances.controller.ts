@@ -62,8 +62,6 @@ export class FinancesController {
         items: rows.slice((page - 1) * pageSize, page * pageSize).map((r) => ({
           bookingRef: r.bookingRef,
           restaurant: { id: r.restaurantId, name: r.restaurantName, city: r.city, address: r.address, lat: r.lat, lng: r.lng, avatarUrl: null },
-          // Minglers get accounts with the Mingler app; until then there is only the name on the booking.
-          mingler: { id: '', name: r.minglerName },
           interestTableName: r.interestTableName,
           date: dmy(r.date),
           eventStart: r.eventStart,
@@ -71,8 +69,7 @@ export class FinancesController {
           totalAmountPkr: r.totalPkr,
           partnerSharePkr: r.partnerSharePkr,
           gomingleSharePkr: r.gomingleSharePkr,
-          billPkr: r.billPkr,
-          penaltyPkr: r.penaltyPkr,
+          seats: r.seats,
           paidOut: r.paidOut,
         })),
         pagination: { page, pageSize, totalRecords: rows.length, totalPages: Math.max(1, Math.ceil(rows.length / pageSize)) },
@@ -113,8 +110,8 @@ export class FinancesController {
     if (!parsed || parsed.exp < Date.now() / 1000) throw rawError(403, { success: false, error: { message: 'This export link has expired. Export again.' } })
     const rows = filtered(await this.ledger.rows(), parsed.f)
     const lines = [
-      'Restaurant,Booking ID,Interest Table,Mingler,Total (PKR),Partner Share (PKR),GoMingle Share (PKR),Date',
-      ...rows.map((r) => [r.restaurantName, r.bookingRef, r.interestTableName, r.minglerName, r.totalPkr, r.partnerSharePkr, r.gomingleSharePkr, dmy(r.date)].map(csvCell).join(',')),
+      'Restaurant,Booking ID,Interest Table,Seats,Total (PKR),Partner Share (PKR),GoMingle Share (PKR),Date',
+      ...rows.map((r) => [r.restaurantName, r.bookingRef, r.interestTableName, r.seats, r.totalPkr, r.partnerSharePkr, r.gomingleSharePkr, dmy(r.date)].map(csvCell).join(',')),
     ]
     res.setHeader('Content-Type', 'text/csv; charset=utf-8')
     res.setHeader('Content-Disposition', `attachment; filename="${file.replace(/[^\w.-]/g, '')}"`)
@@ -142,8 +139,7 @@ export class FinancesController {
         loyaltyRedeemedPkr: 0,
         loyaltyRedeemedPoints: 0,
         totalAmountPkr: r.totalPkr,
-        billPkr: r.billPkr,
-        penaltyPkr: r.penaltyPkr,
+        seats: r.seats,
         paidOut: r.paidOut,
       },
     }

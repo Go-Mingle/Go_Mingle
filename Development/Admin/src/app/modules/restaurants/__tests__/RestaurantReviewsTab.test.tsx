@@ -162,7 +162,7 @@ describe('RestaurantReviewsTab — interactions', () => {
             isTickProMingler: false,
             prominglerLabel: null,
             status: 'CONFIRMED',
-            billPkr: 240,
+            amountPkr: 240,
           },
         }),
       ),

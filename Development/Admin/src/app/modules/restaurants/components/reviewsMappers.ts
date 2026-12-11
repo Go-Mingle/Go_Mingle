@@ -37,6 +37,6 @@ export function bookingDetailToBooking(b: BookingDetail): Booking {
     comboId: undefined,
     comboName: b.menuOption ?? undefined,
     status: b.status,
-    bill: b.billPkr ?? 0,
+    bill: b.amountPkr ?? 0,
   }
 }

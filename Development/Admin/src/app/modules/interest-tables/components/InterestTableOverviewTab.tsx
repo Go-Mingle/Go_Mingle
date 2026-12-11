@@ -12,7 +12,7 @@ import {
   Megaphone,
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
-import { formatLongDate } from '../../../../shared/utils/dateHelpers'
+import { formatClockTime, formatLongDate } from '../../../../shared/utils/dateHelpers'
 import { SectionCard } from '../../restaurants/restaurantDetail.utils'
 import { OverviewField } from '../../restaurants/components/OverviewField'
 import { SeatSquares } from './SeatSquares'
@@ -68,7 +68,7 @@ export function InterestTableOverviewTab({ table }: Props) {
           <OverviewField
             IconComp={Clock}
             label={t('detail.fields.startTime')}
-            value={table.startTime}
+            value={formatClockTime(table.startTime)}
           />
           <OverviewField
             IconComp={ClockCountdown}
