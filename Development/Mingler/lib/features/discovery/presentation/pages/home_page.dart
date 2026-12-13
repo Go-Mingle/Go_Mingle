@@ -12,8 +12,15 @@ import 'package:gomingle_customer_mobile/features/discovery/domain/entities/disc
 import 'package:gomingle_customer_mobile/features/discovery/presentation/bloc/home_cubit.dart';
 import 'package:gomingle_customer_mobile/features/discovery/presentation/widgets/table_cards.dart';
 
+/// Side margin of every Home row.
+const double _edge = GmSpace.xl;
+
+/// Space between Home sections.
+const double _sectionGap = GmSpace.xxl;
+
 /// Home (Figma: Home): location, search, interest chips, then Happening Now,
-/// Curated for you and Near Me.
+/// Curated for you and Near Me. With no interest table open anywhere it shows
+/// one calm empty state instead of three empty sections (GM-370).
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -61,74 +68,84 @@ class _HomePageState extends State<HomePage> {
                 padding: const EdgeInsets.only(bottom: GmSpace.xxxl),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(GmSpace.l, GmSpace.m, GmSpace.l, 0),
+                    padding: const EdgeInsets.fromLTRB(_edge, GmSpace.m, _edge, 0),
                     child: _Header(location: state.location, isLocationOff: state.isLocationOff, onRetryLocation: _load),
                   ),
-                  const SizedBox(height: GmSpace.xl),
+                  const SizedBox(height: GmSpace.l),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
+                    padding: const EdgeInsets.symmetric(horizontal: _edge),
                     child: _SearchBarButton(onTap: () => context.push(AppRoutes.search)),
                   ),
-                  const SizedBox(height: GmSpace.xl),
+                  const SizedBox(height: GmSpace.l),
                   _InterestChips(selected: state.interestId, mine: mingler?.interests ?? const []),
-                  const SizedBox(height: GmSpace.xxl),
+                  const SizedBox(height: GmSpace.xl),
                   if (state.status == SectionStatus.loading && state.happening.isEmpty && state.curated.isEmpty)
                     const Padding(padding: EdgeInsets.all(GmSpace.xxxl), child: GmLoadingView())
                   else if (state.status == SectionStatus.failure)
                     GmErrorView(message: state.errorMessage ?? '', onRetry: _load)
+                  else if (!state.anyOpen)
+                    _NothingOpenYet(
+                      forInterest: state.interestId != null,
+                      onShowAll: () => context.read<HomeCubit>().setInterest(null),
+                      onBrowse: () => context.push(AppRoutes.restaurants),
+                    )
                   else ...[
                     _Section(
                       title: 'home.happeningNow'.tr(),
-                      onSeeAll: () => context.push('${AppRoutes.tables}?when=${state.window.name}'),
+                      onSeeAll: state.happening.isEmpty ? null : () => context.push('${AppRoutes.tables}?when=${state.window.name}'),
                       filters: [
                         for (final w in [TableWindow.today, TableWindow.week, TableWindow.month])
                           GmChip(
                             label: 'home.window.${w.name}'.tr(),
                             isSelected: state.window == w,
-                            height: 40,
+                            height: 34,
                             onTap: () => context.read<HomeCubit>().setWindow(w),
                           ),
                       ],
                       child: _Rail(tables: state.happening, empty: 'home.emptyHappening'.tr(), onTap: _openTable),
                     ),
-                    const SizedBox(height: GmSpace.xxxl),
-                    _Section(
-                      title: mingler == null ? 'home.curatedGuest'.tr() : 'home.curated'.tr(args: [mingler.firstName]),
-                      onSeeAll: () => context.push('${AppRoutes.tables}?interests=${(mingler?.interestIds ?? const []).join(',')}'),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
-                        child: state.curated.isEmpty
-                            ? _EmptyLine(text: 'home.emptyCurated'.tr())
-                            : Column(
-                                children: [
-                                  for (final t in state.curated.take(3)) ...[
-                                    TableListCard(table: t, onTap: () => _openTable(t)),
-                                    const SizedBox(height: GmSpace.xxl),
-                                  ],
-                                ],
-                              ),
+                    // Curated only shows when it has something: an empty box here adds nothing.
+                    if (state.curated.isNotEmpty) ...[
+                      const SizedBox(height: _sectionGap),
+                      _Section(
+                        title: mingler == null ? 'home.curatedGuest'.tr() : 'home.curated'.tr(args: [mingler.firstName]),
+                        onSeeAll: () => context.push('${AppRoutes.tables}?interests=${(mingler?.interestIds ?? const []).join(',')}'),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: _edge),
+                          child: Column(
+                            children: [
+                              for (final (i, t) in state.curated.take(3).indexed) ...[
+                                if (i > 0) const SizedBox(height: GmSpace.l),
+                                TableListCard(table: t, onTap: () => _openTable(t)),
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
+                    const SizedBox(height: _sectionGap),
                     _Section(
                       title: 'home.nearMe'.tr(),
-                      onSeeAll: state.location == null ? null : () => context.push('${AppRoutes.tables}?radiusKm=${state.radiusKm.round()}'),
-                      filters: [
-                        for (final km in const [1.0, 10.0, 50.0])
-                          GmChip(
-                            label: 'home.km'.tr(args: ['${km.round()}']),
-                            isSelected: state.radiusKm == km,
-                            height: 40,
-                            onTap: state.location == null ? null : () => context.read<HomeCubit>().setRadius(km),
-                          ),
-                      ],
+                      onSeeAll: state.location == null || state.nearby.isEmpty ? null : () => context.push('${AppRoutes.tables}?radiusKm=${state.radiusKm.round()}'),
+                      filters: state.location == null
+                          ? const []
+                          : [
+                              for (final km in const [1.0, 10.0, 50.0])
+                                GmChip(
+                                  label: 'home.km'.tr(args: ['${km.round()}']),
+                                  isSelected: state.radiusKm == km,
+                                  height: 34,
+                                  onTap: () => context.read<HomeCubit>().setRadius(km),
+                                ),
+                            ],
                       child: state.location == null
                           ? Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
-                              child: _EmptyLine(text: 'home.locationNeeded'.tr()),
+                              padding: const EdgeInsets.symmetric(horizontal: _edge),
+                              child: _EmptyLine(icon: Icons.location_off_outlined, text: 'home.locationNeeded'.tr(), actionLabel: 'home.locationOff'.tr(), onAction: _load),
                             )
                           : _Rail(tables: state.nearby, empty: 'home.emptyNearby'.tr(), onTap: _openTable),
                     ),
-                    const SizedBox(height: GmSpace.xxl),
+                    const SizedBox(height: GmSpace.xl),
                     Center(
                       child: TextButton.icon(
                         onPressed: () => context.push(AppRoutes.restaurants),
@@ -200,13 +217,13 @@ class _SearchBarButton extends StatelessWidget {
         customBorder: const StadiumBorder(),
         onTap: onTap,
         child: Container(
-          height: 56,
+          height: 48,
           padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
           child: Row(
             children: [
-              Icon(Icons.search_rounded, color: c.contentPrimary),
+              Icon(Icons.search_rounded, color: c.contentSecondary, size: 20),
               const SizedBox(width: GmSpace.m),
-              Text('home.searchHint'.tr(), style: GmText.bodyL.copyWith(color: c.contentTertiary)),
+              Text('home.searchHint'.tr(), style: GmText.bodyS.copyWith(color: c.contentTertiary)),
             ],
           ),
         ),
@@ -236,11 +253,11 @@ class _InterestChips extends StatelessWidget {
       height: 36,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
+        padding: const EdgeInsets.symmetric(horizontal: _edge),
         children: [
           GmChip(label: 'common.all'.tr(), isSelected: selected == null, onTap: () => cubit.setInterest(null)),
           for (final (id, name) in options) ...[
-            const SizedBox(width: GmSpace.xs),
+            const SizedBox(width: GmSpace.m),
             GmChip(label: name, isSelected: selected == id, onTap: () => cubit.setInterest(id)),
           ],
         ],
@@ -263,17 +280,17 @@ class _Section extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
+          padding: const EdgeInsets.symmetric(horizontal: _edge),
           child: GmSectionHeader(title: title, onSeeAll: onSeeAll),
         ),
         if (filters.isNotEmpty) ...[
-          const SizedBox(height: GmSpace.m),
+          const SizedBox(height: GmSpace.xs),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
-            child: Wrap(spacing: GmSpace.m, children: filters),
+            padding: const EdgeInsets.symmetric(horizontal: _edge),
+            child: Wrap(spacing: GmSpace.m, runSpacing: GmSpace.m, children: filters),
           ),
         ],
-        const SizedBox(height: GmSpace.l),
+        const SizedBox(height: GmSpace.ml),
         child,
       ],
     );
@@ -290,38 +307,98 @@ class _Rail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tables.isEmpty) {
-      return Padding(padding: const EdgeInsets.symmetric(horizontal: GmSpace.l), child: _EmptyLine(text: empty));
+      return Padding(padding: const EdgeInsets.symmetric(horizontal: _edge), child: _EmptyLine(icon: Icons.event_busy_outlined, text: empty));
     }
     return SizedBox(
       height: 270,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
+        padding: const EdgeInsets.symmetric(horizontal: _edge),
         itemCount: tables.length,
-        separatorBuilder: (_, __) => const SizedBox(width: GmSpace.xl),
+        separatorBuilder: (_, __) => const SizedBox(width: GmSpace.l),
         itemBuilder: (_, i) => TableRailCard(table: tables[i], onTap: () => onTap(tables[i])),
       ),
     );
   }
 }
 
+/// A short, quiet note inside a section that has nothing to show.
 class _EmptyLine extends StatelessWidget {
-  const _EmptyLine({required this.text});
+  const _EmptyLine({required this.icon, required this.text, this.actionLabel, this.onAction});
 
+  final IconData icon;
   final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gm;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(GmSpace.l),
+      padding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.ml),
       decoration: BoxDecoration(
         color: c.bgSecondary,
         borderRadius: BorderRadius.circular(GmRadius.m),
         border: Border.all(color: c.borderSecondary),
       ),
-      child: Text(text, style: GmText.bodyS.copyWith(color: c.contentSecondary)),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: c.contentTertiary),
+          const SizedBox(width: GmSpace.ml),
+          Expanded(child: Text(text, style: GmText.micro.copyWith(color: c.contentSecondary))),
+          if (actionLabel != null && onAction != null) TextButton(onPressed: onAction, child: Text(actionLabel!)),
+        ],
+      ),
+    );
+  }
+}
+
+/// No interest table is open anywhere yet (or none for the chosen interest).
+class _NothingOpenYet extends StatelessWidget {
+  const _NothingOpenYet({required this.forInterest, required this.onShowAll, required this.onBrowse});
+
+  final bool forInterest;
+  final VoidCallback onShowAll;
+  final VoidCallback onBrowse;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gm;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(_edge, GmSpace.l, _edge, 0),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(GmSpace.xl, GmSpace.xxl, GmSpace.xl, GmSpace.xl),
+        decoration: BoxDecoration(
+          color: c.bgSecondary,
+          borderRadius: BorderRadius.circular(GmRadius.l),
+          border: Border.all(color: c.borderSecondary),
+        ),
+        child: Column(
+          children: [
+            const GmMark(size: 72),
+            const SizedBox(height: GmSpace.l),
+            Text(
+              (forInterest ? 'home.noneForInterestTitle' : 'home.noneOpenTitle').tr(),
+              textAlign: TextAlign.center,
+              style: GmText.h5.copyWith(color: c.contentPrimary),
+            ),
+            const SizedBox(height: GmSpace.s),
+            Text(
+              (forInterest ? 'home.noneForInterestBody' : 'home.noneOpenBody').tr(),
+              textAlign: TextAlign.center,
+              style: GmText.bodyS.copyWith(color: c.contentSecondary),
+            ),
+            const SizedBox(height: GmSpace.xl),
+            if (forInterest) ...[
+              GmPrimaryButton(label: 'home.showAllInterests'.tr(), onPressed: onShowAll),
+              const SizedBox(height: GmSpace.s),
+              TextButton(onPressed: onBrowse, child: Text('home.allRestaurants'.tr())),
+            ] else
+              GmPrimaryButton(label: 'home.allRestaurants'.tr(), onPressed: onBrowse),
+          ],
+        ),
+      ),
     );
   }
 }

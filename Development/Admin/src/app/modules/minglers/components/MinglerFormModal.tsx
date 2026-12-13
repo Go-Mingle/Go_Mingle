@@ -27,7 +27,6 @@ import {
 
 const MIN_AGE = 18
 const INTERESTS_MIN = 3
-const INTERESTS_MAX = 10
 const CUISINES_MAX = 3
 
 /** The form's own shape: the date as a picker value, preferences flattened per question. */
@@ -261,17 +260,17 @@ export function MinglerFormModal({
         <Form.Item
           name="interestIds"
           label={t('form.interests')}
-          extra={t('form.interestsHelp', { min: INTERESTS_MIN, max: INTERESTS_MAX })}
+          extra={t('form.interestsHelp', { min: INTERESTS_MIN })}
           rules={[
             {
               validator: (_r, value: string[] | undefined) =>
                 !value ||
                 value.length === 0 ||
-                (value.length >= INTERESTS_MIN && value.length <= INTERESTS_MAX)
+                value.length >= INTERESTS_MIN
                   ? Promise.resolve()
                   : Promise.reject(
                       new Error(
-                        t('form.errors.interests', { min: INTERESTS_MIN, max: INTERESTS_MAX }),
+                        t('form.errors.interests', { min: INTERESTS_MIN }),
                       ),
                     ),
             },
@@ -283,7 +282,6 @@ export function MinglerFormModal({
             showSearch
             optionFilterProp="label"
             loading={interests.isFetching}
-            maxCount={INTERESTS_MAX}
             placeholder={t('form.interestsPlaceholder')}
             options={interestOptions}
           />

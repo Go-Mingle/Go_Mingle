@@ -13,6 +13,14 @@ abstract class AuthRepository {
 
   Future<Either<Failure, VerificationResult>> verifyCode(AuthIdentity identity, AuthIntent intent, String code);
 
+  /// The page that runs "Continue with Google" in the phone's browser.
+  /// [state] is a random value only this app knows; it collects the result.
+  Uri googleSignInPage(String state);
+
+  /// What the Google page left for [state]: signed in, a sign-up to finish,
+  /// or `null` while the Mingler is still in the browser.
+  Future<Either<Failure, VerificationResult?>> collectGoogleSignIn(String state);
+
   Future<Either<Failure, Mingler>> register(String signupToken, SignUpProfile profile);
 
   /// The Mingler of the saved session, or a failure when there is none.

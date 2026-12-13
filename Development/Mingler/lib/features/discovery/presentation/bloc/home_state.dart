@@ -18,6 +18,9 @@ abstract class HomeState with _$HomeState {
     @Default(10) double radiusKm,
     @Default(<InterestTableCard>[]) List<InterestTableCard> nearby,
     @Default(<String>[]) List<String> myInterestIds,
+
+    /// False when no interest table is open at all (for the chosen interest).
+    @Default(true) bool anyOpen,
     String? errorMessage,
   }) = _HomeState;
 }

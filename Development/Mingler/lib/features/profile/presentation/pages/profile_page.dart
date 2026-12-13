@@ -18,8 +18,6 @@ class ProfilePage extends StatelessWidget {
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeMode;
 
-  static final _terms = Uri.parse('https://gomingle-admin.vercel.app/terms');
-  static final _privacy = Uri.parse('https://gomingle-admin.vercel.app/privacy');
   static final _support = Uri(scheme: 'mailto', path: 'support@gomingle.com');
 
   @override
@@ -152,8 +150,8 @@ class _Profile extends StatelessWidget {
         _Group(
           title: 'profile.settings'.tr(),
           items: [
-            _Item(icon: Icons.description_outlined, title: 'profile.terms'.tr(), onTap: () => launchUrl(ProfilePage._terms)),
-            _Item(icon: Icons.privacy_tip_outlined, title: 'profile.privacy'.tr(), onTap: () => launchUrl(ProfilePage._privacy)),
+            _Item(icon: Icons.description_outlined, title: 'profile.terms'.tr(), onTap: () => context.push(AppRoutes.terms)),
+            _Item(icon: Icons.privacy_tip_outlined, title: 'profile.privacy'.tr(), onTap: () => context.push(AppRoutes.privacy)),
             _Item(
               icon: Icons.support_agent_outlined,
               title: 'profile.contact'.tr(),

@@ -59,6 +59,7 @@ class _AppViewState extends State<AppView> {
         supportedLocales: context.supportedLocales,
         locale: context.locale,
         routerConfig: _router.router,
+        builder: GmScale.builder,
         debugShowCheckedModeBanner: false,
       ),
     );

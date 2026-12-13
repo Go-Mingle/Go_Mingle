@@ -20,7 +20,7 @@ abstract class CatalogAmenityModel with _$CatalogAmenityModel {
 
 @freezed
 abstract class InterestLimitsModel with _$InterestLimitsModel {
-  const factory InterestLimitsModel({@Default(3) int min, @Default(10) int max}) = _InterestLimitsModel;
+  const factory InterestLimitsModel({@Default(3) int min, int? max}) = _InterestLimitsModel;
 
   factory InterestLimitsModel.fromJson(Map<String, dynamic> json) => _$InterestLimitsModelFromJson(json);
 }

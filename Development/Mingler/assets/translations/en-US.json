@@ -10,7 +10,8 @@
     "save": "Save",
     "saveContinue": "Save & Continue",
     "seeAll": "See all",
-    "skip": "Skip"
+    "skip": "Skip",
+    "done": "Done"
   },
   "welcome": {
     "titleStart": "Pull up a ",
@@ -53,7 +54,10 @@
     "resendIn": "Request another code in {}",
     "resend": "Request another code",
     "codeResent": "A new code is on its way.",
-    "verifyCode": "Verify Code"
+    "verifyCode": "Verify Code",
+    "continueGoogle": "Continue with Google",
+    "googleWaitingTitle": "Finish in your browser",
+    "googleWaitingBody": "Choose your Google account in the browser. You'll come straight back here once it's done."
   },
   "onboarding": {
     "nameTitle": "What should we call you?",
@@ -73,7 +77,7 @@
     "interestsTitle": "{}, let's pick your favourite interests!",
     "interestsSubtitle": "This helps us curate interest tables that match your preferences.",
     "searchInterests": "Search interests",
-    "interestsLimits": "Select min {} and max {} interests",
+    "interestsHint": "Choose at least {}. As many as you like · {} selected",
     "noInterestMatch": "No interests match your search.",
     "restrictionsTitle": "Do you have any culinary restrictions?",
     "restrictionsSubtitle": "This helps us find best interest tables and menu for you.",
@@ -148,7 +152,12 @@
     "emptyHappening": "No interest tables in this period yet. Try another range.",
     "emptyCurated": "No tables match your interests yet. We'll show them here as soon as they open.",
     "emptyNearby": "No interest tables within this distance. Try a wider range.",
-    "locationNeeded": "Turn on location to see the interest tables nearest to you."
+    "locationNeeded": "Turn on location to see the interest tables nearest to you.",
+    "noneOpenTitle": "No interest tables open yet",
+    "noneOpenBody": "New tables appear here as soon as restaurants open them. In the meantime, have a look at the restaurants on GoMingle.",
+    "noneForInterestTitle": "Nothing for this interest yet",
+    "noneForInterestBody": "No table is open for this interest right now. See tables for every interest instead.",
+    "showAllInterests": "Show all interests"
   },
   "table": {
     "comingSoon": "This table is coming soon",
@@ -247,5 +256,8 @@
     "gender": "Gender",
     "restrictions": "Culinary restrictions",
     "saved": "Saved."
+  },
+  "legal": {
+    "updated": "Last updated {}"
   }
 }

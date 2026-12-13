@@ -15,7 +15,6 @@ export const RESTRICTIONS = ['Halal', 'Vegetarian', 'Vegan', 'No beef'] as const
 export const CUISINES = ['Pakistani', 'Thai', 'French', 'Korean', 'Italian'] as const
 export const ENERGY_DRIVES = ['Introvert', 'Extrovert'] as const
 const INTERESTS_MIN = 3
-const INTERESTS_MAX = 10
 const CUISINES_MAX = 3
 const ABOUT_TEXT_KEYS = ['energyDrive', 'relationshipStatus', 'professionIndustry', 'profession', 'footballTeam', 'cricketTeam', 'pets', 'budget', 'enneagramType'] as const
 const AVATAR_COLORS = ['#FF6F5A', '#6E5BD6', '#14A38B', '#E0912F', '#3A7BD5', '#C2457A']
@@ -445,10 +444,9 @@ export class MinglersService {
       else out[key] = v || null
     }
     if (input.interestIds !== undefined) {
-      const ids = strings(input.interestIds, 30)
+      const ids = strings(input.interestIds, 500)
       if (!ids) fields.interestIds = 'Choose interests from the list.'
       else if (ids.length > 0 && ids.length < INTERESTS_MIN) fields.interestIds = `Choose at least ${INTERESTS_MIN} interests.`
-      else if (ids.length > INTERESTS_MAX) fields.interestIds = `Choose at most ${INTERESTS_MAX} interests.`
       else {
         const known = ids.length ? new Set((await this.db.select({ id: interests.id }).from(interests).where(inArray(interests.id, ids))).map((r) => r.id)) : new Set<string>()
         if (ids.some((x) => !known.has(x))) fields.interestIds = 'One of the interests no longer exists. Refresh and choose again.'

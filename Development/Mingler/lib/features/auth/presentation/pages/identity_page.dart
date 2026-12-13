@@ -11,6 +11,7 @@ import 'package:gomingle_customer_mobile/features/auth/domain/entities/auth_iden
 import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/auth_flow_cubit.dart';
 import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/session_cubit.dart';
 import 'package:gomingle_customer_mobile/features/auth/presentation/widgets/flow_scaffold.dart';
+import 'package:gomingle_customer_mobile/features/auth/presentation/widgets/google_button_widget.dart';
 import 'package:gomingle_customer_mobile/features/auth/presentation/widgets/phone_input.dart';
 
 /// "What's your number?" / "Welcome Back": the first step of sign-up and log-in,
@@ -95,13 +96,26 @@ class _IdentityPageState extends State<IdentityPage> {
                 )
               else
                 PhoneInput(controller: _controller, errorText: _error ?? serverError, onSubmitted: (_) => _submit()),
-              const SizedBox(height: GmSpace.l),
+              const SizedBox(height: GmSpace.m),
               Center(
                 child: TextButton(
                   onPressed: () => context.pushReplacement(AppRoutes.auth(state.intent, email: !widget.useEmail)),
                   child: Text((widget.useEmail ? 'auth.usePhone' : 'auth.useEmail').tr()),
                 ),
               ),
+              const SizedBox(height: GmSpace.l),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: c.borderSecondary)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: GmSpace.m),
+                    child: Text('common.or'.tr(), style: GmText.micro.copyWith(color: c.contentSecondary)),
+                  ),
+                  Expanded(child: Divider(color: c.borderSecondary)),
+                ],
+              ),
+              const SizedBox(height: GmSpace.l),
+              const ContinueWithGoogleButton(),
             ],
           ),
           footer: Column(

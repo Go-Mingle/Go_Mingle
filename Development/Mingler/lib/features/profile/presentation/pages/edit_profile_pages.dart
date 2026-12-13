@@ -170,7 +170,7 @@ class _EditInterestsPageState extends State<EditInterestsPage> {
         (catalog) => BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) => FlowScaffold(
             title: 'profile.interests'.tr(),
-            subtitle: 'onboarding.interestsLimits'.tr(args: ['${catalog.interestMin}', '${catalog.interestMax}']),
+            subtitle: 'onboarding.interestsHint'.tr(args: ['${catalog.interestMin}', '${_selected.length}']),
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -188,7 +188,7 @@ class _EditInterestsPageState extends State<EditInterestsPage> {
                           label: i.name,
                           isSelected: _selected.contains(i.id),
                           onTap: () => setState(() {
-                            if (!_selected.remove(i.id) && _selected.length < catalog.interestMax) _selected.add(i.id);
+                            if (!_selected.remove(i.id) && (catalog.interestMax == null || _selected.length < catalog.interestMax!)) _selected.add(i.id);
                           }),
                         ),
                     ],

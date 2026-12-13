@@ -43,7 +43,7 @@ class FlowScaffold extends StatelessWidget {
             children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(GmSpace.l, GmSpace.m, GmSpace.l, GmSpace.xl),
+                  padding: const EdgeInsets.fromLTRB(GmSpace.xl, GmSpace.m, GmSpace.xl, GmSpace.xl),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -63,17 +63,17 @@ class FlowScaffold extends StatelessWidget {
                       ],
                       Text(title, style: GmText.h2.copyWith(color: titleColor ?? c.contentPrimary)),
                       if (subtitle != null) ...[
-                        const SizedBox(height: GmSpace.xs),
+                        const SizedBox(height: GmSpace.s),
                         Text(subtitle!, style: GmText.bodyL.copyWith(color: c.contentSecondary)),
                       ],
-                      const SizedBox(height: GmSpace.xxl),
+                      const SizedBox(height: GmSpace.xl),
                       body,
                     ],
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(GmSpace.l, GmSpace.ml, GmSpace.l, GmSpace.ml),
+                padding: const EdgeInsets.fromLTRB(GmSpace.xl, GmSpace.m, GmSpace.xl, GmSpace.l),
                 child: footer,
               ),
             ],

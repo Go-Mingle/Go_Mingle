@@ -31,6 +31,8 @@ import 'package:gomingle_customer_mobile/features/discovery/presentation/pages/h
 import 'package:gomingle_customer_mobile/features/discovery/presentation/pages/lists_pages.dart';
 import 'package:gomingle_customer_mobile/features/discovery/presentation/pages/restaurant_detail_page.dart';
 import 'package:gomingle_customer_mobile/features/discovery/presentation/pages/search_page.dart';
+import 'package:gomingle_customer_mobile/features/legal/domain/entities/legal_document.dart';
+import 'package:gomingle_customer_mobile/features/legal/presentation/pages/legal_page.dart';
 import 'package:gomingle_customer_mobile/features/permissions/presentation/bloc/permissions_cubit.dart';
 import 'package:gomingle_customer_mobile/features/permissions/presentation/pages/permission_pages.dart';
 import 'package:gomingle_customer_mobile/features/profile/presentation/bloc/profile_cubit.dart';
@@ -43,6 +45,8 @@ String? redirectFor(SessionState session, String location) {
   final inAuth = at(AppRoutes.welcome) || at('/auth');
   final inOnboarding = at('/onboarding');
   final inWelcomeAboard = at('/welcome-aboard');
+  // The Privacy Policy and Terms open from anywhere: welcome, onboarding, profile.
+  if (at('/legal') && session is! SessionInitial && session is! SessionLoading) return null;
   return switch (session) {
     SessionInitial() || SessionLoading() => at(AppRoutes.splash) ? null : AppRoutes.splash,
     SessionSuspended() => at(AppRoutes.suspended) ? null : AppRoutes.suspended,
@@ -76,6 +80,8 @@ class AppRouter {
         GoRoute(path: AppRoutes.splash, builder: (_, __) => const SplashPage()),
         GoRoute(path: AppRoutes.welcome, builder: (_, __) => const WelcomePage()),
         GoRoute(path: AppRoutes.suspended, builder: (_, __) => const SuspendedPage()),
+        GoRoute(path: AppRoutes.privacy, builder: (_, __) => const LegalPage(kind: LegalKind.privacy)),
+        GoRoute(path: AppRoutes.terms, builder: (_, __) => const LegalPage(kind: LegalKind.terms)),
         ShellRoute(
           builder: (context, state, child) => BlocProvider(
             key: ValueKey(_intent(state)),
@@ -95,13 +101,13 @@ class AppRouter {
         ),
         ShellRoute(
           builder: (context, state, child) {
-            final token = switch (_session.state) {
-              SessionSigningUp(:final signupToken) => signupToken,
-              _ => '',
+            final (token, name) = switch (_session.state) {
+              SessionSigningUp(:final signupToken, :final suggestedName) => (signupToken, suggestedName),
+              _ => ('', null),
             };
             return BlocProvider(
               key: ValueKey(token),
-              create: (_) => OnboardingCubit(signupToken: token, register: getIt()),
+              create: (_) => OnboardingCubit(signupToken: token, register: getIt(), suggestedName: name),
               child: child,
             );
           },

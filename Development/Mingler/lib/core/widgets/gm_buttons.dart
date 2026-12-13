@@ -94,7 +94,7 @@ class GmIconButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     required this.tooltip,
-    this.size = 56,
+    this.size = 44,
     this.isSoft = false,
     super.key,
   });
@@ -120,7 +120,7 @@ class GmIconButton extends StatelessWidget {
           onTap: onPressed,
           child: SizedBox.square(
             dimension: size,
-            child: Icon(icon, size: size * 0.43, color: isSoft ? c.brand : c.contentPrimary),
+            child: Icon(icon, size: size * 0.48, color: isSoft ? c.brand : c.contentPrimary),
           ),
         ),
       ),
@@ -130,7 +130,7 @@ class GmIconButton extends StatelessWidget {
 
 /// The round back button at the top of every flow screen.
 class GmBackButton extends StatelessWidget {
-  const GmBackButton({this.onPressed, this.size = 56, super.key});
+  const GmBackButton({this.onPressed, this.size = 44, super.key});
 
   final VoidCallback? onPressed;
   final double size;

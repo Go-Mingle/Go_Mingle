@@ -49,6 +49,7 @@ void main() {
         expect(c.state.happening, [startupMixer]);
         expect(c.state.curated, [startupMixer]);
         expect(c.state.nearby, [startupMixer]);
+        expect(c.state.anyOpen, isTrue);
         final queries = verify(() => getTables(captureAny())).captured.cast<TableQuery>();
         expect(queries.map((q) => q.window), contains(TableWindow.today));
         expect(queries.any((q) => q.interestIds.contains('int-1')), isTrue);
@@ -67,7 +68,9 @@ void main() {
       verify: (c) {
         expect(c.state.isLocationOff, isTrue);
         expect(c.state.status, SectionStatus.success);
-        verify(() => getTables(any())).called(2);
+        // Happening Now, Curated, and the one-row "is anything open" check.
+        verify(() => getTables(any())).called(3);
+        expect(c.state.anyOpen, isFalse);
       },
     );
 
