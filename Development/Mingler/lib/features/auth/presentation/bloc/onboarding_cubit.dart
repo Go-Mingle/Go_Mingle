@@ -43,7 +43,7 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     final list = [...state.favouriteCuisines];
     if (list.contains(value)) {
       list.remove(value);
-    } else if (max == null || list.length < max) {
+    } else if (list.length < max) {
       list.add(value);
     }
     emit(state.copyWith(favouriteCuisines: list));
