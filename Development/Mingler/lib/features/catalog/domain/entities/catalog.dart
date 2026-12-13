@@ -19,7 +19,7 @@ class Catalog {
   const Catalog({
     required this.interests,
     required this.interestMin,
-    required this.interestMax,
+    this.interestMax,
     required this.restrictions,
     required this.cuisines,
     required this.cuisineLimit,
@@ -29,7 +29,8 @@ class Catalog {
 
   final List<CatalogInterest> interests;
   final int interestMin;
-  final int interestMax;
+  /// Null means a Mingler may choose as many interests as they like.
+  final int? interestMax;
   final List<String> restrictions;
   final List<String> cuisines;
   final int cuisineLimit;

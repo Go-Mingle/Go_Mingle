@@ -5,6 +5,7 @@ import 'package:gomingle_customer_mobile/core/theme/gm_spacing.dart';
 import 'package:gomingle_customer_mobile/core/theme/gm_text.dart';
 
 export 'package:gomingle_customer_mobile/core/theme/gm_colors.dart';
+export 'package:gomingle_customer_mobile/core/theme/gm_scale.dart';
 export 'package:gomingle_customer_mobile/core/theme/gm_spacing.dart';
 export 'package:gomingle_customer_mobile/core/theme/gm_text.dart';
 
@@ -67,7 +68,7 @@ abstract final class GoMingleTheme {
         filled: true,
         fillColor: c.bgInput,
         hintStyle: GmText.bodyL.copyWith(color: c.contentTertiary),
-        contentPadding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.l),
+        contentPadding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: 14),
         border: border(c.borderSecondary),
         enabledBorder: border(c.borderSecondary),
         focusedBorder: border(c.accent),
@@ -81,7 +82,7 @@ abstract final class GoMingleTheme {
           foregroundColor: c.onBrand,
           disabledBackgroundColor: c.bgTertiary,
           disabledForegroundColor: c.contentTertiary,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(52),
           textStyle: GmText.button,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(GmRadius.button)),
         ),
@@ -94,7 +95,7 @@ abstract final class GoMingleTheme {
           foregroundColor: c.contentPrimary,
           backgroundColor: c.bgSecondary,
           side: BorderSide(color: c.borderSecondary),
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(52),
           textStyle: GmText.button,
           shape: pill,
         ),

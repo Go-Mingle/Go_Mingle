@@ -5,6 +5,8 @@ import 'package:gomingle_customer_mobile/features/auth/data/datasources/auth_rem
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/token_local_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/repositories/auth_repository.dart';
+import 'package:gomingle_customer_mobile/features/auth/domain/usecases/collect_google_sign_in_use_case.dart';
+import 'package:gomingle_customer_mobile/features/auth/domain/usecases/google_sign_in_page_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/register_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/request_code_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/restore_session_use_case.dart';
@@ -27,6 +29,10 @@ import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_tables_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/save_recent_search_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/search_restaurants_use_case.dart';
+import 'package:gomingle_customer_mobile/features/legal/data/datasources/legal_local_data_source.dart';
+import 'package:gomingle_customer_mobile/features/legal/data/repositories/legal_repository_impl.dart';
+import 'package:gomingle_customer_mobile/features/legal/domain/repositories/legal_repository.dart';
+import 'package:gomingle_customer_mobile/features/legal/domain/usecases/get_legal_document_use_case.dart';
 import 'package:gomingle_customer_mobile/features/permissions/data/repositories/permissions_repository_impl.dart';
 import 'package:gomingle_customer_mobile/features/permissions/domain/repositories/permissions_repository.dart';
 import 'package:gomingle_customer_mobile/features/permissions/domain/usecases/request_location_permission_use_case.dart';
@@ -58,6 +64,8 @@ void configureDependencies({required CacheClient cache}) {
     ..registerFactory(() => RegisterUseCase(getIt()))
     ..registerFactory(() => RestoreSessionUseCase(getIt()))
     ..registerFactory(() => SignOutUseCase(getIt()))
+    ..registerFactory(() => GoogleSignInPageUseCase(getIt()))
+    ..registerFactory(() => CollectGoogleSignInUseCase(getIt()))
     // Catalogue
     ..registerLazySingleton<CatalogRepository>(() => CatalogRepositoryImpl(CatalogRemoteDataSource(api.dio)))
     ..registerFactory(() => GetCatalogUseCase(getIt()))
@@ -79,6 +87,8 @@ void configureDependencies({required CacheClient cache}) {
     ..registerFactory(() => UploadPhotoUseCase(getIt()))
     ..registerFactory(() => RemovePhotoUseCase(getIt()))
     // Permissions
+    ..registerLazySingleton<LegalRepository>(() => LegalRepositoryImpl(const LegalLocalDataSource()))
+    ..registerFactory(() => GetLegalDocumentUseCase(getIt()))
     ..registerLazySingleton<PermissionsRepository>(() => const PermissionsRepositoryImpl())
     ..registerFactory(() => RequestLocationPermissionUseCase(getIt()))
     ..registerFactory(() => RequestNotificationPermissionUseCase(getIt()));

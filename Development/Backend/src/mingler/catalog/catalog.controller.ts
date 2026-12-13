@@ -24,7 +24,8 @@ export class MinglerCatalogController {
       success: true,
       data: {
         interests: interestRows.map((i) => ({ id: i.id, name: i.name, groupName: i.groupName })),
-        interestLimits: { min: 3, max: 10 },
+        // No upper limit: a Mingler may pick as many interests as they like.
+        interestLimits: { min: 3, max: null },
         restrictions: RESTRICTIONS,
         cuisines: CUISINES,
         cuisineLimit: 3,

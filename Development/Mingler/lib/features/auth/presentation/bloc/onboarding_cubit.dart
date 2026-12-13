@@ -9,9 +9,10 @@ part 'onboarding_cubit.freezed.dart';
 part 'onboarding_state.dart';
 
 class OnboardingCubit extends Cubit<OnboardingState> {
-  OnboardingCubit({required String signupToken, required RegisterUseCase register})
+  /// [suggestedName]: the name Google gave, prefilled in the first step.
+  OnboardingCubit({required String signupToken, required RegisterUseCase register, String? suggestedName})
       : _register = register,
-        super(OnboardingState(signupToken: signupToken));
+        super(OnboardingState(signupToken: signupToken, fullName: suggestedName?.trim() ?? ''));
 
   final RegisterUseCase _register;
 
@@ -22,11 +23,11 @@ class OnboardingCubit extends Cubit<OnboardingState> {
   void setGender(String gender) => emit(state.copyWith(gender: gender));
 
   /// Adds or removes an interest, up to [max].
-  void toggleInterest(String id, {required int max}) {
+  void toggleInterest(String id, {int? max}) {
     final list = [...state.interestIds];
     if (list.contains(id)) {
       list.remove(id);
-    } else if (list.length < max) {
+    } else if (max == null || list.length < max) {
       list.add(id);
     }
     emit(state.copyWith(interestIds: list));

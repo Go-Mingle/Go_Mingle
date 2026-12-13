@@ -8,14 +8,11 @@ import 'package:gomingle_customer_mobile/core/theme/theme.dart';
 import 'package:gomingle_customer_mobile/core/widgets/widgets.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/entities/auth_identity.dart';
 import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/session_cubit.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:gomingle_customer_mobile/features/auth/presentation/widgets/google_button_widget.dart';
 
 /// "Pull up a chair." (Figma: Onboarding → Sign Up).
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
-
-  static final _terms = Uri.parse('https://gomingle-admin.vercel.app/terms');
-  static final _privacy = Uri.parse('https://gomingle-admin.vercel.app/privacy');
 
   @override
   Widget build(BuildContext context) {
@@ -25,15 +22,20 @@ class WelcomePage extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: GmBackdrop(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GmSpace.l),
-            child: Column(
+          // Scrolls on short phones or large font settings instead of overflowing.
+          child: LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: GmSpace.xl),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: box.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
               children: [
                 const Spacer(flex: 3),
                 const _TableIllustration(),
-                const SizedBox(height: GmSpace.xl),
+                const SizedBox(height: GmSpace.l),
                 const GmLogo(),
-                const SizedBox(height: GmSpace.xxl),
+                const SizedBox(height: GmSpace.xl),
                 Text.rich(
                   TextSpan(
                     text: 'welcome.titleStart'.tr(),
@@ -49,7 +51,7 @@ class WelcomePage extends StatelessWidget {
                   label: 'welcome.continuePhone'.tr(),
                   onPressed: () => context.push(AppRoutes.auth(AuthIntent.signup)),
                 ),
-                const SizedBox(height: GmSpace.ml),
+                const SizedBox(height: GmSpace.l),
                 Row(
                   children: [
                     Expanded(child: Divider(color: c.borderSecondary)),
@@ -60,13 +62,15 @@ class WelcomePage extends StatelessWidget {
                     Expanded(child: Divider(color: c.borderSecondary)),
                   ],
                 ),
-                const SizedBox(height: GmSpace.ml),
+                const SizedBox(height: GmSpace.l),
                 GmSecondaryButton(
                   label: 'welcome.continueEmail'.tr(),
                   leading: Icon(Icons.mail_outline_rounded, color: c.contentPrimary),
                   onPressed: () => context.push(AppRoutes.auth(AuthIntent.signup, email: true)),
                 ),
-                const SizedBox(height: GmSpace.m),
+                const SizedBox(height: GmSpace.ml),
+                const ContinueWithGoogleButton(),
+                const SizedBox(height: GmSpace.s),
                 TextButton(
                   onPressed: () => context.read<SessionCubit>().continueAsGuest(),
                   child: Text('welcome.guest'.tr(), style: GmText.button.copyWith(color: c.contentPrimary)),
@@ -93,13 +97,13 @@ class WelcomePage extends StatelessWidget {
                       TextSpan(
                         text: 'welcome.terms'.tr(),
                         style: const TextStyle(decoration: TextDecoration.underline),
-                        recognizer: TapGestureRecognizer()..onTap = () => launchUrl(_terms),
+                        recognizer: TapGestureRecognizer()..onTap = () => context.push(AppRoutes.terms),
                       ),
                       TextSpan(text: 'welcome.and'.tr()),
                       TextSpan(
                         text: 'welcome.privacy'.tr(),
                         style: const TextStyle(decoration: TextDecoration.underline),
-                        recognizer: TapGestureRecognizer()..onTap = () => launchUrl(_privacy),
+                        recognizer: TapGestureRecognizer()..onTap = () => context.push(AppRoutes.privacy),
                       ),
                     ],
                   ),
@@ -108,6 +112,9 @@ class WelcomePage extends StatelessWidget {
                 ),
                 const SizedBox(height: GmSpace.ml),
               ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -122,5 +129,5 @@ class _TableIllustration extends StatelessWidget {
   const _TableIllustration();
 
   @override
-  Widget build(BuildContext context) => const GmMark(size: 132);
+  Widget build(BuildContext context) => const GmMark(size: 104);
 }

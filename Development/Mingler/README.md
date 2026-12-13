@@ -43,8 +43,15 @@ Release builds are signed with the debug key until a release keystore is added t
 | GM-10 Search | Search with recent searches and cuisine filters | `GET tables?q=`, `GET restaurants?q=` |
 | GM-11, GM-12 Listing and detail | Restaurant cards and the restaurant page (photos, about, amenities, hours, menu, contact, this week's tables) | `GET restaurants`, `GET restaurants/:id` |
 | GM-13 Map | Explore: OpenStreetMap with restaurant pins, reloaded as the map moves | `GET restaurants/map` |
+| GM-367 Continue with Google | Welcome and log-in: Google opens in the phone's browser, then the app signs in or starts onboarding with the email verified and the name prefilled | `GET auth/google`, `POST auth/google/complete`, `auth/google/claim`, `auth/google` |
+| GM-368 Privacy Policy and Terms | Read inside the app from Welcome and Profile; the text is copied from the Admin Panel's public pages by `tool/sync_legal.ts` | none (bundled in `assets/legal/`) |
+| GM-369 Interests | At least 3, no upper limit (the list itself is managed in the Admin Panel) | `GET catalog` |
 
 Sign-in has no password: the Mingler types a mobile number or an email and gets a 6-digit code, sent to every way the account can be reached (text message and email). No SMS provider is paid for, so texts are written to the API's log (and `sms_log`); while no email provider is set, the demo code `123456` also works. Guests can browse Home, Explore and restaurants without an account.
+
+**Continue with Google.** The app opens `GET /mingler/api/v1/auth/google?state=…` in Chrome with a random state. That page shows Google's own button (GoMingle's existing Google client, the same as the Partner Portal), hands Google's answer to the API, and sends the phone back with `gomingle://signed-in`. The app collects the result for its state from `POST auth/google/claim`. It needs `GOOGLE_CLIENT_ID` on the API, and `https://gomingle-api.vercel.app` listed under **Authorised JavaScript origins** of that OAuth client in Google Cloud.
+
+**Legal pages.** After changing the Admin Panel's `modules/legal/content`, run `npx tsx Development/Mingler/tool/sync_legal.ts` from the repo root (with the Backend's dev dependencies installed) and commit `assets/legal/`.
 
 ## Layout
 

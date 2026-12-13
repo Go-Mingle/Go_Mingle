@@ -38,6 +38,17 @@ void main() {
   });
 
   blocTest<OnboardingCubit, OnboardingState>(
+    'lets a Mingler choose as many interests as they like when there is no maximum',
+    build: build,
+    act: (c) {
+      for (var i = 0; i < 25; i++) {
+        c.toggleInterest('i$i');
+      }
+    },
+    verify: (c) => expect(c.state.interestIds, hasLength(25)),
+  );
+
+  blocTest<OnboardingCubit, OnboardingState>(
     'collects the answers, keeping within the limits',
     build: build,
     act: (c) => c

@@ -169,6 +169,13 @@
       "when": 1797011518575,
       "tag": "0023_mingler_app_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797159860190,
+      "tag": "0024_mingler_google_sign_in",
+      "breakpoints": true
     }
   ]
 }

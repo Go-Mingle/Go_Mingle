@@ -28,6 +28,8 @@ abstract final class AppRoutes {
   static const restaurants = '/restaurants';
   static String restaurant(String id) => '/restaurants/$id';
   static const tables = '/tables';
+  static const privacy = '/legal/privacy';
+  static const terms = '/legal/terms';
 
   static const onboardingSteps = [onboardingName, onboardingDob, onboardingGender, onboardingInterests, onboardingRestrictions, onboardingCuisines];
 }

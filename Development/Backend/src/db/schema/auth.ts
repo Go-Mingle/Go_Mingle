@@ -104,3 +104,14 @@ export const resetSessions = pgTable('reset_sessions', {
   audience: text('audience').notNull(),
   expiresAt: bigint('expires_at', { mode: 'number' }).notNull(),
 })
+
+/**
+ * "Continue with Google" in the Mingler app: Google runs in the phone's
+ * browser, and the result waits here for the app to collect it. The key is a
+ * SHA-256 of a random state only that app knows; rows live a few minutes.
+ */
+export const googleHandoffs = pgTable('google_handoffs', {
+  stateHash: text('state_hash').primaryKey(),
+  result: jsonb('result').$type<{ status: number; body: unknown }>().notNull(),
+  expiresAt: bigint('expires_at', { mode: 'number' }).notNull(),
+})

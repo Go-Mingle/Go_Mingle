@@ -38,11 +38,24 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, VerificationResult>> verifyCode(AuthIdentity identity, AuthIntent intent, String code) =>
-      guard(() async {
-        final res = await _remote.verify(_identity(identity), intent.name, code);
-        if (res.session != null) return SignedIn(await _keep(res.session!));
-        return NeedsProfile(res.signupToken!);
-      });
+      guard(() async => _result(await _remote.verify(_identity(identity), intent.name, code)));
+
+  Future<VerificationResult> _result(VerifyResponse res) async {
+    if (res.session != null) return SignedIn(await _keep(res.session!));
+    return NeedsProfile(res.signupToken!, suggestedName: res.suggestedName);
+  }
+
+  @override
+  Uri googleSignInPage(String state) => _remote.googlePage(state);
+
+  @override
+  Future<Either<Failure, VerificationResult?>> collectGoogleSignIn(String state) async {
+    final result = await guard(() async => _result(await _remote.claimGoogle(state)));
+    return result.fold<Either<Failure, VerificationResult?>>(
+      (f) => f is ServerFailure && f.code == 'GOOGLE_PENDING' ? const Right(null) : Left(f),
+      Right.new,
+    );
+  }
 
   @override
   Future<Either<Failure, Mingler>> register(String signupToken, SignUpProfile profile) => guard(() async {

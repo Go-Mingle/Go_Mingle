@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -112,6 +113,22 @@ class _OnboardingDobPageState extends State<OnboardingDobPage> {
     context.push(AppRoutes.onboardingGender);
   }
 
+  Future<void> _pick(int thisYear) async {
+    final picked = await DobPickerSheet.show(
+      context,
+      firstYear: thisYear - 100,
+      lastYear: thisYear - 18,
+      initial: _day != null && _month != null && _year != null ? (_day!, _month!, _year!) : null,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _day = picked.$1;
+      _month = picked.$2;
+      _year = picked.$3;
+      _error = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.gm;
@@ -125,32 +142,14 @@ class _OnboardingDobPageState extends State<OnboardingDobPage> {
         children: [
           Row(
             children: [
-              Expanded(
-                child: _PillDropdown<int>(
-                  hint: 'onboarding.day'.tr(),
-                  value: _day,
-                  items: [for (var d = 1; d <= 31; d++) (d, '$d')],
-                  onChanged: (v) => setState(() => _day = v),
-                ),
-              ),
+              Expanded(child: _DobPill(hint: 'onboarding.day'.tr(), value: _day == null ? null : '$_day', onTap: () => _pick(thisYear))),
               const SizedBox(width: GmSpace.m),
               Expanded(
-                child: _PillDropdown<int>(
-                  hint: 'onboarding.month'.tr(),
-                  value: _month,
-                  items: [for (var m = 1; m <= 12; m++) (m, 'months.$m'.tr())],
-                  onChanged: (v) => setState(() => _month = v),
-                ),
+                flex: 2,
+                child: _DobPill(hint: 'onboarding.month'.tr(), value: _month == null ? null : 'months.$_month'.tr(), onTap: () => _pick(thisYear)),
               ),
               const SizedBox(width: GmSpace.m),
-              Expanded(
-                child: _PillDropdown<int>(
-                  hint: 'onboarding.year'.tr(),
-                  value: _year,
-                  items: [for (var y = thisYear - 18; y >= thisYear - 100; y--) (y, '$y')],
-                  onChanged: (v) => setState(() => _year = v),
-                ),
-              ),
+              Expanded(child: _DobPill(hint: 'onboarding.year'.tr(), value: _year == null ? null : '$_year', onTap: () => _pick(thisYear))),
             ],
           ),
           if (_error != null) ...[
@@ -164,29 +163,142 @@ class _OnboardingDobPageState extends State<OnboardingDobPage> {
   }
 }
 
-class _PillDropdown<T> extends StatelessWidget {
-  const _PillDropdown({required this.hint, required this.value, required this.items, required this.onChanged});
+/// One of the Day / Month / Year boxes. Tapping any of them opens the picker.
+class _DobPill extends StatelessWidget {
+  const _DobPill({required this.hint, required this.value, required this.onTap});
 
   final String hint;
-  final T? value;
-  final List<(T, String)> items;
-  final ValueChanged<T?> onChanged;
+  final String? value;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gm;
-    return DropdownButtonFormField<T>(
-      initialValue: value,
-      isExpanded: true,
-      hint: Text(hint, style: GmText.bodyS.copyWith(color: c.contentTertiary)),
-      icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.contentPrimary),
-      dropdownColor: c.bgSecondary,
-      menuMaxHeight: 320,
-      borderRadius: BorderRadius.circular(GmRadius.m),
-      style: GmText.bodyS.copyWith(color: c.contentPrimary),
-      decoration: const InputDecoration(contentPadding: EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.ml)),
-      items: [for (final (v, label) in items) DropdownMenuItem<T>(value: v, child: Text(label))],
-      onChanged: onChanged,
+    return Semantics(
+      button: true,
+      label: value == null ? hint : '$hint: $value',
+      child: Material(
+        color: c.bgInput,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(GmRadius.m), side: BorderSide(color: c.borderSecondary)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(GmRadius.m),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GmSpace.ml, vertical: 14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    value ?? hint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GmText.bodyS.copyWith(color: value == null ? c.contentTertiary : c.contentPrimary),
+                  ),
+                ),
+                Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: c.contentSecondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The date of birth as three scrolling wheels in a bottom sheet: nothing is
+/// cut off, however narrow the phone or long the month name.
+class DobPickerSheet extends StatefulWidget {
+  const DobPickerSheet({required this.firstYear, required this.lastYear, this.initial, super.key});
+
+  final int firstYear;
+  final int lastYear;
+  final (int, int, int)? initial;
+
+  /// Shows the sheet; returns (day, month, year) or null when dismissed.
+  static Future<(int, int, int)?> show(BuildContext context, {required int firstYear, required int lastYear, (int, int, int)? initial}) {
+    return showModalBottomSheet<(int, int, int)>(
+      context: context,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(GmRadius.l))),
+      builder: (_) => DobPickerSheet(firstYear: firstYear, lastYear: lastYear, initial: initial),
+    );
+  }
+
+  @override
+  State<DobPickerSheet> createState() => _DobPickerSheetState();
+}
+
+class _DobPickerSheetState extends State<DobPickerSheet> {
+  late int _day = widget.initial?.$1 ?? 1;
+  late int _month = widget.initial?.$2 ?? 1;
+  late int _year = widget.initial?.$3 ?? widget.lastYear - 7;
+
+  List<int> get _years => [for (var y = widget.lastYear; y >= widget.firstYear; y--) y];
+
+  static int _daysIn(int month, int year) => DateTime(year, month + 1, 0).day;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.gm;
+    final days = _daysIn(_month, _year);
+    if (_day > days) _day = days;
+    Widget wheel({required int count, required int selected, required String Function(int) label, required ValueChanged<int> onChanged}) {
+      return CupertinoPicker.builder(
+        itemExtent: 40,
+        scrollController: FixedExtentScrollController(initialItem: selected),
+        selectionOverlay: CupertinoPickerDefaultSelectionOverlay(background: c.brand.withValues(alpha: 0.10)),
+        onSelectedItemChanged: onChanged,
+        childCount: count,
+        itemBuilder: (_, i) => Center(child: Text(label(i), style: GmText.bodyL.copyWith(color: c.contentPrimary))),
+      );
+    }
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(GmSpace.xl, 0, GmSpace.xl, GmSpace.l),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('onboarding.dobTitle'.tr(), style: GmText.h5.copyWith(color: c.contentPrimary)),
+            const SizedBox(height: GmSpace.m),
+            SizedBox(
+              height: 200,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: wheel(
+                      count: days,
+                      selected: _day - 1,
+                      label: (i) => '${i + 1}',
+                      onChanged: (i) => setState(() => _day = i + 1),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: wheel(
+                      count: 12,
+                      selected: _month - 1,
+                      label: (i) => 'months.${i + 1}'.tr(),
+                      onChanged: (i) => setState(() => _month = i + 1),
+                    ),
+                  ),
+                  Expanded(
+                    child: wheel(
+                      count: _years.length,
+                      selected: _years.indexOf(_year).clamp(0, _years.length - 1),
+                      label: (i) => '${_years[i]}',
+                      onChanged: (i) => setState(() => _year = _years[i]),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: GmSpace.l),
+            GmPrimaryButton(label: 'common.done'.tr(), onPressed: () => Navigator.of(context).pop((_day, _month, _year))),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -290,7 +402,7 @@ class _OnboardingInterestsPageState extends State<OnboardingInterestsPage> {
               ),
               const SizedBox(height: GmSpace.m),
               Text(
-                'onboarding.interestsLimits'.tr(args: ['${catalog.interestMin}', '${catalog.interestMax}']),
+                'onboarding.interestsHint'.tr(args: ['${catalog.interestMin}', '$count']),
                 style: GmText.micro.copyWith(color: c.contentSecondary),
               ),
               for (final entry in groups.entries) ...[

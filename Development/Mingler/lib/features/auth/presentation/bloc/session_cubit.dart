@@ -42,7 +42,8 @@ class SessionCubit extends Cubit<SessionState> {
 
   void signedIn(Mingler mingler) => emit(SessionState.authenticated(mingler: mingler));
 
-  void startSignUp(String signupToken) => emit(SessionState.signingUp(signupToken: signupToken));
+  void startSignUp(String signupToken, {String? suggestedName}) =>
+      emit(SessionState.signingUp(signupToken: signupToken, suggestedName: suggestedName));
 
   void registered(Mingler mingler) => emit(SessionState.authenticated(mingler: mingler, isNewAccount: true));
 

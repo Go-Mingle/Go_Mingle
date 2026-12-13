@@ -10,7 +10,7 @@ sealed class SessionState with _$SessionState {
   const factory SessionState.authenticated({required Mingler mingler, @Default(false) bool isNewAccount}) = SessionAuthenticated;
 
   /// The number or email is verified; the onboarding steps create the account.
-  const factory SessionState.signingUp({required String signupToken}) = SessionSigningUp;
+  const factory SessionState.signingUp({required String signupToken, String? suggestedName}) = SessionSigningUp;
 
   /// Browsing without an account.
   const factory SessionState.guest() = SessionGuest;

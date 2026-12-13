@@ -49,6 +49,9 @@ class HomeCubit extends Cubit<HomeState> {
     final results = await Future.wait([
       _getTables(_query(window: state.window)),
       _getTables(_query(interestIds: state.interestId != null ? [state.interestId!] : state.myInterestIds)),
+      // Whether any table is open at all, whatever the period or distance:
+      // when none is, Home shows one calm empty state instead of three.
+      _getTables(_query(limit: 1)),
       if (state.location != null) _getTables(_query(radiusKm: state.radiusKm, byDistance: true)),
     ]);
     final failure = results.map((r) => r.getLeft().toNullable()).whereType<Failure>().firstOrNull;
@@ -59,12 +62,13 @@ class HomeCubit extends Cubit<HomeState> {
         status: SectionStatus.success,
         happening: items(results[0]),
         curated: items(results[1]),
-        nearby: results.length > 2 ? items(results[2]) : const [],
+        anyOpen: results[2].fold((_) => true, (p) => p.items.isNotEmpty),
+        nearby: results.length > 3 ? items(results[3]) : const [],
       ),
     );
   }
 
-  TableQuery _query({TableWindow window = TableWindow.all, List<String>? interestIds, double? radiusKm, bool byDistance = false}) {
+  TableQuery _query({TableWindow window = TableWindow.all, List<String>? interestIds, double? radiusKm, bool byDistance = false, int limit = 10}) {
     final filter = state.interestId;
     return TableQuery(
       window: window,
@@ -72,7 +76,7 @@ class HomeCubit extends Cubit<HomeState> {
       near: state.location,
       radiusKm: radiusKm,
       byDistance: byDistance,
-      limit: 10,
+      limit: limit,
     );
   }
 

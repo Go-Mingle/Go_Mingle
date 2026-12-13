@@ -1,5 +1,11 @@
-import { Injectable } from '@nestjs/common'
-import { apiError } from '../../common/errors'
+import crypto from 'node:crypto'
+import { Inject, Injectable } from '@nestjs/common'
+import { eq, lt } from 'drizzle-orm'
+import { ApiError, apiError } from '../../common/errors'
+import { config } from '../../config'
+import { DB, type Db } from '../../db/database'
+import { googleHandoffs } from '../../db/schema'
+import { verifyGoogleCredential } from '../../auth/google'
 import { CodesService } from '../../auth/codes.service'
 import { MINGLER_AUDIENCE, TokensService } from '../../auth/tokens.service'
 import { MailService } from '../../shared/email/mail.service'
@@ -22,6 +28,8 @@ export const RESEND_AFTER_SECONDS = 30
 /** Codes one number or address can be sent per window. */
 const MAX_CODES_PER_WINDOW = 5
 const WINDOW_MINUTES = 15
+/** Minutes a finished Google sign-in waits for the app to collect it. */
+const HANDOFF_MINUTES = 5
 /** Minutes a verified sign-up stays open to finish the profile steps. */
 const SIGNUP_MINUTES = 30
 
@@ -43,6 +51,7 @@ export const maskEmail = (e: string) => {
 @Injectable()
 export class MinglerAuthService {
   constructor(
+    @Inject(DB) private readonly db: Db,
     private readonly minglers: MinglersService,
     private readonly codes: CodesService,
     private readonly tokens: TokensService,
@@ -190,6 +199,76 @@ export class MinglerAuthService {
     const m = await this.minglers.create(input, 'Mingler app', { fromApp: true })
     await this.minglers.recordSignIn(m.id)
     return this.issue(m)
+  }
+
+  /**
+   * "Continue with Google" (GM-367). Google has already proved the email, so an
+   * existing Mingler with it is signed in, and anyone else goes to the
+   * onboarding steps with the email verified and the name prefilled.
+   */
+  async google(credential: unknown) {
+    if (!config.googleClientId) {
+      throw apiError(503, 'GOOGLE_SIGN_IN_OFF', 'Continue with Google is not available right now. Use your mobile number or email instead.')
+    }
+    const check = await verifyGoogleCredential(credential, config.googleClientId).catch(() => null)
+    if (!check) throw apiError(503, 'GOOGLE_UNAVAILABLE', 'Google could not be reached. Try again in a moment.')
+    if (!check.ok) throw apiError(401, 'GOOGLE_TOKEN_INVALID', 'Google sign-in could not be verified. Try again.')
+    const { email, name } = check.identity
+    const account = await this.minglers.byEmail(email)
+    if (account) {
+      if (account.status !== 'ACTIVE') {
+        throw apiError(403, 'ERR_ACCOUNT_SUSPENDED', 'Your account is suspended.', { reason: account.suspendedReason })
+      }
+      await this.minglers.recordSignIn(account.id)
+      return { isNew: false as const, ...(await this.issue(account)) }
+    }
+    const subject = JSON.stringify({ email })
+    const signupToken = this.tokens.issueStepToken(subject, SIGNUP_PURPOSE, SIGNUP_MINUTES * 60)
+    return { isNew: true as const, signupToken, verified: { email }, suggestedName: name }
+  }
+
+  /** The random value the app opened the Google page with. */
+  handoffState(raw: unknown): string {
+    const state = typeof raw === 'string' ? raw : ''
+    if (!/^[A-Za-z0-9_-]{32,128}$/.test(state)) throw apiError(422, 'ERR_VALIDATION', 'This sign-in link is not valid. Start again from the app.')
+    return state
+  }
+
+  private hashState(state: string): string {
+    return crypto.createHash('sha256').update(state).digest('hex')
+  }
+
+  /**
+   * The Google page in the browser hands its credential over here. The result
+   * (signed in, sign-up started, or suspended) waits for the app to collect it.
+   * Other failures go back to the page so the Mingler can try again there.
+   */
+  async completeHandoff(rawState: unknown, credential: unknown): Promise<void> {
+    const state = this.handoffState(rawState)
+    let result: { status: number; body: unknown }
+    try {
+      result = { status: 200, body: { success: true, data: await this.google(credential) } }
+    } catch (err) {
+      if (!(err instanceof ApiError) || err.code !== 'ERR_ACCOUNT_SUSPENDED') throw err
+      result = { status: err.status, body: err.toBody() }
+    }
+    const now = Date.now()
+    await this.db.delete(googleHandoffs).where(lt(googleHandoffs.expiresAt, now))
+    await this.db
+      .insert(googleHandoffs)
+      .values({ stateHash: this.hashState(state), result, expiresAt: now + HANDOFF_MINUTES * 60_000 })
+      .onConflictDoUpdate({ target: googleHandoffs.stateHash, set: { result, expiresAt: now + HANDOFF_MINUTES * 60_000 } })
+  }
+
+  /** The app collects what the browser left for it, once. Nothing yet answers 404 GOOGLE_PENDING. */
+  async claimHandoff(rawState: unknown): Promise<{ status: number; body: unknown }> {
+    const state = this.handoffState(rawState)
+    const hash = this.hashState(state)
+    const [row] = await this.db.delete(googleHandoffs).where(eq(googleHandoffs.stateHash, hash)).returning()
+    if (!row || row.expiresAt < Date.now()) {
+      throw apiError(404, 'GOOGLE_PENDING', 'Google sign-in has not finished yet.')
+    }
+    return row.result
   }
 
   async refresh(refreshToken: unknown) {

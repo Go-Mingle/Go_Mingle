@@ -333,7 +333,7 @@
     "city": "City",
     "area": "Area",
     "interests": "Interests",
-    "interestsHelp": "Choose {{min}} to {{max}}.",
+    "interestsHelp": "Choose at least {{min}}.",
     "interestsPlaceholder": "Search interests",
     "otherInterests": "Other",
     "restrictions": "Culinary restrictions",
@@ -360,7 +360,7 @@
       "fullNameChars": "Use letters, spaces, dots, apostrophes and hyphens only.",
       "email": "Enter a valid email address.",
       "phone": "Enter a Pakistani mobile number, e.g. 0300 1234567.",
-      "interests": "Choose {{min}} to {{max}} interests.",
+      "interests": "Choose at least {{min}} interests.",
       "cuisines": "Choose up to {{max}} cuisines."
     }
   }
