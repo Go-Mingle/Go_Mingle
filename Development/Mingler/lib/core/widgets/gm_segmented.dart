@@ -28,10 +28,10 @@ class GmSegmented<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.gm;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    // On a very narrow phone or a large font setting it shrinks rather than overflowing.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
+    // As wide as its labels; on a very narrow phone or a large font setting it
+    // scrolls sideways rather than overflowing or cutting a label.
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       child: _track(c, reduceMotion),
     );
   }

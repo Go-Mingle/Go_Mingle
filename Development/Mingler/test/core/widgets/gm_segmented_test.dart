@@ -45,7 +45,7 @@ void main() {
     expect(picked, ['week']);
   });
 
-  testWidgets('shrinks instead of overflowing on a very narrow screen', (tester) async {
+  testWidgets('scrolls instead of overflowing on a very narrow screen', (tester) async {
     await pump(tester, selected: 'month', onChanged: (_) {}, width: 200);
     expect(tester.takeException(), isNull);
     expect(tester.getRect(find.byType(GmSegmented<String>)).width, lessThanOrEqualTo(200));
