@@ -2,7 +2,7 @@
 
 NUCES MS Practicum: GoMingle social dining and restaurant booking platform (Karachi).
 
-**Version 0.14.1** (25 Nov 2026). See *Version history* at the end.
+**Version 0.17.0** (15 Dec 2026). See *Version history* at the end.
 
 **Live:** Admin Panel https://gomingle-admin.vercel.app · Partner Portal https://gomingle-partner.vercel.app · API https://gomingle-api.vercel.app. See *Online on Vercel* below.
 
@@ -11,7 +11,7 @@ GoMingle/
 ├── Backend/      Backend: NestJS (TypeScript) on PostgreSQL, JWT auth, Safepay escrow
 ├── Admin/         Admin Panel: React 19 + TypeScript + Ant Design
 ├── Partner/       Partner Portal: React 19 + TypeScript + Ant Design
-├── Mingler/   Mingler app: Flutter (scaffold, rebranded)
+├── Mingler/      Mingler app: Flutter (Android APK; sign-up, profile, discovery)
 ├── run-gomingle.bat   Windows: install and start everything
 └── run-gomingle.sh    macOS / Linux: install and start everything
 ```
@@ -94,15 +94,18 @@ Each folder is its own Vercel project in the `go-mingle` team: `Admin` → `gomi
 
 ## Notes
 
-- Backend details, configuration and current limits are in `Backend/README.md`. The main limits: email goes to the Mailtrap test inbox online and to the API window locally (no SMS yet), payments are Safepay sandbox ( Safepay uses the sandbox keys in `Backend/.env` locally or the Vercel settings online; empty them to use the offline simulator), and Mingler bookings, reviews and finance figures stay empty until the Mingler app is connected.
+- Backend details, configuration and current limits are in `Backend/README.md`. The main limits: email goes to the Mailtrap test inbox online and to the API window locally (no SMS yet), payments are Safepay sandbox ( Safepay uses the sandbox keys in `Backend/.env` locally or the Vercel settings online; empty them to use the offline simulator), and Mingler bookings, reviews and finance figures stay empty until the Mingler app takes bookings (Sprints 7 and 8). Minglers who sign up in the app already show under **Minglers**.
 - Production sign-in is still AWS Cognito. Set `VITE_AUTH_MODE=cognito` and the pool variables.
 - The mobile app's bundle id is now `com.gomingle.customer`. Register that id in Firebase before building release apps.
-- The Flutter app builds in GitHub Actions (workflow *Mingler app*); the APK is published on the repository's Releases page. See `Mingler/README.md`.
+- The Flutter app builds in GitHub Actions (workflow *Mingler app*); every merge to `main` publishes the APK on the repository's Releases page (`mingler-v<version>`). It signs up and signs in with a phone number or email and a one-time code, or with Google, and talks to `/mingler/api/v1`. See `Mingler/README.md` and the *Mingler app API* section of `Backend/README.md`.
 
 ## Version history
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.17.0 | 15 Dec 2026 | Mingler: new app icon from the brand mark (round table, open seat), full-bleed on the dark brand colour for Android (adaptive, themed and legacy), iOS and web, with STG / DEV labels on the test builds; dark launch screen instead of white (`tool/generate_icons.py`); chips sized to their labels instead of one per line; Home's period and distance filters as a compact `GmSegmented` switch (GM-371, GM-372) |
+| 0.16.0 | 13 Dec 2026 | Mingler feedback round: Continue with Google through a browser hand-off (`auth/google`, `google_handoffs`, migration 0024), Privacy Policy and Terms inside the app, no upper limit on interests (app, Admin Panel, API), fitted text sizes, wheel date-of-birth picker, one calm Home empty state (GM-367 to GM-370) |
+| 0.15.0 | 11 Dec 2026 | Mingler app Sprint 5: sign-up and sign-in by phone or email with one code to both, onboarding, profile, Home, search, restaurant list and page, Explore map; new `/mingler/api/v1` API with tests and migration 0023 (GM-1 to GM-3, GM-9 to GM-13) |
 | 0.14.1 | 25 Nov 2026 | Docs only: practicum artifacts under `Documentation/` (stakeholder analysis, risk register, sprint reports, testing, deployment guide, final report and ROI); Project Plan budget hours repaired; note on the Flutter app's private SDK removed (GM-356 to GM-361) |
 | 0.14.0 | 25 Nov 2026 | Mingler: `flutter_ether_2` removed; `core/theme/theme.dart` adds `GoMingleTheme.light()/dark()` and `ThemeController` (Hive-backed `ThemeMode`); Android on Kotlin DSL (Gradle 9.5, AGP 9.3, Kotlin 2.4, Java 17) with the three flavors and optional release signing from `ANDROID_KEYSTORE_*`; per-flavor API base URLs; `.github/workflows/mingler.yml` (analyze, test, APK artifact, release on main); tests for the theme, validators and API environments (GM-355) |
 | 0.13.12 | 20 Nov 2026 | Admin `NotificationCard`: title and date stack below `sm` (GM-352); Finances restaurant cell uses `TableAvatar` (GM-353); list tables keep `.ant-table-placeholder` visible and pass `locale.emptyText` with `MobileEmpty` (GM-354). Docs: `Design/{Admin,Partner}/redesign` boards and `screens/` captures; READMEs for Admin, Partner, Backend and E2E (GM-343) |

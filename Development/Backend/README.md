@@ -58,7 +58,9 @@ Copy `.env.example` to `.env`. Everything is optional.
 - Email (see *Email* below): `MAILTRAP_API_TOKEN` + `MAILTRAP_INBOX_ID`, or
   `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`; `MAIL_FROM_EMAIL`, `MAIL_FROM_NAME`;
   `ADMIN_PORTAL_URL`, `PARTNER_PORTAL_URL` for links in emails.
-- `GOOGLE_CLIENT_ID`: turns on Google sign-in for partners.
+- `GOOGLE_CLIENT_ID`: turns on Google sign-in for partners and Minglers. For the
+  Mingler app, the API's own address (`https://gomingle-api.vercel.app`) must be
+  an *Authorised JavaScript origin* of that OAuth client in Google Cloud.
 - `DEMO_OTP`: a fixed code accepted alongside the real one. Defaults to `123456`
   while no email provider is set, and is off once one is (set it to force one).
 
@@ -96,6 +98,37 @@ the `GOOGLE_CLIENT_ID` audience, issuer, expiry and that the email is verified.
   `404 GOOGLE_NO_ACCOUNT` with the email, so picking the wrong Google account
   never opens a second, empty restaurant.
 - Admin emails cannot become partners.
+
+## Mingler app API (`/mingler/api/v1`)
+
+The Flutter app's API. Mingler tokens carry their own audience
+(`gomingle-mingler`), so they never open the portals. Answers are
+`{ success, data }`; errors are `{ success: false, error: { code, message } }`.
+
+**Sign-up and sign-in (no password).** The Mingler gives a mobile number or an
+email; one six-digit code goes to every channel of the account (phone and email),
+so whichever they type, the same code works. A sign-up may add an email to the
+number and gets the same code there too.
+
+| Route | |
+|---|---|
+| `POST auth/code` `{ phone \| email, intent: signup \| signin, alsoEmail? }` | Sends the code. `404 ERR_NO_ACCOUNT` on sign-in for an unknown contact, `409 ERR_ALREADY_REGISTERED` on sign-up for a known one, `403 ERR_ACCOUNT_SUSPENDED` with the reason. 5 codes per 15 minutes; a code lasts 10 minutes. |
+| `POST auth/verify` `{ phone \| email, intent, code }` | An existing Mingler gets tokens; a new contact gets a 30-minute `signupToken` |
+| `POST auth/register` `{ signupToken, fullName, dateOfBirth, gender, interestIds, … }` | Creates the account from the onboarding answers (at least 3 interests, no upper limit) |
+| `GET auth/google?state=…` | The "Continue with Google" page the app opens in the phone's browser |
+| `POST auth/google/complete` `{ state, credential }` | That page hands over Google's ID token; the result waits in `google_handoffs` for 5 minutes |
+| `POST auth/google/claim` `{ state }` | The app collects it: tokens, or a `signupToken` with the email verified and `suggestedName`. `404 GOOGLE_PENDING` until then |
+| `POST auth/google` `{ credential }` | The same for an ID token the app obtained itself |
+| `POST auth/refresh`, `POST auth/logout` | Token refresh and sign-out |
+| `GET catalog` | Interests (managed in the Admin Panel), interest limits, restrictions, cuisines, amenities, preference questions |
+| `GET` / `PATCH me`, `PUT` / `DELETE me/photo` | The Mingler's profile; the photo is JPEG, PNG or WebP up to 5 MB, sent as raw bytes |
+| `GET tables` | Open interest tables (`when=today\|week\|month\|all`, `interestIds`, `q`, `lat`/`lng`, `radiusKm`, `sort=distance`); invite-only tables are left out |
+| `GET restaurants`, `GET restaurants/map`, `GET restaurants/:id` | Restaurant list (by distance when a location is given), map pins inside a box, and the full restaurant page with its next 7 days of tables |
+
+Phone codes are not sent by SMS yet: they are logged (Vercel → Logs, search
+`[sms]`) and recorded in `sms_log`. Email codes go through the normal email
+templates (`mingler_sign_in_code`). Migrations `0023` (Mingler accounts with
+phone or email) and `0024` (`google_handoffs`) belong to the app.
 
 ## One email, one restaurant
 
@@ -255,7 +288,8 @@ npm run typecheck
 ```
 
 `test/features/` holds suites that test behaviour directly: email templates and
-delivery, Google sign-in, the one-time code limits, owner access (Google
+delivery, Google sign-in, the one-time code limits, the Mingler app (sign-up
+and sign-in, Continue with Google, discovery), owner access (Google
 sign-in edge cases, admin-created profiles), insights, the last-seat race,
 super-admin changes on a restaurant's behalf, and two-step sign-in and sessions. The browser-level
 end-to-end suite for both portals is in `Development/E2E`.
@@ -268,8 +302,11 @@ and review the snapshot diff.
 
 ## Not built yet
 
-- Minglers, bookings, reviews and per-booking finance rows are written by the
-  Mingler app. Until it exists those screens are empty.
+- Bookings, reviews and per-booking finance rows will be written by the Mingler
+  app from Sprint 7 (joining a table) and Sprint 8 (payment). Until then those
+  screens fill only from the Admin Panel's test bookings. Minglers who sign up
+  in the app already appear under **Minglers**.
+- Phone codes are logged, not sent by SMS.
 - Files (photos, documents, menu PDF) are stored in the database; they move to
   S3 at go-live.
 - The admin finance export returns a placeholder link, and the webhook

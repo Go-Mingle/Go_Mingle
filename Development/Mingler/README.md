@@ -53,6 +53,12 @@ Sign-in has no password: the Mingler types a mobile number or an email and gets 
 
 **Legal pages.** After changing the Admin Panel's `modules/legal/content`, run `npx tsx Development/Mingler/tool/sync_legal.ts` from the repo root (with the Backend's dev dependencies installed) and commit `assets/legal/`.
 
+## App icon and launch screen
+
+The icon is the brand mark (a round table with one open seat) on the dark brand colour `#14102A`, never with a white margin. Where the phone cuts the shape itself (the Android adaptive icon with its monochrome layer for themed icons, the iOS app icon sets, the Play Store and maskable web icons) the square is filled edge to edge and the system rounds it. Where the file is the final shape (legacy Android icons, web icons) it is a smooth squircle with transparent corners. Staging and development builds show a small **STG** / **DEV** label. The Android launch screen is the same dark colour, so the app never flashes white on start.
+
+To change it, edit `tool/generate_icons.py` and run `python3 tool/generate_icons.py` (needs `pip install cairosvg pillow`), then commit the generated files.
+
 ## Layout
 
 ```

@@ -93,15 +93,14 @@ class _HomePageState extends State<HomePage> {
                     _Section(
                       title: 'home.happeningNow'.tr(),
                       onSeeAll: state.happening.isEmpty ? null : () => context.push('${AppRoutes.tables}?when=${state.window.name}'),
-                      filters: [
-                        for (final w in [TableWindow.today, TableWindow.week, TableWindow.month])
-                          GmChip(
-                            label: 'home.window.${w.name}'.tr(),
-                            isSelected: state.window == w,
-                            height: 34,
-                            onTap: () => context.read<HomeCubit>().setWindow(w),
-                          ),
-                      ],
+                      filter: GmSegmented<TableWindow>(
+                        segments: [
+                          for (final w in const [TableWindow.today, TableWindow.week, TableWindow.month])
+                            GmSegment(value: w, label: 'home.window.${w.name}'.tr()),
+                        ],
+                        selected: state.window,
+                        onChanged: context.read<HomeCubit>().setWindow,
+                      ),
                       child: _Rail(tables: state.happening, empty: 'home.emptyHappening'.tr(), onTap: _openTable),
                     ),
                     // Curated only shows when it has something: an empty box here adds nothing.
@@ -127,17 +126,15 @@ class _HomePageState extends State<HomePage> {
                     _Section(
                       title: 'home.nearMe'.tr(),
                       onSeeAll: state.location == null || state.nearby.isEmpty ? null : () => context.push('${AppRoutes.tables}?radiusKm=${state.radiusKm.round()}'),
-                      filters: state.location == null
-                          ? const []
-                          : [
-                              for (final km in const [1.0, 10.0, 50.0])
-                                GmChip(
-                                  label: 'home.km'.tr(args: ['${km.round()}']),
-                                  isSelected: state.radiusKm == km,
-                                  height: 34,
-                                  onTap: () => context.read<HomeCubit>().setRadius(km),
-                                ),
-                            ],
+                      filter: state.location == null
+                          ? null
+                          : GmSegmented<double>(
+                              segments: [
+                                for (final km in const [1.0, 10.0, 50.0]) GmSegment(value: km, label: 'home.km'.tr(args: ['${km.round()}'])),
+                              ],
+                              selected: state.radiusKm,
+                              onChanged: context.read<HomeCubit>().setRadius,
+                            ),
                       child: state.location == null
                           ? Padding(
                               padding: const EdgeInsets.symmetric(horizontal: _edge),
@@ -267,11 +264,12 @@ class _InterestChips extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child, this.onSeeAll, this.filters = const []});
+  const _Section({required this.title, required this.child, this.onSeeAll, this.filter});
 
   final String title;
   final VoidCallback? onSeeAll;
-  final List<Widget> filters;
+  /// One single-choice switch under the title (period or distance).
+  final Widget? filter;
   final Widget child;
 
   @override
@@ -283,11 +281,11 @@ class _Section extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: _edge),
           child: GmSectionHeader(title: title, onSeeAll: onSeeAll),
         ),
-        if (filters.isNotEmpty) ...[
-          const SizedBox(height: GmSpace.xs),
+        if (filter != null) ...[
+          const SizedBox(height: GmSpace.s),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: _edge),
-            child: Wrap(spacing: GmSpace.m, runSpacing: GmSpace.m, children: filters),
+            child: Align(alignment: Alignment.centerLeft, child: filter),
           ),
         ],
         const SizedBox(height: GmSpace.ml),
