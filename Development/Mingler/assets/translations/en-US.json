@@ -140,8 +140,8 @@
     "happeningNow": "Happening Now",
     "window": {
       "today": "Today",
-      "week": "This Week",
-      "month": "This Month",
+      "week": "This week",
+      "month": "This month",
       "all": "All"
     },
     "curated": "Curated for {}",

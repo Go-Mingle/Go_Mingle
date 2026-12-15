@@ -22,13 +22,21 @@ class GmChip extends StatelessWidget {
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: Container(
+          // Sized to its label: a Container with an alignment would stretch to
+          // the full width of a Wrap and put every chip on its own line.
+          child: SizedBox(
             height: height,
-            padding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.s),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: GmText.bodySEm.copyWith(color: isSelected ? c.brand : c.contentSecondary),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: GmSpace.l, vertical: GmSpace.s),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: height == null ? 1 : null,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: GmText.bodySEm.copyWith(color: isSelected ? c.brand : c.contentSecondary),
+                ),
+              ),
             ),
           ),
         ),

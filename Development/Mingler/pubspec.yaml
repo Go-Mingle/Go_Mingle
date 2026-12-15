@@ -1,6 +1,6 @@
 name: gomingle_customer_mobile
 description: GoMingle Mingler app - find interest tables at restaurants and meet people who share your interests.
-version: 0.16.0+16
+version: 0.17.0+17
 publish_to: none
 
 environment:
