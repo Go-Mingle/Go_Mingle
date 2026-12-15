@@ -29,10 +29,12 @@ void main() {
     );
   }
 
+  // The test font draws every letter a full em wide, so the real labels look
+  // wider here than on a phone; the sizes below allow for that.
   testWidgets('one compact row: narrower than the screen and easy to tap', (tester) async {
-    await pump(tester, selected: 'today', onChanged: (_) {});
+    await pump(tester, selected: 'today', onChanged: (_) {}, width: 480);
     final track = tester.getRect(find.byType(GmSegmented<String>));
-    expect(track.width, lessThan(330));
+    expect(track.width, lessThan(480), reason: 'sized to its labels, not the screen');
     expect(track.height, GmSegmented.height);
     expect(tester.getRect(find.text('Today')).top, tester.getRect(find.text('This month')).top);
   });
