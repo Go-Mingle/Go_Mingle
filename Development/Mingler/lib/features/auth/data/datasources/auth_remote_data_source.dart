@@ -32,6 +32,12 @@ class AuthRemoteDataSource {
     return VerifyResponse.fromJson(ApiClient.unwrap<Map<String, dynamic>>(res));
   }
 
+  /// Signs in or starts a sign-up with an ID token from Google's account sheet.
+  Future<VerifyResponse> google(String idToken) async {
+    final res = await _dio.post<dynamic>('auth/google', data: {'credential': idToken});
+    return VerifyResponse.fromJson(ApiClient.unwrap<Map<String, dynamic>>(res));
+  }
+
   Uri googlePage(String state) => Uri.parse(_dio.options.baseUrl).resolve('auth/google').replace(queryParameters: {'state': state});
 
   /// Throws a 404 `GOOGLE_PENDING` until the browser has finished.

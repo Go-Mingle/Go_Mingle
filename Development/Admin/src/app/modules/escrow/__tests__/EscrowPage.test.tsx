@@ -518,7 +518,10 @@ describe('EscrowPage', () => {
       await user.click(await screen.findByTitle('Aurelia Dining'))
       await user.click(within(dialog).getByText('Every 15 days'))
       await user.click(within(dialog).getAllByRole('combobox')[1])
-      await user.click(await screen.findByTitle('1st – 15th'))
+      // After the 15th the select already shows "1st – 15th" as its value, so
+      // the title appears twice; the option in the open list is the last one.
+      const halves = await screen.findAllByTitle('1st – 15th')
+      await user.click(halves[halves.length - 1])
       expect(
         await within(dialog).findByText('Nothing to release for this period.'),
       ).toBeInTheDocument()

@@ -20,6 +20,15 @@ enum ApiEnvironment {
     return url.endsWith('/') ? url : '$url/';
   }
 
+  /// GoMingle's Google OAuth web client (the same one as the Partner Portal):
+  /// Google issues the app's ID tokens for it, and the API checks them against
+  /// `GOOGLE_CLIENT_ID`. Not a secret. Override with
+  /// `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '483850760291-kjohootvqma8k2p3gpfme54tid7ekthc.apps.googleusercontent.com',
+  );
+
   bool get isProduction => this == ApiEnvironment.production;
   bool get isStaging => this == ApiEnvironment.staging;
   bool get isDevelopment => this == ApiEnvironment.development;

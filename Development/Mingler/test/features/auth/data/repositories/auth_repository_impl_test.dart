@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gomingle_customer_mobile/core/error/exceptions.dart';
 import 'package:gomingle_customer_mobile/core/error/failures.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:gomingle_customer_mobile/features/auth/data/datasources/google_native_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/token_local_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/models/auth_models.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/models/mingler_model.dart';
@@ -14,11 +16,14 @@ class MockRemote extends Mock implements AuthRemoteDataSource {}
 
 class MockTokens extends Mock implements TokenLocalDataSource {}
 
+class MockGoogle extends Mock implements GoogleNativeDataSource {}
+
 const _model = MinglerModel(id: 'mg-1', fullName: 'Sara Ahmed', initials: 'SA', phone: '+923001112233');
 
 void main() {
   late MockRemote remote;
   late MockTokens tokens;
+  late MockGoogle google;
   late AuthRepositoryImpl repo;
 
   setUpAll(() => registerFallbackValue(<String, dynamic>{}));
@@ -26,12 +31,31 @@ void main() {
   setUp(() {
     remote = MockRemote();
     tokens = MockTokens();
-    repo = AuthRepositoryImpl(remote: remote, tokens: tokens, sessionExpired: const Stream.empty());
+    google = MockGoogle();
+    repo = AuthRepositoryImpl(remote: remote, tokens: tokens, sessionExpired: const Stream.empty(), google: google);
     when(() => tokens.saveTokens(accessToken: any(named: 'accessToken'), refreshToken: any(named: 'refreshToken'))).thenAnswer((_) async {});
     when(() => tokens.clear()).thenAnswer((_) async {});
   });
 
   group('returns Right on success', () {
+    test("signs in with the ID token from Google's account sheet", () async {
+      when(() => google.idToken()).thenAnswer((_) async => 'google-id-token');
+      when(() => remote.google('google-id-token')).thenAnswer(
+        (_) async => const VerifyResponse(session: AuthSessionModel(accessToken: 'a', refreshToken: 'r', mingler: _model)),
+      );
+      final r = await repo.signInWithGoogle();
+      expect(r.getRight().toNullable(), isA<SignedIn>());
+      verify(() => tokens.saveTokens(accessToken: 'a', refreshToken: 'r')).called(1);
+    });
+
+    test('a new Google email starts a sign-up with the suggested name', () async {
+      when(() => google.idToken()).thenAnswer((_) async => 'tok');
+      when(() => remote.google('tok')).thenAnswer((_) async => const VerifyResponse(signupToken: 'su', suggestedName: 'Ayesha Malik'));
+      final r = (await repo.signInWithGoogle()).getRight().toNullable();
+      expect(r, isA<NeedsProfile>());
+      expect((r! as NeedsProfile).suggestedName, 'Ayesha Malik');
+    });
+
     test('sends a phone sign-up with its optional email', () async {
       when(() => remote.requestCode(any(), any())).thenAnswer((_) async => const CodeDeliveryModel(sentTo: SentToModel(phone: '+92 300 •••• 233')));
       final r = await repo.requestCode(const AuthIdentity.phone('+923001112233', alsoEmail: 'sara@example.com'), AuthIntent.signup);
@@ -57,6 +81,14 @@ void main() {
   });
 
   group('returns Left<Failure> on exception', () {
+    test('Google sheet closed, or not available on the phone', () async {
+      when(() => google.idToken()).thenThrow(const GoogleCancelledException());
+      expect(((await repo.signInWithGoogle()).getLeft().toNullable()! as AuthFailure).code, 'GOOGLE_CANCELLED');
+      when(() => google.idToken()).thenThrow(const GoogleUnavailableException('clientConfigurationError'));
+      expect(((await repo.signInWithGoogle()).getLeft().toNullable()! as AuthFailure).code, 'GOOGLE_NATIVE_UNAVAILABLE');
+      verifyNever(() => remote.google(any()));
+    });
+
     test('no saved session', () async {
       when(() => tokens.readRefreshToken()).thenAnswer((_) async => null);
       final r = await repo.restoreSession();

@@ -13,7 +13,13 @@ abstract class AuthRepository {
 
   Future<Either<Failure, VerificationResult>> verifyCode(AuthIdentity identity, AuthIntent intent, String code);
 
-  /// The page that runs "Continue with Google" in the phone's browser.
+  /// "Continue with Google" inside the app: Google's account sheet, then the
+  /// API. Fails with [AuthFailure] code `GOOGLE_CANCELLED` when the sheet is
+  /// closed, or `GOOGLE_NATIVE_UNAVAILABLE` when the phone cannot show it.
+  Future<Either<Failure, VerificationResult>> signInWithGoogle();
+
+  /// The page that runs "Continue with Google" in an in-app browser tab, for
+  /// phones that cannot show Google's account sheet.
   /// [state] is a random value only this app knows; it collects the result.
   Uri googleSignInPage(String state);
 

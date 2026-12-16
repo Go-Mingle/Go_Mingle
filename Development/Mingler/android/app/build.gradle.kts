@@ -34,6 +34,25 @@ android {
     }
 
     signingConfigs {
+        // One team key for every build (debug, CI, release), so the app keeps the
+        // same SHA-1 everywhere: Google sign-in is registered against it once, and
+        // a new APK installs over the old one. The app is shared as an APK within
+        // the team, not published, so this key is not a secret. A store release
+        // would use its own keystore through ANDROID_KEYSTORE_* (below).
+        create("team") {
+            storeFile = file("gomingle-team.p12")
+            storeType = "pkcs12"
+            storePassword = "gomingle-team"
+            keyAlias = "gomingle"
+            keyPassword = "gomingle-team"
+        }
+        getByName("debug") {
+            storeFile = file("gomingle-team.p12")
+            storeType = "pkcs12"
+            storePassword = "gomingle-team"
+            keyAlias = "gomingle"
+            keyPassword = "gomingle-team"
+        }
         val storePath = signingValue("ANDROID_KEYSTORE_PATH", "storeFile")
         if (storePath != null) {
             create("release") {
@@ -65,9 +84,8 @@ android {
 
     buildTypes {
         release {
-            // Falls back to the debug key until a release keystore is configured,
-            // so CI can always produce an installable APK.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // The team key unless a release keystore is configured.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("team")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

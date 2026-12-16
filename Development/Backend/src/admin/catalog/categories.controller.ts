@@ -1,5 +1,4 @@
-import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, Res, UseGuards, UseInterceptors } from '@nestjs/common'
-import type { Response } from 'express'
+import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { asc, eq } from 'drizzle-orm'
 import { DB, type Db } from '../../db/database'
 import { categories } from '../../db/schema'
@@ -104,8 +103,11 @@ export class CategoriesController implements OnModuleInit {
     return this.shape(c)
   }
 
+  // 204 is returned (not written by hand) so the change-log row is saved
+  // before the response goes out (GM-316).
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  @HttpCode(204)
+  async remove(@Param('id') id: string): Promise<void> {
     const [c] = await this.db.select().from(categories).where(eq(categories.id, id))
     if (!c) throw notFound()
     const restaurantsCount = await this.usage.restaurantsInCategory(id)
@@ -113,6 +115,5 @@ export class CategoriesController implements OnModuleInit {
       throw apiError(409, 'ERR_CATEGORY_IN_USE', 'Cannot delete category. Reassign all restaurants first.', { restaurantsCount })
     }
     await this.db.delete(categories).where(eq(categories.id, id))
-    res.status(204).end()
   }
 }

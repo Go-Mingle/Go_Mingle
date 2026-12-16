@@ -4,7 +4,10 @@ part of 'google_sign_in_cubit.dart';
 sealed class GoogleSignInState with _$GoogleSignInState {
   const factory GoogleSignInState.idle() = GoogleIdle;
 
-  /// The browser is open; the app is waiting for the result.
+  /// Google's account sheet is up, or its answer is going to the API.
+  const factory GoogleSignInState.working() = GoogleWorking;
+
+  /// Google is open in a tab inside the app; the app is waiting for the result.
   const factory GoogleSignInState.waiting() = GoogleWaiting;
   const factory GoogleSignInState.signedIn({required Mingler mingler}) = GoogleSignedIn;
   const factory GoogleSignInState.needsProfile({required String signupToken, String? suggestedName}) = GoogleNeedsProfile;

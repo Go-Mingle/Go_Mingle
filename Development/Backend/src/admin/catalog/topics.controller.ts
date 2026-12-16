@@ -1,5 +1,4 @@
-import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, Res, UseGuards, UseInterceptors } from '@nestjs/common'
-import type { Response } from 'express'
+import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { asc, eq } from 'drizzle-orm'
 import { DB, type Db } from '../../db/database'
 import { interests, topics, type InterestSnapshot } from '../../db/schema'
@@ -119,9 +118,11 @@ export class TopicsController implements OnModuleInit {
     return { success: true, data: await this.shape(t) }
   }
 
+  // 204 is returned (not written by hand) so the change-log row is saved
+  // before the response goes out (GM-316).
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  @HttpCode(204)
+  async remove(@Param('id') id: string): Promise<void> {
     await this.db.delete(topics).where(eq(topics.id, id))
-    res.status(204).end()
   }
 }

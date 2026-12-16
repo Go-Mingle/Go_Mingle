@@ -1,5 +1,4 @@
-import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, Res, UseGuards, UseInterceptors } from '@nestjs/common'
-import type { Response } from 'express'
+import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { and, asc, eq, isNull, sql } from 'drizzle-orm'
 import { DB, type Db } from '../../db/database'
 import { adminUsers, roles } from '../../db/schema'
@@ -143,14 +142,16 @@ export class RolesController implements OnModuleInit {
     return this.shape(r, await this.assigned(id))
   }
 
+  // 204 is returned (not written by hand) so the change-log row is saved
+  // before the response goes out (GM-316).
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  @HttpCode(204)
+  async remove(@Param('id') id: string): Promise<void> {
     const [existing] = await this.db.select().from(roles).where(eq(roles.id, id))
     if (!existing) throw roleNotFound()
     if ((await this.assigned(id)) > 0) {
       throw apiError(409, 'ERR_ROLE_HAS_ASSIGNED_USERS', 'Reassign the users who hold this role before deleting it.')
     }
     await this.db.update(roles).set({ deletedAt: new Date().toISOString() }).where(eq(roles.id, id))
-    res.status(204).end()
   }
 }

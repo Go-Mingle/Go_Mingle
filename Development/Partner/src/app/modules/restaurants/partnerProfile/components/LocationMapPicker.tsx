@@ -1,13 +1,27 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { importLibrary, setOptions } from '@googlemaps/js-api-loader'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { Button } from 'antd'
+import { Crosshair, MagnifyingGlass } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
-import { ENV } from '../../../../../configs/env'
 import { MapLinkInput } from './MapLinkInput'
+import { searchPlaces, type PlaceResult } from '../placeSearch'
 
-/** Karachi — a sensible opening view for a restaurant with no pin yet. */
-const FALLBACK_CENTER = { lat: 24.8607, lng: 67.0011 }
+/** Karachi: a sensible opening view for a restaurant with no pin yet. */
+const FALLBACK_CENTER: L.LatLngTuple = [24.8607, 67.0011]
 const PINNED_ZOOM = 16
 const UNPINNED_ZOOM = 11
+
+/** OpenStreetMap's free tiles and place search: no key, no bill (GM-374). */
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+/** The pin, drawn in CSS (`.gm-map-pin__dot` in styles/index.css) so no marker image has to be bundled. */
+const PIN = L.divIcon({
+  className: 'gm-map-pin',
+  html: '<span class="gm-map-pin__dot"></span>',
+  iconSize: [22, 22],
+  iconAnchor: [11, 22],
+})
 
 interface LocationMapPickerProps {
   /** Held as strings to match `LocationForm`; empty means "no pin yet". */
@@ -18,169 +32,187 @@ interface LocationMapPickerProps {
   error?: string
 }
 
-let configured = false
-
 /**
- * Options are global to the document and only need setting once — the first
- * `importLibrary` call is what actually starts the download.
- */
-function configureMaps(apiKey: string): void {
-  if (configured) return
-  setOptions({ key: apiKey, v: 'weekly' })
-  configured = true
-}
-
-/**
- * The map position for the Location & Address card.
+ * The restaurant's position for the Location & Address card, on OpenStreetMap.
  *
- * Replaces the two numeric latitude/longitude inputs, which asked a partner to
- * know their own coordinates. A pin is set by searching for a place or by
- * dragging the marker, and both axes always move together — so the "one
- * coordinate without the other" case the validator guards is no longer reachable
- * through the UI, though the rule still stands behind a server 422.
- *
- * Deliberately just the search box and the map: no heading, no caption, no
- * coordinate readout.
+ * The pin is set by clicking the map, dragging the pin, searching for a place,
+ * using the browser's location, or pasting a link. Whichever way, the map link
+ * below fills itself in, and both coordinates always move together, so the
+ * "one coordinate without the other" case the server guards stays unreachable.
  */
-export function LocationMapPicker({
-  latitude,
-  longitude,
-  onChange,
-  error,
-}: LocationMapPickerProps) {
+export function LocationMapPicker({ latitude, longitude, onChange, error }: LocationMapPickerProps) {
   const { t } = useTranslation('restaurants')
-  const searchRef = useRef<HTMLInputElement>(null)
-  const mapRef = useRef<HTMLDivElement>(null)
-  const [failed, setFailed] = useState(false)
+  const mapNode = useRef<HTMLDivElement>(null)
+  const map = useRef<L.Map | null>(null)
+  const marker = useRef<L.Marker | null>(null)
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<PlaceResult[] | null>(null)
+  const [searching, setSearching] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [locating, setLocating] = useState(false)
 
-  const apiKey = ENV.GOOGLE_MAPS_API_KEY
-  // Read through refs so the effect below can stay mount-only: re-running it on
-  // every keystroke would rebuild the map and lose the pin.
+  // Read through a ref so the map can be built once and keep its own state.
   const onChangeRef = useRef(onChange)
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
   const initial = useRef({ latitude, longitude })
 
-  const publish = useCallback((position: google.maps.LatLngLiteral) => {
-    onChangeRef.current(String(position.lat), String(position.lng))
+  const publish = useCallback((lat: number, lng: number) => {
+    onChangeRef.current(lat.toFixed(6), lng.toFixed(6))
   }, [])
 
-  useEffect(() => {
-    if (!apiKey || !mapRef.current) return
-    let map: google.maps.Map | null = null
-    let marker: google.maps.Marker | null = null
-    let autocomplete: google.maps.places.Autocomplete | null = null
-    let cancelled = false
-
-    const pinned = initial.current.latitude.trim() !== '' && initial.current.longitude.trim() !== ''
-    const center = pinned
-      ? { lat: Number(initial.current.latitude), lng: Number(initial.current.longitude) }
-      : FALLBACK_CENTER
-
-    configureMaps(apiKey)
-    void Promise.all([importLibrary('maps'), importLibrary('places')])
-      .then(() => {
-        if (cancelled || !mapRef.current) return
-
-        map = new google.maps.Map(mapRef.current, {
-          center,
-          zoom: pinned ? PINNED_ZOOM : UNPINNED_ZOOM,
-          disableDefaultUI: true,
-          zoomControl: true,
+  /** Moves (or first places) the pin and tells the form. */
+  const placePin = useCallback(
+    (lat: number, lng: number, { recenter = true, notify = true } = {}) => {
+      const m = map.current
+      if (!m) return
+      if (!marker.current) {
+        marker.current = L.marker([lat, lng], { draggable: true, icon: PIN, keyboard: true, title: t('profile.form.mapLabel') }).addTo(m)
+        marker.current.on('dragend', () => {
+          const p = marker.current?.getLatLng()
+          if (p) publish(p.lat, p.lng)
         })
-
-        marker = new google.maps.Marker({
-          map,
-          position: center,
-          draggable: true,
-          visible: pinned,
-        })
-
-        marker.addListener('dragend', () => {
-          const moved = marker?.getPosition()
-          if (moved) publish({ lat: moved.lat(), lng: moved.lng() })
-        })
-
-        // Clicking the map is the other way to place a pin that has never been set.
-        map.addListener('click', (event: google.maps.MapMouseEvent) => {
-          if (!event.latLng || !marker) return
-          marker.setPosition(event.latLng)
-          marker.setVisible(true)
-          publish({ lat: event.latLng.lat(), lng: event.latLng.lng() })
-        })
-
-        if (searchRef.current) {
-          autocomplete = new google.maps.places.Autocomplete(searchRef.current, {
-            // `geometry.location` is the whole point — the existing
-            // PlacesAutocompleteInput asks only for the formatted address, which
-            // is why it cannot drive a pin.
-            fields: ['geometry.location'],
-          })
-          autocomplete.addListener('place_changed', () => {
-            const picked = autocomplete?.getPlace().geometry?.location
-            if (!picked || !map || !marker) return
-            const position = { lat: picked.lat(), lng: picked.lng() }
-            map.setCenter(position)
-            map.setZoom(PINNED_ZOOM)
-            marker.setPosition(position)
-            marker.setVisible(true)
-            publish(position)
-          })
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true)
-      })
-
-    return () => {
-      cancelled = true
-      // Reached through `window` and fully optional: the effect may be torn down
-      // before the SDK ever resolved, in which case there is nothing to release
-      // and the bare `google` global would not exist to ask.
-      const release = window.google?.maps?.event?.clearInstanceListeners
-      if (!release) return
-      for (const instance of [autocomplete, marker, map]) {
-        if (instance) release(instance)
+      } else {
+        marker.current.setLatLng([lat, lng])
       }
-    }
-    // Mount-only: the map owns its own state once built.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKey])
+      if (recenter) m.setView([lat, lng], Math.max(m.getZoom(), PINNED_ZOOM))
+      if (notify) publish(lat, lng)
+    },
+    [publish, t],
+  )
 
-  if (!apiKey || failed) {
-    // Without the interactive map the position is still required (BR-09a), so
-    // it is taken from a pasted Google Maps link or coordinates instead of
-    // leaving "Map Location" impossible to complete.
-    return (
-      <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-page)] p-[14px]">
-        <MapLinkInput latitude={latitude} longitude={longitude} onChange={onChange} error={error} />
-      </div>
+  useEffect(() => {
+    if (!mapNode.current || map.current) return
+    const { latitude: lat0, longitude: lng0 } = initial.current
+    const pinned = lat0.trim() !== '' && lng0.trim() !== ''
+    const m = L.map(mapNode.current, {
+      center: pinned ? [Number(lat0), Number(lng0)] : FALLBACK_CENTER,
+      zoom: pinned ? PINNED_ZOOM : UNPINNED_ZOOM,
+      scrollWheelZoom: false,
+    })
+    L.tileLayer(TILE_URL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(m)
+    m.on('click', (event: L.LeafletMouseEvent) => placePin(event.latlng.lat, event.latlng.lng, { recenter: false }))
+    map.current = m
+    if (pinned) placePin(Number(lat0), Number(lng0), { notify: false })
+    return () => {
+      m.remove()
+      map.current = null
+      marker.current = null
+    }
+    // Built once; the pin is moved by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // The coordinates changed from outside the map (a pasted link): follow them.
+  useEffect(() => {
+    if (latitude.trim() === '' || longitude.trim() === '') return
+    const lat = Number(latitude)
+    const lng = Number(longitude)
+    const at = marker.current?.getLatLng()
+    if (at && Math.abs(at.lat - lat) < 1e-6 && Math.abs(at.lng - lng) < 1e-6) return
+    placePin(lat, lng, { notify: false })
+  }, [latitude, longitude, placePin])
+
+  const search = async (event?: FormEvent) => {
+    event?.preventDefault()
+    const q = query.trim()
+    if (!q || searching) return
+    setSearching(true)
+    setNotice(null)
+    try {
+      const found = await searchPlaces(q)
+      setResults(found)
+      if (!found.length) setNotice(t('profile.form.mapNoResults'))
+    } catch {
+      setResults(null)
+      setNotice(t('profile.form.mapSearchFailed'))
+    } finally {
+      setSearching(false)
+    }
+  }
+
+  const choose = (place: PlaceResult) => {
+    setResults(null)
+    setQuery(place.label.split(',')[0] ?? place.label)
+    placePin(place.latitude, place.longitude)
+  }
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setNotice(t('profile.form.mapLocationDenied'))
+      return
+    }
+    setLocating(true)
+    setNotice(null)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        placePin(pos.coords.latitude, pos.coords.longitude)
+      },
+      () => {
+        setLocating(false)
+        setNotice(t('profile.form.mapLocationDenied'))
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
     )
   }
 
   return (
-    // The panel from the design: a tinted, bordered card holding the search box
-    // and the map together, so they read as one control rather than two fields.
+    // One tinted, bordered panel holding search, map and link, so they read as one control.
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-page)] p-[14px]">
-      <label className="sr-only" htmlFor="location-map-search">
-        {t('profile.form.mapSearch')}
-      </label>
-      <input
-        id="location-map-search"
-        ref={searchRef}
-        type="text"
-        placeholder={t('profile.form.mapSearchPlaceholder')}
-        className="mb-3 h-10 w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-[14px] text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
-      />
+      <form role="search" onSubmit={search} className="mb-3 flex flex-wrap gap-2">
+        <label className="sr-only" htmlFor="location-map-search">
+          {t('profile.form.mapSearch')}
+        </label>
+        <input
+          id="location-map-search"
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('profile.form.mapSearchPlaceholder')}
+          className="h-10 min-w-0 flex-1 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)] px-3 text-[14px] text-[var(--color-text)] outline-none focus:border-[var(--color-accent)]"
+        />
+        <Button htmlType="submit" size="large" icon={<MagnifyingGlass size={16} />} loading={searching}>
+          {searching ? t('profile.form.mapSearching') : t('profile.form.mapSearchButton')}
+        </Button>
+        <Button size="large" icon={<Crosshair size={16} />} loading={locating} onClick={useMyLocation}>
+          {locating ? t('profile.form.mapLocating') : t('profile.form.mapMyLocation')}
+        </Button>
+      </form>
+
+      {results && results.length > 0 && (
+        <ul
+          aria-label={t('profile.form.mapSearch')}
+          className="mb-3 overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-card)]"
+        >
+          {results.map((place) => (
+            <li key={`${place.latitude},${place.longitude}`}>
+              <button
+                type="button"
+                onClick={() => choose(place)}
+                className="w-full px-3 py-2 text-left text-[13px] text-[var(--color-text)] hover:bg-[var(--color-page)] focus:bg-[var(--color-page)] focus:outline-none"
+              >
+                {place.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {notice && <p className="mb-2 text-[12px] text-[var(--color-text-secondary)]">{notice}</p>}
+
       <div
-        ref={mapRef}
+        ref={mapNode}
         data-testid="location-map"
         aria-label={t('profile.form.mapLabel')}
         role="application"
-        className="h-[260px] w-full overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-page)]"
+        className="relative z-0 h-[280px] w-full overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-page)]"
       />
-      {error && <p className="mt-1 text-[12px] text-[var(--color-error)]">{error}</p>}
+      <p className="mt-1.5 text-[12px] text-[var(--color-text-subtle)]">{t('profile.form.mapHint')}</p>
+
+      <div className="mt-3">
+        <MapLinkInput latitude={latitude} longitude={longitude} onChange={onChange} error={error} />
+      </div>
     </div>
   )
 }
