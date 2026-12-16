@@ -1,7 +1,9 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:gomingle_customer_mobile/core/error/exceptions.dart';
 import 'package:gomingle_customer_mobile/core/error/failures.dart';
 import 'package:gomingle_customer_mobile/core/network/guard.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:gomingle_customer_mobile/features/auth/data/datasources/google_native_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/token_local_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/models/auth_models.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/entities/auth_identity.dart';
@@ -16,11 +18,14 @@ class AuthRepositoryImpl implements AuthRepository {
     required AuthRemoteDataSource remote,
     required TokenLocalDataSource tokens,
     required Stream<void> sessionExpired,
+    required GoogleNativeDataSource google,
   })  : _remote = remote,
         _tokens = tokens,
-        _sessionExpired = sessionExpired;
+        _sessionExpired = sessionExpired,
+        _google = google;
 
   final AuthRemoteDataSource _remote;
+  final GoogleNativeDataSource _google;
   final TokenLocalDataSource _tokens;
   final Stream<void> _sessionExpired;
 
@@ -43,6 +48,19 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<VerificationResult> _result(VerifyResponse res) async {
     if (res.session != null) return SignedIn(await _keep(res.session!));
     return NeedsProfile(res.signupToken!, suggestedName: res.suggestedName);
+  }
+
+  @override
+  Future<Either<Failure, VerificationResult>> signInWithGoogle() async {
+    final String idToken;
+    try {
+      idToken = await _google.idToken();
+    } on GoogleCancelledException {
+      return const Left(AuthFailure(message: 'Google sign-in was cancelled.', code: 'GOOGLE_CANCELLED'));
+    } on GoogleUnavailableException {
+      return const Left(AuthFailure(message: 'Google sign-in is not available on this phone.', code: 'GOOGLE_NATIVE_UNAVAILABLE'));
+    }
+    return guard(() async => _result(await _remote.google(idToken)));
   }
 
   @override

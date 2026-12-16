@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
+import { buildMapLink } from '../mapLink'
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders'
 import { MapLinkInput } from '../components/MapLinkInput'
 
 function setup(props: Partial<React.ComponentProps<typeof MapLinkInput>> = {}) {
   const onChange = vi.fn()
   renderWithProviders(<MapLinkInput latitude="" longitude="" onChange={onChange} {...props} />)
-  return { onChange, input: screen.getByLabelText('Map location') }
+  return { onChange, input: screen.getByLabelText('Map link') }
 }
 
 describe('MapLinkInput', () => {
@@ -43,5 +44,26 @@ describe('MapLinkInput', () => {
     })
     expect(screen.getByText('Location set: 24.92140, 67.09370')).toBeInTheDocument()
     expect(screen.getByText('Enter both latitude and longitude.')).toBeInTheDocument()
+  })
+
+  it('shows the link for a pin set on the map, and follows the pin when it moves', () => {
+    const onChange = vi.fn()
+    const { rerender } = renderWithProviders(<MapLinkInput latitude="24.9214" longitude="67.0937" onChange={onChange} />)
+    const input = screen.getByLabelText<HTMLInputElement>('Map link')
+    expect(input.value).toBe(buildMapLink(24.9214, 67.0937))
+    rerender(<MapLinkInput latitude="24.8000" longitude="67.0300" onChange={onChange} />)
+    expect(input.value).toBe(buildMapLink(24.8, 67.03))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('keeps a pasted link that already points at the pin', () => {
+    const onChange = vi.fn()
+    const { rerender } = renderWithProviders(<MapLinkInput latitude="" longitude="" onChange={onChange} />)
+    const input = screen.getByLabelText<HTMLInputElement>('Map link')
+    const pasted = 'https://www.openstreetmap.org/?mlat=24.9214&mlon=67.0937#map=18/24.9214/67.0937'
+    fireEvent.change(input, { target: { value: pasted } })
+    expect(onChange).toHaveBeenCalledWith('24.921400', '67.093700')
+    rerender(<MapLinkInput latitude="24.921400" longitude="67.093700" onChange={onChange} />)
+    expect(input.value).toBe(pasted)
   })
 })

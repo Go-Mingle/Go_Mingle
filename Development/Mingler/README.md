@@ -43,13 +43,23 @@ Release builds are signed with the debug key until a release keystore is added t
 | GM-10 Search | Search with recent searches and cuisine filters | `GET tables?q=`, `GET restaurants?q=` |
 | GM-11, GM-12 Listing and detail | Restaurant cards and the restaurant page (photos, about, amenities, hours, menu, contact, this week's tables) | `GET restaurants`, `GET restaurants/:id` |
 | GM-13 Map | Explore: OpenStreetMap with restaurant pins, reloaded as the map moves | `GET restaurants/map` |
-| GM-367 Continue with Google | Welcome and log-in: Google opens in the phone's browser, then the app signs in or starts onboarding with the email verified and the name prefilled | `GET auth/google`, `POST auth/google/complete`, `auth/google/claim`, `auth/google` |
+| GM-367, GM-373 Continue with Google | Welcome and log-in: Android's own Google account sheet over the app (no browser); signs in, or starts onboarding with the email verified and the name prefilled | `POST auth/google` (fallback: `GET auth/google`, `POST auth/google/complete`, `auth/google/claim`) |
 | GM-368 Privacy Policy and Terms | Read inside the app from Welcome and Profile; the text is copied from the Admin Panel's public pages by `tool/sync_legal.ts` | none (bundled in `assets/legal/`) |
 | GM-369 Interests | At least 3, no upper limit (the list itself is managed in the Admin Panel) | `GET catalog` |
 
 Sign-in has no password: the Mingler types a mobile number or an email and gets a 6-digit code, sent to every way the account can be reached (text message and email). No SMS provider is paid for, so texts are written to the API's log (and `sms_log`); while no email provider is set, the demo code `123456` also works. Guests can browse Home, Explore and restaurants without an account.
 
-**Continue with Google.** The app opens `GET /mingler/api/v1/auth/google?state=…` in Chrome with a random state. That page shows Google's own button (GoMingle's existing Google client, the same as the Partner Portal), hands Google's answer to the API, and sends the phone back with `gomingle://signed-in`. The app collects the result for its state from `POST auth/google/claim`. It needs `GOOGLE_CLIENT_ID` on the API, and `https://gomingle-api.vercel.app` listed under **Authorised JavaScript origins** of that OAuth client in Google Cloud.
+**Continue with Google (stays inside the app).** The app uses `google_sign_in` (Android Credential Manager): Google's account sheet opens over GoMingle, and its ID token, issued for GoMingle's web client (`ApiEnvironment.googleServerClientId`, the same client as the Partner Portal), goes to `POST /mingler/api/v1/auth/google`. For that, Google Cloud needs an **Android** OAuth client per build, in the same project as the web client:
+
+| Build | Package name | SHA-1 |
+|---|---|---|
+| Production | `com.gomingle.customer` | `66:9E:E3:78:DD:0E:8A:BB:F4:64:FA:19:9B:1F:CE:2A:04:57:FE:1E` |
+| Staging | `com.gomingle.customer.stg` | same |
+| Development | `com.gomingle.customer.dev` | same |
+
+Every build (debug, CI, release) is signed with the team key `android/app/gomingle-team.p12`, so the SHA-1 never changes and a new APK installs over the old one. The app is shared as an APK within the team, so this key is not secret; a store release would use its own keystore through `ANDROID_KEYSTORE_*`.
+
+On a phone that cannot show the account sheet, Google opens in a tab inside the app (`GET auth/google?state=…`). That page hands Google's answer to the API and returns with `gomingle://signed-in`, and the app collects the result from `POST auth/google/claim`. This path needs `https://gomingle-api.vercel.app` under **Authorised JavaScript origins** of the web client.
 
 **Legal pages.** After changing the Admin Panel's `modules/legal/content`, run `npx tsx Development/Mingler/tool/sync_legal.ts` from the repo root (with the Backend's dev dependencies installed) and commit `assets/legal/`.
 

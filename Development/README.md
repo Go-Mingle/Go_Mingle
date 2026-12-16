@@ -2,7 +2,7 @@
 
 NUCES MS Practicum: GoMingle social dining and restaurant booking platform (Karachi).
 
-**Version 0.17.0** (15 Dec 2026). See *Version history* at the end.
+**Version 0.18.0** (16 Dec 2026). See *Version history* at the end.
 
 **Live:** Admin Panel https://gomingle-admin.vercel.app · Partner Portal https://gomingle-partner.vercel.app · API https://gomingle-api.vercel.app. See *Online on Vercel* below.
 
@@ -103,6 +103,7 @@ Each folder is its own Vercel project in the `go-mingle` team: `Admin` → `gomi
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.18.0 | 16 Dec 2026 | Mingler: Continue with Google inside the app through Android's account sheet (`google_sign_in`, `POST auth/google`), with an in-app tab as the fallback; every build signed with the team key `gomingle-team.p12` (GM-373). Partner: restaurant location on OpenStreetMap (Leaflet) with search, "Use my location", a draggable pin and a map link that fills itself in and moves the pin when pasted; no Google Maps key needed (GM-374). API: admin deletes answer 204 only after their change-log row is saved, which fixes the flaky `parity: admin access` test (GM-316) |
 | 0.17.0 | 15 Dec 2026 | Mingler: new app icon from the brand mark (round table, open seat), full-bleed on the dark brand colour for Android (adaptive, themed and legacy), iOS and web, with STG / DEV labels on the test builds; dark launch screen instead of white (`tool/generate_icons.py`); chips sized to their labels instead of one per line; Home's period and distance filters as a compact `GmSegmented` switch (GM-371, GM-372) |
 | 0.16.0 | 13 Dec 2026 | Mingler feedback round: Continue with Google through a browser hand-off (`auth/google`, `google_handoffs`, migration 0024), Privacy Policy and Terms inside the app, no upper limit on interests (app, Admin Panel, API), fitted text sizes, wheel date-of-birth picker, one calm Home empty state (GM-367 to GM-370) |
 | 0.15.0 | 11 Dec 2026 | Mingler app Sprint 5: sign-up and sign-in by phone or email with one code to both, onboarding, profile, Home, search, restaurant list and page, Explore map; new `/mingler/api/v1` API with tests and migration 0023 (GM-1 to GM-3, GM-9 to GM-13) |

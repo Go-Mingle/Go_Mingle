@@ -661,7 +661,7 @@
     },
     "form": {
       "mapSearch": "Search for your restaurant's location",
-      "mapSearchPlaceholder": "Search a place or landmark",
+      "mapSearchPlaceholder": "Search a place, area or landmark",
       "mapLabel": "Map with a draggable pin marking your restaurant",
       "mapUnavailable": "The map is unavailable right now.",
       "errors": {
@@ -674,7 +674,15 @@
         "latitude": "Latitude must be between -90 and 90.",
         "longitude": "Longitude must be between -180 and 180.",
         "coordinatePair": "Enter both latitude and longitude."
-      }
+      },
+      "mapSearchButton": "Search",
+      "mapSearching": "Searching…",
+      "mapNoResults": "No places found. Try another name, or click the spot on the map.",
+      "mapSearchFailed": "Search isn't available right now. Click the spot on the map instead.",
+      "mapMyLocation": "Use my location",
+      "mapLocating": "Finding you…",
+      "mapLocationDenied": "Your browser did not share your location.",
+      "mapHint": "Click the map or drag the pin to the restaurant’s entrance."
     },
     "imageModal": {
       "title": "Cover and profile photo",
@@ -741,9 +749,9 @@
     },
     "addPayoutAccount": "Add payout account",
     "mapLink": {
-      "label": "Map location",
-      "placeholder": "Paste a Google Maps link, or coordinates like 24.9214, 67.0937",
-      "hint": "In Google Maps, right-click your restaurant's entrance and click the coordinates at the top to copy them, then paste here. A shared place link works too.",
+      "label": "Map link",
+      "placeholder": "Paste a Google Maps or OpenStreetMap link, or coordinates like 24.9214, 67.0937",
+      "hint": "Fills in by itself when you pick the spot on the map. You can also paste a link or coordinates here and the pin moves there.",
       "approximate": "This link only gives the map's view, not a pin, so the location may be off. For an exact spot, paste the coordinates of the entrance instead.",
       "pinned": "Location set: {{latitude}}, {{longitude}}",
       "errors": {

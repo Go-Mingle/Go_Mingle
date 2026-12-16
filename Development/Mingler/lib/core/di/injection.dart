@@ -1,13 +1,16 @@
 import 'package:get_it/get_it.dart';
 import 'package:gomingle_customer_mobile/core/cache_client/cache_client.dart';
+import 'package:gomingle_customer_mobile/core/config/api_environment.dart';
 import 'package:gomingle_customer_mobile/core/network/api_client.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:gomingle_customer_mobile/features/auth/data/datasources/google_native_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/datasources/token_local_data_source.dart';
 import 'package:gomingle_customer_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/collect_google_sign_in_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/google_sign_in_page_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/register_use_case.dart';
+import 'package:gomingle_customer_mobile/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/request_code_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/restore_session_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/sign_out_use_case.dart';
@@ -57,7 +60,12 @@ void configureDependencies({required CacheClient cache}) {
     ..registerSingleton<ApiClient>(api)
     // Auth
     ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(remote: AuthRemoteDataSource(api.dio), tokens: tokens, sessionExpired: api.signedOut),
+      () => AuthRepositoryImpl(
+        remote: AuthRemoteDataSource(api.dio),
+        tokens: tokens,
+        sessionExpired: api.signedOut,
+        google: GoogleNativeDataSource(serverClientId: ApiEnvironment.googleServerClientId),
+      ),
     )
     ..registerFactory(() => RequestCodeUseCase(getIt()))
     ..registerFactory(() => VerifyCodeUseCase(getIt()))
@@ -66,6 +74,7 @@ void configureDependencies({required CacheClient cache}) {
     ..registerFactory(() => SignOutUseCase(getIt()))
     ..registerFactory(() => GoogleSignInPageUseCase(getIt()))
     ..registerFactory(() => CollectGoogleSignInUseCase(getIt()))
+    ..registerFactory(() => SignInWithGoogleUseCase(getIt()))
     // Catalogue
     ..registerLazySingleton<CatalogRepository>(() => CatalogRepositoryImpl(CatalogRemoteDataSource(api.dio)))
     ..registerFactory(() => GetCatalogUseCase(getIt()))

@@ -56,8 +56,8 @@
     "codeResent": "A new code is on its way.",
     "verifyCode": "Verify Code",
     "continueGoogle": "Continue with Google",
-    "googleWaitingTitle": "Finish in your browser",
-    "googleWaitingBody": "Choose your Google account in the browser. You'll come straight back here once it's done."
+    "googleWaitingTitle": "Finishing with Google",
+    "googleWaitingBody": "Choose your Google account. You'll be signed in here as soon as it's done."
   },
   "onboarding": {
     "nameTitle": "What should we call you?",

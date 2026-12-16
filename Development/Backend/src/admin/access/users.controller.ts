@@ -1,5 +1,4 @@
-import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, Res, UseGuards, UseInterceptors } from '@nestjs/common'
-import type { Response } from 'express'
+import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { and, eq, isNull, ne } from 'drizzle-orm'
 import { DB, type Db } from '../../db/database'
 import { adminUsers, roles } from '../../db/schema'
@@ -202,15 +201,17 @@ export class UsersController implements OnModuleInit {
     return { success: true, data: await this.response(u) }
   }
 
+  // 204 is returned (not written by hand) so the change-log row is saved
+  // before the response goes out (GM-316).
   @Delete(':id')
-  async remove(@Param('id') id: string, @CurrentAdmin() me: AdminSession, @Res() res: Response) {
+  @HttpCode(204)
+  async remove(@Param('id') id: string, @CurrentAdmin() me: AdminSession): Promise<void> {
     if (id === me.id) throw err('ERR_SELF_MODIFICATION', 'Cannot operate on your own account.', 403)
     if (await this.isOnlyActiveSuperAdmin(id)) throw err('ERR_LAST_SUPER_ADMIN', 'Cannot delete the last active super admin.', 409)
     if (await this.find(id)) {
       await this.db.update(adminUsers).set({ status: 'DELETED' }).where(eq(adminUsers.id, id))
       await this.signOutEverywhere(id)
     }
-    res.status(204).end()
   }
 
   @Post(':id/change-password')

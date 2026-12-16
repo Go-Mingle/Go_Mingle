@@ -1,5 +1,4 @@
-import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, Res, UseGuards, UseInterceptors } from '@nestjs/common'
-import type { Response } from 'express'
+import { Controller, Delete, Get, HttpCode, Inject, OnModuleInit, Param, Patch, Post, UseGuards, UseInterceptors } from '@nestjs/common'
 import { and, asc, eq, gte, ne, sql } from 'drizzle-orm'
 import { DB, type Db } from '../../db/database'
 import { preferenceOptions, preferenceQuestions } from '../../db/schema'
@@ -175,11 +174,13 @@ export class PreferenceQuestionsController implements OnModuleInit {
     }
   }
 
+  // 204 is returned (not written by hand) so the change-log row is saved
+  // before the response goes out (GM-316).
   @Delete(':id')
-  async remove(@Param('id') id: string, @Res() res: Response) {
+  @HttpCode(204)
+  async remove(@Param('id') id: string): Promise<void> {
     const [q] = await this.db.delete(preferenceQuestions).where(eq(preferenceQuestions.id, id)).returning()
     if (!q) throw notFound()
     await this.db.delete(preferenceOptions).where(eq(preferenceOptions.questionId, id))
-    res.status(204).end()
   }
 }

@@ -26,3 +26,16 @@ class CacheException implements Exception {
 
   final String message;
 }
+
+/// The Mingler closed Google's account sheet.
+class GoogleCancelledException implements Exception {
+  const GoogleCancelledException();
+}
+
+/// The phone could not show Google's account sheet (no Google Play services,
+/// or the app is not registered with Google yet).
+class GoogleUnavailableException implements Exception {
+  const GoogleUnavailableException([this.reason = '']);
+
+  final String reason;
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Input } from 'antd'
 import { MapPin, Warning } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
-import { parseMapLink } from '../mapLink'
+import { buildMapLink, parseMapLink } from '../mapLink'
 
 const LABEL = 'text-xs font-medium text-[var(--color-text-muted)]'
 
@@ -13,16 +13,29 @@ interface MapLinkInputProps {
   error?: string
 }
 
+/** True when `text` already points at (about) this latitude and longitude. */
+function pointsAt(text: string, latitude: string, longitude: string): boolean {
+  const p = parseMapLink(text)
+  return p.ok && Math.abs(p.latitude - Number(latitude)) < 1e-5 && Math.abs(p.longitude - Number(longitude)) < 1e-5
+}
+
 /**
- * Sets the map position from a pasted Google Maps link or coordinates. Shown
- * when the interactive map cannot load, so a missing Maps key never leaves the
- * partner unable to complete "Map Location".
+ * The restaurant's map link, kept in step with the pin (GM-374): picking a spot
+ * on the map writes the link here, and pasting a Google Maps or OpenStreetMap
+ * link (or plain coordinates) moves the pin.
  */
 export function MapLinkInput({ latitude, longitude, onChange, error }: MapLinkInputProps) {
   const { t } = useTranslation('restaurants')
-  const [text, setText] = useState('')
-  const parsed = parseMapLink(text)
   const pinned = latitude.trim() !== '' && longitude.trim() !== ''
+  const [text, setText] = useState(() => (pinned ? buildMapLink(Number(latitude), Number(longitude)) : ''))
+  // The pin moved on the map: show its link, unless the text already says so.
+  // Adjusted while rendering (not in an effect) so the link never lags a frame.
+  const [shown, setShown] = useState({ latitude, longitude })
+  if (shown.latitude !== latitude || shown.longitude !== longitude) {
+    setShown({ latitude, longitude })
+    if (pinned && !pointsAt(text, latitude, longitude)) setText(buildMapLink(Number(latitude), Number(longitude)))
+  }
+  const parsed = parseMapLink(text)
 
   const handleChange = (next: string) => {
     setText(next)

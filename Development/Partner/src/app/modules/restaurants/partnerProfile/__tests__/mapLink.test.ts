@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseMapLink } from '../mapLink'
+import { buildMapLink, parseMapLink } from '../mapLink'
 
 const USER_LINK =
   'https://www.google.com/maps/search/Flat+D13,+Noman+View+Apartments+Gulshan+-+e+-+Iqbal+Block+4,+Near+Talha+Medical%0ANoman+View+Apartments/@24.8701269,67.0484728,13z/data=!3m1!4b1?entry=ttu'
@@ -59,5 +59,24 @@ describe('parseMapLink', () => {
     })
     expect(parseMapLink('Gulshan e Iqbal')).toEqual({ ok: false, reason: 'unreadable' })
     expect(parseMapLink('95, 67')).toEqual({ ok: false, reason: 'outOfRange' })
+  })
+
+  it('reads OpenStreetMap marker and view links', () => {
+    expect(parseMapLink('https://www.openstreetmap.org/?mlat=24.9214&mlon=67.0937#map=18/24.9214/67.0937')).toEqual({
+      ok: true,
+      latitude: 24.9214,
+      longitude: 67.0937,
+      precise: true,
+    })
+    expect(parseMapLink('https://www.openstreetmap.org/#map=12/24.87/67.04')).toEqual({ ok: true, latitude: 24.87, longitude: 67.04, precise: false })
+    expect(parseMapLink('https://www.openstreetmap.org/#map=18/24.87/67.04')).toMatchObject({ precise: true })
+  })
+})
+
+describe('buildMapLink', () => {
+  it('builds a Google Maps link that reads back to the same point', () => {
+    const link = buildMapLink(24.92141234, 67.0937)
+    expect(link).toBe('https://www.google.com/maps/search/?api=1&query=24.921412,67.093700')
+    expect(parseMapLink(link)).toEqual({ ok: true, latitude: 24.921412, longitude: 67.0937, precise: true })
   })
 })

@@ -10,8 +10,9 @@ import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/google_
 import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/session_cubit.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Opens [url] in the phone's browser (Chrome), where Google sign-in is allowed.
-Future<bool> openInBrowser(Uri url) => launchUrl(url, mode: LaunchMode.externalApplication);
+/// Opens [url] in a tab inside the app (a Custom Tab over GoMingle, never a
+/// separate browser app): Google allows sign-in there, but not in a web view.
+Future<bool> openInAppTab(Uri url) => launchUrl(url, mode: LaunchMode.inAppBrowserView);
 
 /// "Continue with Google" (GM-367): signs in, or starts a sign-up with the
 /// email already verified. Works the same on the welcome and log-in screens.
@@ -24,7 +25,7 @@ class ContinueWithGoogleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<GoogleSignInCubit>(
-      create: (_) => cubit ?? GoogleSignInCubit(page: getIt(), collect: getIt(), open: openInBrowser),
+      create: (_) => cubit ?? GoogleSignInCubit(signIn: getIt(), page: getIt(), collect: getIt(), open: openInAppTab),
       child: const _GoogleButtonView(),
     );
   }
@@ -54,7 +55,7 @@ class _GoogleButtonViewState extends State<_GoogleButtonView> with WidgetsBindin
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Back from the browser: look for the result straight away.
+    // Back from the Google tab: look for the result straight away.
     if (state == AppLifecycleState.resumed) context.read<GoogleSignInCubit>().check();
   }
 
@@ -98,12 +99,16 @@ class _GoogleButtonViewState extends State<_GoogleButtonView> with WidgetsBindin
             showGmSnack(context, message);
           case GoogleIdle():
             _closeSheet();
+          case GoogleWorking():
+            break;
         }
       },
       builder: (context, state) => GmSecondaryButton(
         label: 'auth.continueGoogle'.tr(),
-        leading: Icon(Icons.account_circle_outlined, color: c.contentPrimary),
-        onPressed: state is GoogleWaiting ? null : () => context.read<GoogleSignInCubit>().start(),
+        leading: state is GoogleWorking
+            ? SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: c.contentPrimary))
+            : Icon(Icons.account_circle_outlined, color: c.contentPrimary),
+        onPressed: state is GoogleWaiting || state is GoogleWorking ? null : () => context.read<GoogleSignInCubit>().start(),
       ),
     );
   }
