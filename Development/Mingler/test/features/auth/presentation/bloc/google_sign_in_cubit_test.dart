@@ -7,7 +7,7 @@ import 'package:gomingle_customer_mobile/features/auth/domain/usecases/collect_g
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/google_sign_in_page_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/domain/usecases/sign_in_with_google_use_case.dart';
 import 'package:gomingle_customer_mobile/features/auth/presentation/bloc/google_sign_in_cubit.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:mocktail/mocktail.dart' hide VerificationResult;
 
 import '../../../../helpers/fixtures.dart';
 
