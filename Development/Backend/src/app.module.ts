@@ -83,6 +83,8 @@ import { MinglerMeController } from './mingler/profile/me.controller'
 import { MinglerCatalogController } from './mingler/catalog/catalog.controller'
 import { DiscoveryService } from './mingler/discovery/discovery.service'
 import { MinglerDiscoveryController } from './mingler/discovery/discovery.controller'
+import { MinglerPlacesController } from './mingler/places/places.controller'
+import { PlacesService } from './mingler/places/places.service'
 import './seed/catalog.seed'
 
 @Controller()
@@ -162,6 +164,7 @@ class RootController {
     MinglerMeController,
     MinglerCatalogController,
     MinglerDiscoveryController,
+    MinglerPlacesController,
   ],
   providers: [
     TokensService,
@@ -195,6 +198,7 @@ class RootController {
     MailService,
     SmsService,
     MinglerAuthService,
+    PlacesService,
     MinglerGuard,
     DiscoveryService,
   ],

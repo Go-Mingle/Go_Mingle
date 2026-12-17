@@ -1,9 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { useState } from 'react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { server } from '../../../../../mocks/server'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders'
 import { OverviewModals } from '../components/OverviewModals'
-import type { useOverviewCards } from '../hooks/useOverviewCards'
+import type { LocationForm, useOverviewCards } from '../hooks/useOverviewCards'
 import { PROFILE_LIMITS } from '../constants'
 
 type Cards = ReturnType<typeof useOverviewCards>
@@ -183,6 +186,29 @@ describe('OverviewModals location', () => {
       'maxlength',
       String(PROFILE_LIMITS.fullAddress),
     )
+  })
+
+  it('fills the address, area, city and map link when the pin moves to a pasted link (GM-375)', async () => {
+    server.use(
+      http.get('https://nominatim.openstreetmap.org/reverse', () =>
+        HttpResponse.json({
+          display_name: 'Kolachi, Do Darya, Phase 8, DHA, Karachi, Karachi Division, Sindh, 75500, Pakistan',
+          address: { suburb: 'Phase 8', city: 'Karachi', state: 'Sindh', postcode: '75500', country: 'Pakistan' },
+        }),
+      ),
+    )
+    // A real state holder, so the pin, then its address, land in the form in turn.
+    function Harness() {
+      const base = controller({ openCard: 'location' })
+      const [location, setLocation] = useState<LocationForm>(base.location)
+      return <OverviewModals cards={{ ...base, location, setLocation }} />
+    }
+    renderWithProviders(<Harness />)
+    fireEvent.change(screen.getByLabelText('Map link'), { target: { value: '24.7856, 67.0621' } })
+    await waitFor(() => expect(fieldFor('Full Address')).toHaveValue('Kolachi, Do Darya, Phase 8, DHA, Karachi'))
+    expect(fieldFor('Area / District')).toHaveValue('Phase 8')
+    expect(fieldFor('City')).toHaveValue('Karachi')
+    expect(screen.getByLabelText('Map link')).toHaveValue('24.7856, 67.0621')
   })
 
   it('saves through the location handler', async () => {

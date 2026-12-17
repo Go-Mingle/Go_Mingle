@@ -21,11 +21,15 @@ import 'package:gomingle_customer_mobile/features/catalog/domain/repositories/ca
 import 'package:gomingle_customer_mobile/features/catalog/domain/usecases/get_catalog_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/data/datasources/discovery_remote_data_source.dart';
 import 'package:gomingle_customer_mobile/features/discovery/data/datasources/location_data_source.dart';
+import 'package:gomingle_customer_mobile/features/discovery/data/datasources/places_remote_data_source.dart';
 import 'package:gomingle_customer_mobile/features/discovery/data/datasources/recent_searches_local_data_source.dart';
 import 'package:gomingle_customer_mobile/features/discovery/data/repositories/discovery_repository_impl.dart';
+import 'package:gomingle_customer_mobile/features/discovery/data/repositories/places_repository_impl.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/repositories/discovery_repository.dart';
+import 'package:gomingle_customer_mobile/features/discovery/domain/repositories/places_repository.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/clear_recent_searches_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_current_location_use_case.dart';
+import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_place_address_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_recent_searches_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_restaurant_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_restaurants_in_bounds_use_case.dart';
@@ -40,6 +44,7 @@ import 'package:gomingle_customer_mobile/features/permissions/data/repositories/
 import 'package:gomingle_customer_mobile/features/permissions/domain/repositories/permissions_repository.dart';
 import 'package:gomingle_customer_mobile/features/permissions/domain/usecases/request_location_permission_use_case.dart';
 import 'package:gomingle_customer_mobile/features/permissions/domain/usecases/request_notification_permission_use_case.dart';
+import 'package:gomingle_customer_mobile/features/profile/domain/usecases/find_my_area_use_case.dart';
 import 'package:gomingle_customer_mobile/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:gomingle_customer_mobile/features/profile/data/repositories/profile_repository_impl.dart';
 import 'package:gomingle_customer_mobile/features/profile/domain/repositories/profile_repository.dart';
@@ -80,6 +85,9 @@ void configureDependencies({required CacheClient cache}) {
     ..registerFactory(() => GetCatalogUseCase(getIt()))
     // Discovery
     ..registerLazySingleton<DiscoveryRepository>(() => DiscoveryRepositoryImpl(DiscoveryRemoteDataSource(api.dio)))
+    ..registerLazySingleton<PlacesRepository>(() => PlacesRepositoryImpl(PlacesRemoteDataSource(api.dio)))
+    ..registerFactory(() => GetPlaceAddressUseCase(getIt()))
+    ..registerFactory(() => FindMyAreaUseCase(getIt(), getIt()))
     ..registerLazySingleton<LocationRepository>(() => LocationRepositoryImpl(const LocationDataSource()))
     ..registerLazySingleton<RecentSearchesRepository>(() => RecentSearchesRepositoryImpl(RecentSearchesLocalDataSource(cache)))
     ..registerFactory(() => GetTablesUseCase(getIt()))

@@ -93,7 +93,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
     InputDecoration deco(String label, String key, Map<String, String> server) =>
         InputDecoration(labelText: label.tr(), errorText: _errors[key] ?? server[key]);
     return _SaveListener(
-      child: BlocBuilder<ProfileCubit, ProfileState>(
+      child: BlocConsumer<ProfileCubit, ProfileState>(
+        // "Use my current location": fill city and area, or say why not.
+        listenWhen: (a, b) => a.foundPlace != b.foundPlace || a.locateError != b.locateError,
+        listener: (context, state) {
+          final place = state.foundPlace;
+          if (place != null) {
+            if (place.city.isNotEmpty) _city.text = place.city;
+            if (place.areaDistrict.isNotEmpty) _area.text = place.areaDistrict;
+            showGmSnack(context, 'profile.locationFilled'.tr());
+          } else if (state.locateError != null) {
+            showGmSnack(context, state.locateError!);
+          }
+        },
         builder: (context, state) => FlowScaffold(
           title: 'profile.viewProfile'.tr(),
           subtitle: 'profile.editSubtitle'.tr(),
@@ -118,7 +130,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
               TextField(controller: _city, style: GmText.bodyL.copyWith(color: c.contentPrimary), decoration: deco('profile.city', 'city', state.fieldErrors)),
               const SizedBox(height: GmSpace.l),
               TextField(controller: _area, style: GmText.bodyL.copyWith(color: c.contentPrimary), decoration: deco('profile.area', 'area', state.fieldErrors)),
-              const SizedBox(height: GmSpace.xl),
+              const SizedBox(height: GmSpace.s),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: state.isLocating ? null : () => context.read<ProfileCubit>().useMyLocation(),
+                  icon: state.isLocating
+                      ? SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: c.brand))
+                      : Icon(Icons.my_location_rounded, size: 18, color: c.brand),
+                  label: Text((state.isLocating ? 'profile.locating' : 'profile.useMyLocation').tr()),
+                ),
+              ),
+              const SizedBox(height: GmSpace.l),
               Align(alignment: Alignment.centerLeft, child: Text('profile.gender'.tr(), style: GmText.h6.copyWith(color: c.contentPrimary))),
               const SizedBox(height: GmSpace.m),
               for (final g in const ['MALE', 'FEMALE', 'PREFER_NOT_TO_SAY']) ...[

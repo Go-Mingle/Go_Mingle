@@ -45,6 +45,7 @@ Release builds are signed with the debug key until a release keystore is added t
 | GM-13 Map | Explore: OpenStreetMap with restaurant pins, reloaded as the map moves | `GET restaurants/map` |
 | GM-367, GM-373 Continue with Google | Welcome and log-in: Android's own Google account sheet over the app (no browser); signs in, or starts onboarding with the email verified and the name prefilled | `POST auth/google` (fallback: `GET auth/google`, `POST auth/google/complete`, `auth/google/claim`) |
 | GM-368 Privacy Policy and Terms | Read inside the app from Welcome and Profile; the text is copied from the Admin Panel's public pages by `tool/sync_legal.ts` | none (bundled in `assets/legal/`) |
+| GM-375 Location | Home's location line names the area ("Phase 8, Karachi"); Edit profile's "Use my current location" fills City and Area | `GET places/reverse` |
 | GM-369 Interests | At least 3, no upper limit (the list itself is managed in the Admin Panel) | `GET catalog` |
 
 Sign-in has no password: the Mingler types a mobile number or an email and gets a 6-digit code, sent to every way the account can be reached (text message and email). No SMS provider is paid for, so texts are written to the API's log (and `sms_log`); while no email provider is set, the demo code `123456` also works. Guests can browse Home, Explore and restaurants without an account.

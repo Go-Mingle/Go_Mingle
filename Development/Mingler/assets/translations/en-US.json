@@ -255,7 +255,10 @@
     "area": "Area",
     "gender": "Gender",
     "restrictions": "Culinary restrictions",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "useMyLocation": "Use my current location",
+    "locating": "Finding your area…",
+    "locationFilled": "City and area filled in from your location. Tap Save to keep them."
   },
   "legal": {
     "updated": "Last updated {}"

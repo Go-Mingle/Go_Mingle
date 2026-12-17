@@ -120,6 +120,7 @@ number and gets the same code there too.
 | `POST auth/google/claim` `{ state }` | The app collects it: tokens, or a `signupToken` with the email verified and `suggestedName`. `404 GOOGLE_PENDING` until then |
 | `POST auth/google` `{ credential }` | The same for an ID token the app obtained itself |
 | `POST auth/refresh`, `POST auth/logout` | Token refresh and sign-out |
+| `GET places/reverse?lat=&lng=` | The address at a point from OpenStreetMap (Nominatim, no key): `label` ("Phase 8, Karachi"), `fullAddress`, `areaDistrict`, `city`. Cached per ~10 m; `503 PLACE_LOOKUP_UNAVAILABLE` when OpenStreetMap does not answer |
 | `GET catalog` | Interests (managed in the Admin Panel), interest limits, restrictions, cuisines, amenities, preference questions |
 | `GET` / `PATCH me`, `PUT` / `DELETE me/photo` | The Mingler's profile; the photo is JPEG, PNG or WebP up to 5 MB, sent as raw bytes |
 | `GET tables` | Open interest tables (`when=today\|week\|month\|all`, `interestIds`, `q`, `lat`/`lng`, `radiusKm`, `sort=distance`); invite-only tables are left out |

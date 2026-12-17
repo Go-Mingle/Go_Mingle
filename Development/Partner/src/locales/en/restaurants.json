@@ -682,7 +682,10 @@
       "mapMyLocation": "Use my location",
       "mapLocating": "Finding you…",
       "mapLocationDenied": "Your browser did not share your location.",
-      "mapHint": "Click the map or drag the pin to the restaurant’s entrance."
+      "mapHint": "Click the map or drag the pin to the restaurant’s entrance. The address, area, city and map link fill in by themselves.",
+      "mapLookingUp": "Finding the address for this spot…",
+      "mapAddressFilled": "Address, area and city filled in from the map. You can still edit them.",
+      "mapAddressFailed": "Couldn't find the address for this spot. Fill it in yourself."
     },
     "imageModal": {
       "title": "Cover and profile photo",

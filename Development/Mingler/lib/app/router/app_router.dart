@@ -138,7 +138,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.home,
                   builder: (_, __) => BlocProvider(
-                    create: (_) => HomeCubit(getTables: getIt(), getLocation: getIt()),
+                    create: (_) => HomeCubit(getTables: getIt(), getLocation: getIt(), getPlace: getIt()),
                     child: const HomePage(),
                   ),
                 ),
@@ -160,7 +160,7 @@ class AppRouter {
                 GoRoute(
                   path: AppRoutes.profile,
                   builder: (_, __) => BlocProvider(
-                    create: (_) => ProfileCubit(update: getIt(), uploadPhoto: getIt(), removePhoto: getIt()),
+                    create: (_) => ProfileCubit(update: getIt(), uploadPhoto: getIt(), removePhoto: getIt(), findMyArea: getIt()),
                     child: ValueListenableBuilder<ThemeMode>(
                       valueListenable: _theme,
                       builder: (_, mode, __) => ProfilePage(themeMode: mode, onThemeMode: _theme.setMode),
@@ -173,7 +173,7 @@ class AppRouter {
         ),
         ShellRoute(
           builder: (context, state, child) => BlocProvider(
-            create: (_) => ProfileCubit(update: getIt(), uploadPhoto: getIt(), removePhoto: getIt()),
+            create: (_) => ProfileCubit(update: getIt(), uploadPhoto: getIt(), removePhoto: getIt(), findMyArea: getIt()),
             child: child,
           ),
           routes: [
