@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasProfileValue, omitEmpty, toE164 } from '../format'
 import {
@@ -255,7 +255,9 @@ export function useOverviewCards(
     setDetails: editing(setDetails),
     saveDetails,
     location,
-    setLocation: editing(setLocation),
+    // Takes a value or an updater: the map hands over the pin and then its
+    // address, and the second must not undo the first (GM-375).
+    setLocation: editing<SetStateAction<LocationForm>>(setLocation),
     saveLocation,
     owner,
     setOwner: editing(setOwner),

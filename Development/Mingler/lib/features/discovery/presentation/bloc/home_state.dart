@@ -8,6 +8,9 @@ abstract class HomeState with _$HomeState {
   const factory HomeState({
     @Default(SectionStatus.initial) SectionStatus status,
     GeoPoint? location,
+
+    /// "Phase 8, Karachi": the area at [location], once known.
+    String? placeLabel,
     @Default(false) bool isLocationOff,
 
     /// The interest chip under the search bar; null = All.

@@ -180,6 +180,7 @@ Releases up to `v0.5` are tags; later ones are `release/vX.Y.Z` branches merged 
 
 | Release | Date | Highlights |
 |---|---|---|
+| `v0.19.0` | 17 Dec 2026 | Picking a location fills the address, area, city and map link in the Partner Portal; the app names your area on Home and fills City and Area on the profile (GM-375) |
 | `v0.18.0` | 16 Dec 2026 | Continue with Google stays inside the app (Google's account sheet, GM-373); Partner Portal location picker on OpenStreetMap with a self-filling map link (GM-374); flaky change-log test fixed (GM-316) |
 | `v0.17.0` | 15 Dec 2026 | Mingler app: new app icon from the brand mark, full-bleed with no white edges, on Android, iOS and web, and a dark launch screen; filter chips sized to their labels; Home's period and distance filters as a compact switch (GM-371, GM-372) |
 | `v0.16.0` | 13 Dec 2026 | Mingler app feedback round (Sprint 5): Continue with Google in the app through a browser hand-off (GM-367, migration 0024), Privacy Policy and Terms inside the app (GM-368), no upper limit on interests in the app, Admin Panel and API (GM-369), calmer sizing on every screen, a wheel date-of-birth picker and a tidy Home when no interest table is open (GM-370) |

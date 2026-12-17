@@ -178,7 +178,15 @@ export function OverviewModals({ cards }: { cards: Cards }) {
             longitude={cards.location.longitude}
             error={cards.errors.latitude ?? cards.errors.longitude}
             onChange={(latitude, longitude) =>
-              cards.setLocation({ ...cards.location, latitude, longitude })
+              cards.setLocation((current) => ({ ...current, latitude, longitude }))
+            }
+            onAddress={(address) =>
+              cards.setLocation((current) => ({
+                ...current,
+                fullAddress: (address.fullAddress || current.fullAddress).slice(0, PROFILE_LIMITS.fullAddress),
+                areaDistrict: (address.areaDistrict || current.areaDistrict).slice(0, PROFILE_LIMITS.areaDistrict),
+                city: (address.city || current.city).slice(0, PROFILE_LIMITS.city),
+              }))
             }
           />
 

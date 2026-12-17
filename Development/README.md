@@ -2,7 +2,7 @@
 
 NUCES MS Practicum: GoMingle social dining and restaurant booking platform (Karachi).
 
-**Version 0.18.0** (16 Dec 2026). See *Version history* at the end.
+**Version 0.19.0** (17 Dec 2026). See *Version history* at the end.
 
 **Live:** Admin Panel https://gomingle-admin.vercel.app · Partner Portal https://gomingle-partner.vercel.app · API https://gomingle-api.vercel.app. See *Online on Vercel* below.
 
@@ -103,6 +103,7 @@ Each folder is its own Vercel project in the `go-mingle` team: `Admin` → `gomi
 
 | Version | Date | What changed |
 |---|---|---|
+| 0.19.0 | 17 Dec 2026 | A location picked on the map fills the address (GM-375). Partner: the Location & address card fills Full address, Area / District and City (and the map link) from OpenStreetMap whenever the pin is set by search, click, drag, "Use my location" or a pasted link. Mingler: Home's location line names the area, and Edit profile's "Use my current location" fills City and Area. API: `GET /mingler/api/v1/places/reverse` |
 | 0.18.0 | 16 Dec 2026 | Mingler: Continue with Google inside the app through Android's account sheet (`google_sign_in`, `POST auth/google`), with an in-app tab as the fallback; every build signed with the team key `gomingle-team.p12` (GM-373). Partner: restaurant location on OpenStreetMap (Leaflet) with search, "Use my location", a draggable pin and a map link that fills itself in and moves the pin when pasted; no Google Maps key needed (GM-374). API: admin deletes answer 204 only after their change-log row is saved, which fixes the flaky `parity: admin access` test (GM-316) |
 | 0.17.0 | 15 Dec 2026 | Mingler: new app icon from the brand mark (round table, open seat), full-bleed on the dark brand colour for Android (adaptive, themed and legacy), iOS and web, with STG / DEV labels on the test builds; dark launch screen instead of white (`tool/generate_icons.py`); chips sized to their labels instead of one per line; Home's period and distance filters as a compact `GmSegmented` switch (GM-371, GM-372) |
 | 0.16.0 | 13 Dec 2026 | Mingler feedback round: Continue with Google through a browser hand-off (`auth/google`, `google_handoffs`, migration 0024), Privacy Policy and Terms inside the app, no upper limit on interests (app, Admin Panel, API), fitted text sizes, wheel date-of-birth picker, one calm Home empty state (GM-367 to GM-370) |

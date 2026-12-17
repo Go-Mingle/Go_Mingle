@@ -69,7 +69,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(_edge, GmSpace.m, _edge, 0),
-                    child: _Header(location: state.location, isLocationOff: state.isLocationOff, onRetryLocation: _load),
+                    child: _Header(location: state.location, placeLabel: state.placeLabel, isLocationOff: state.isLocationOff, onRetryLocation: _load),
                   ),
                   const SizedBox(height: GmSpace.l),
                   Padding(
@@ -162,16 +162,19 @@ class _HomePageState extends State<HomePage> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.location, required this.isLocationOff, required this.onRetryLocation});
+  const _Header({required this.location, required this.isLocationOff, required this.onRetryLocation, this.placeLabel});
 
   final GeoPoint? location;
+
+  /// "Phase 8, Karachi" once the area is known; "Near you" until then.
+  final String? placeLabel;
   final bool isLocationOff;
   final VoidCallback onRetryLocation;
 
   @override
   Widget build(BuildContext context) {
     final c = context.gm;
-    final label = location != null ? 'home.nearYou'.tr() : (isLocationOff ? 'home.locationOff'.tr() : 'home.locating'.tr());
+    final label = location != null ? (placeLabel ?? 'home.nearYou'.tr()) : (isLocationOff ? 'home.locationOff'.tr() : 'home.locating'.tr());
     return Row(
       children: [
         Expanded(

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { server } from '../../../../../mocks/server'
 import { renderWithProviders } from '../../../../../test-utils/renderWithProviders'
@@ -65,13 +65,20 @@ vi.mock('leaflet', () => {
 vi.mock('leaflet/dist/leaflet.css', () => ({}))
 
 const SEARCH = 'https://nominatim.openstreetmap.org/search'
+const REVERSE = 'https://nominatim.openstreetmap.org/reverse'
+
+const DO_DARYA = {
+  display_name: 'Kolachi, Do Darya, Phase 8, DHA, Karachi, Karachi Division, Sindh, 75500, Pakistan',
+  address: { amenity: 'Kolachi', road: 'Do Darya', suburb: 'Phase 8', city: 'Karachi', state_district: 'Karachi Division', state: 'Sindh', postcode: '75500', country: 'Pakistan', country_code: 'pk' },
+}
 
 function renderPicker(over: { latitude?: string; longitude?: string; error?: string } = {}) {
   const onChange = vi.fn()
+  const onAddress = vi.fn()
   const view = renderWithProviders(
-    <LocationMapPicker latitude={over.latitude ?? ''} longitude={over.longitude ?? ''} error={over.error} onChange={onChange} />,
+    <LocationMapPicker latitude={over.latitude ?? ''} longitude={over.longitude ?? ''} error={over.error} onChange={onChange} onAddress={onAddress} />,
   )
-  return { onChange, ...view }
+  return { onChange, onAddress, ...view }
 }
 
 beforeEach(() => {
@@ -132,18 +139,27 @@ describe('LocationMapPicker (OpenStreetMap)', () => {
       http.get(SEARCH, ({ request }) => {
         asked = request.url
         return HttpResponse.json([
-          { display_name: 'Cafe Flo, Clifton, Karachi', lat: '24.8135', lon: '67.0302' },
+          {
+            display_name: 'Cafe Flo, Khayaban-e-Seher, Clifton, Karachi, Karachi Division, Sindh, 75600, Pakistan',
+            lat: '24.8135',
+            lon: '67.0302',
+            address: { suburb: 'Clifton', city: 'Karachi', state: 'Sindh', postcode: '75600', country: 'Pakistan' },
+          },
           { display_name: '', lat: '1', lon: '2' },
         ])
       }),
     )
-    const { onChange } = renderPicker()
+    const { onChange, onAddress } = renderPicker()
     fireEvent.change(screen.getByLabelText("Search for your restaurant's location"), { target: { value: 'Cafe Flo' } })
     fireEvent.click(screen.getByRole('button', { name: /Search/ }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Cafe Flo, Clifton, Karachi' }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Cafe Flo, Khayaban-e-Seher/ }))
     expect(asked).toContain('countrycodes=pk')
     expect(asked).toContain('q=Cafe+Flo')
+    expect(asked).toContain('addressdetails=1')
     expect(onChange).toHaveBeenCalledWith('24.813500', '67.030200')
+    // The search result already carries its address: no second lookup.
+    expect(onAddress).toHaveBeenCalledWith({ fullAddress: 'Cafe Flo, Khayaban-e-Seher, Clifton, Karachi', areaDistrict: 'Clifton', city: 'Karachi' })
+    expect(screen.getByText(/filled in from the map/)).toBeInTheDocument()
     expect(screen.getByLabelText<HTMLInputElement>("Search for your restaurant's location").value).toBe('Cafe Flo')
   })
 
@@ -171,11 +187,13 @@ describe('LocationMapPicker (OpenStreetMap)', () => {
   it("uses the browser's location, and explains when it is refused", async () => {
     const getCurrentPosition = vi.fn()
     Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition }, configurable: true })
-    const { onChange } = renderPicker()
+    server.use(http.get(REVERSE, () => HttpResponse.json(DO_DARYA)))
+    const { onChange, onAddress } = renderPicker()
 
     getCurrentPosition.mockImplementationOnce((ok: PositionCallback) => ok({ coords: { latitude: 24.86, longitude: 67.0 } } as GeolocationPosition))
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }))
     expect(onChange).toHaveBeenCalledWith('24.860000', '67.000000')
+    await waitFor(() => expect(onAddress).toHaveBeenCalled())
 
     getCurrentPosition.mockImplementationOnce((_ok: PositionCallback, fail: PositionErrorCallback) => fail({} as GeolocationPositionError))
     fireEvent.click(screen.getByRole('button', { name: /Use my location/ }))
@@ -199,6 +217,58 @@ describe('LocationMapPicker (OpenStreetMap)', () => {
   })
 })
 
+describe('LocationMapPicker fills the address', () => {
+  it('looks up the address where the map is clicked', async () => {
+    let asked = ''
+    server.use(
+      http.get(REVERSE, ({ request }) => {
+        asked = request.url
+        return HttpResponse.json(DO_DARYA)
+      }),
+    )
+    const { onAddress } = renderPicker()
+    act(() => h.state.mapHandlers.click({ latlng: { lat: 24.7856, lng: 67.0621 } }))
+    expect(screen.getByRole('status')).toHaveTextContent(/Finding the address/)
+    await waitFor(() => expect(onAddress).toHaveBeenCalledWith({ fullAddress: 'Kolachi, Do Darya, Phase 8, DHA, Karachi', areaDistrict: 'Phase 8', city: 'Karachi' }))
+    expect(asked).toContain('lat=24.7856')
+    expect(asked).toContain('lon=67.0621')
+  })
+
+  it('uses only the newest pin when it is moved again before the address arrives', async () => {
+    const asked: string[] = []
+    server.use(
+      http.get(REVERSE, ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('lat') ?? '')
+        return HttpResponse.json(DO_DARYA)
+      }),
+    )
+    const { onAddress } = renderPicker({ latitude: '24.9214', longitude: '67.0937' })
+    const pin = h.state.markers[0]
+    pin.at = { lat: 24.95, lng: 67.1 }
+    act(() => pin.handlers.dragend())
+    pin.at = { lat: 24.7856, lng: 67.0621 }
+    act(() => pin.handlers.dragend())
+    await waitFor(() => expect(onAddress).toHaveBeenCalledTimes(1))
+    expect(asked).toEqual(['24.7856'])
+  })
+
+  it('looks up a pasted link, and says so when the lookup fails', async () => {
+    server.use(http.get(REVERSE, () => new HttpResponse(null, { status: 503 })))
+    const { onAddress, rerender } = renderPicker({ latitude: '24.9214', longitude: '67.0937' })
+    rerender(<LocationMapPicker latitude="24.800000" longitude="67.050000" onChange={vi.fn()} onAddress={onAddress} />)
+    expect(await screen.findByText(/Couldn't find the address/)).toBeInTheDocument()
+    expect(onAddress).not.toHaveBeenCalled()
+  })
+
+  it('does not look anything up for the saved pin on opening', async () => {
+    const reverse = vi.fn(() => HttpResponse.json(DO_DARYA))
+    server.use(http.get(REVERSE, reverse))
+    renderPicker({ latitude: '24.9214', longitude: '67.0937' })
+    await new Promise((r) => setTimeout(r, 500))
+    expect(reverse).not.toHaveBeenCalled()
+  })
+})
+
 describe('searchPlaces', () => {
   it('keeps only usable places', async () => {
     const fetcher = vi.fn(async () =>
@@ -208,7 +278,7 @@ describe('searchPlaces', () => {
       ]),
     )
     await expect(searchPlaces('do darya', fetcher as unknown as typeof fetch)).resolves.toEqual([
-      { label: 'Do Darya, Karachi', latitude: 24.78, longitude: 67.06 },
+      { label: 'Do Darya, Karachi', latitude: 24.78, longitude: 67.06, address: { fullAddress: 'Do Darya, Karachi', areaDistrict: '', city: '' } },
     ])
   })
 

@@ -4,19 +4,22 @@ import 'package:fpdart/fpdart.dart';
 import 'package:gomingle_customer_mobile/core/error/failures.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/entities/discovery.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_current_location_use_case.dart';
+import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_place_address_use_case.dart';
 import 'package:gomingle_customer_mobile/features/discovery/domain/usecases/get_tables_use_case.dart';
 
 part 'home_cubit.freezed.dart';
 part 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  HomeCubit({required GetTablesUseCase getTables, required GetCurrentLocationUseCase getLocation})
+  HomeCubit({required GetTablesUseCase getTables, required GetCurrentLocationUseCase getLocation, required GetPlaceAddressUseCase getPlace})
       : _getTables = getTables,
         _getLocation = getLocation,
+        _getPlace = getPlace,
         super(const HomeState());
 
   final GetTablesUseCase _getTables;
   final GetCurrentLocationUseCase _getLocation;
+  final GetPlaceAddressUseCase _getPlace;
 
   /// Loads every section. [myInterestIds]: the signed-in Mingler's interests (none for a guest).
   Future<void> load({List<String> myInterestIds = const []}) async {
@@ -24,7 +27,16 @@ class HomeCubit extends Cubit<HomeState> {
     final location = await _getLocation();
     final point = location.toNullable();
     emit(state.copyWith(location: point, isLocationOff: location.isLeft()));
-    await _refresh();
+    await Future.wait([_refresh(), if (point != null) _name(point)]);
+  }
+
+  /// Names the area for the location line (GM-375); "Near you" stays if it can't.
+  Future<void> _name(GeoPoint point) async {
+    final place = await _getPlace(point);
+    if (isClosed) return;
+    place.fold((_) {}, (p) {
+      if (p.label.isNotEmpty) emit(state.copyWith(placeLabel: p.label));
+    });
   }
 
   Future<void> setWindow(TableWindow window) async {
